@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Loader2, Phone } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import PaymentFields from './PaymentFields.jsx'
 import { ErrorNote, IconInput } from './ui.jsx'
@@ -39,7 +40,7 @@ export default function PaymentFixForm ({ code, isAdmin, offered, onSent }) {
         p_ref_no: form.reference, p_screenshot_path: uploaded.current.path
       })
       if (error?.code === '23505') throw new Error('Another team has already used that reference number. Check your receipt, or contact the organizers.')
-      if (error) throw error
+      if (error) throw new Error(plainError(error))
       if (data !== 'OK') throw new Error(REPLIES[data])
       onSent()
     } catch (err) {

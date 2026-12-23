@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Link2, Unlink } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, isMissingTable, readAll, setupStep, supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel } from '../../utils/format.js'
 import { groupTeams, suggestLinks, teamEvents } from '../../utils/history.js'
@@ -21,7 +22,7 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
     const problem = teams.error || dismissed.error
     setState({
       teams: teams.data || [], dismissed: dismissed.data || [], loading: false,
-      error: isMissingTable(dismissed.error) ? setupStep('18_team_history.sql') : problem ? problem.message : ''
+      error: isMissingTable(dismissed.error) ? setupStep('18_team_history.sql') : plainError(problem)
     })
   }, [])
   useEffect(() => { load() }, [load])
@@ -35,7 +36,7 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
     const { error } = await request
     await load()
     setSaving(false)
-    setError(error ? (isMissingFunction(error) ? setupStep('18_team_history.sql') : error.message) : '')
+    setError(error ? (isMissingFunction(error) ? setupStep('18_team_history.sql') : plainError(error)) : '')
   }
 
   if (loadingTournaments || state.loading) return <SkeletonRows />

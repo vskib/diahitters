@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Award, Loader2, Trash2 } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAwards } from '../../lib/useAwards.js'
 import { useMatches } from '../../lib/useMatches.js'
@@ -36,7 +37,7 @@ export default function AwardsTab ({ tournaments, loading }) {
   const remove = async a => {
     if (!window.confirm(`Remove ${a.title} from ${a.player_name}?`)) return
     const { error } = await supabase.from('awards').delete().eq('id', a.id)
-    setError(error ? error.message : '')
+    setError(plainError(error))
     reload()
   }
 
@@ -121,7 +122,7 @@ function AwardForm ({ tournament, division, given, onSaved }) {
       .eq('tournament_id', tournament.id).eq('division', division).eq('payment_status', 'APPROVED').order('team_name')
       .then(({ data, error }) => {
         if (!current) return
-        if (error) setError(error.message)
+        if (error) setError(plainError(error))
         else setTeams(data)
       })
     return () => { current = false }
@@ -140,7 +141,7 @@ function AwardForm ({ tournament, division, given, onSaved }) {
       tournament_id: tournament.id, division, title: name, player_name: player, team_id: team.id, team_name: team.team_name
     })
     setSaving(false)
-    if (error) return setError(error.code === '23505' ? `${name} has already been given in this division. Remove it first to change the winner.` : error.message)
+    if (error) return setError(error.code === '23505' ? `${name} has already been given in this division. Remove it first to change the winner.` : plainError(error))
     setTitle('')
     setCustom('')
     setTeamId('')

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Loader2, Megaphone, Trash2 } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAnnouncements } from '../../lib/useAnnouncements.js'
 import { formatDateTime } from '../../utils/format.js'
@@ -21,13 +22,13 @@ export default function AnnouncementsTab () {
     setSaving(true)
     const { error } = await supabase.from('announcements').insert({ message: text })
     setSaving(false)
-    setError(error ? error.message : '')
+    setError(plainError(error))
     if (!error) { setMessage(''); reload() }
   }
 
   const remove = async a => {
     const { error } = await supabase.from('announcements').delete().eq('id', a.id)
-    setError(error ? error.message : '')
+    setError(plainError(error))
     reload()
   }
 

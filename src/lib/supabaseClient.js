@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { plainError } from './errors.js'
 import { uuid } from './uuid.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -50,13 +51,13 @@ export async function uploadScreenshot (file) {
   const ext = { 'image/png': 'png', 'image/webp': 'webp' }[file.type] || 'jpg'
   const path = `${uuid()}.${ext}`
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type })
-  if (error) throw new Error('Screenshot upload failed: ' + error.message)
+  if (error) throw new Error("Your screenshot wasn't uploaded. " + plainError(error))
   return path
 }
 
 export async function screenshotLink (path) {
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 600)
-  if (error) throw error
+  if (error) throw new Error(plainError(error))
   return data.signedUrl
 }
 

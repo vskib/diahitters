@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Clock, Phone, Trash2, UserCheck } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatDateTime } from '../../utils/format.js'
 import { ErrorNote, StatusBadge } from '../ui.jsx'
@@ -25,7 +26,7 @@ export default function Waitlist ({ teams, tournaments, tournamentId, reload }) 
   const run = async request => {
     setSaving(true)
     const { error } = await request
-    setError(error ? error.message : '')
+    setError(plainError(error))
     await reload()
     setSaving(false)
   }

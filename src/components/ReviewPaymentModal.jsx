@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Check, Copy, X } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { screenshotLink, supabase } from '../lib/supabaseClient.js'
 import { useCopy } from '../lib/useCopy.js'
 import { divisionLabel, peso } from '../utils/format.js'
@@ -22,7 +23,7 @@ export default function ReviewPaymentModal ({ team, onClose, onDecided }) {
         .catch(e => setImage({ url: '', error: e.message }))
     }
     supabase.from('team_players').select('*').eq('team_id', team.id)
-      .then(({ data, error }) => (error ? setError(error.message) : setPlayers(data)))
+      .then(({ data, error }) => (error ? setError(plainError(error)) : setPlayers(data)))
   }, [team.id, team.screenshot_url])
 
   const decide = async (payment_status, rejection_reason) => {
@@ -30,7 +31,7 @@ export default function ReviewPaymentModal ({ team, onClose, onDecided }) {
     setSaving(true)
     const { error } = await supabase.from('teams').update({ payment_status, rejection_reason }).eq('id', team.id)
     setSaving(false)
-    if (error) return setError(error.message)
+    if (error) return setError(plainError(error))
     onDecided()
   }
 

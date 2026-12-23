@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Loader2, LogIn, ShieldCheck } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { ErrorNote, PhotoBanner } from '../components/ui.jsx'
 
@@ -15,7 +16,7 @@ export default function LoginPage () {
     setLoading(true)
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setLoading(false)
-    if (error) setError(error.message)
+    if (error) setError(plainError(error))
   }
 
   return (

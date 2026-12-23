@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { plainError } from './errors.js'
 import { MATCH_SELECT, publicClient, watchTable } from './supabaseClient.js'
 
 /**
@@ -16,7 +17,7 @@ export function useMatches (tournamentId, client = publicClient) {
     // Keep showing the last scores when a reload fails, for example on weak venue wifi.
     setState(s => ({
       matches: data || (s.loadedFor === tournamentId ? s.matches : []),
-      loadedFor: tournamentId, error: error ? error.message : ''
+      loadedFor: tournamentId, error: plainError(error)
     }))
   }, [tournamentId, client])
 

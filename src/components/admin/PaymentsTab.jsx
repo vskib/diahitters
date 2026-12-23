@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Clock, Eye } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatDateTime, peso } from '../../utils/format.js'
 import { feePaid } from '../../utils/money.js'
@@ -19,7 +20,7 @@ export default function PaymentsTab ({ tournaments }) {
     const { data, error } = await supabase
       .from('teams').select('*, tournament:tournaments(name, registration_fee)')
       .order('created_at', { ascending: false })
-    setError(error ? error.message : '')
+    setError(plainError(error))
     if (data) setTeams(data)
     setLoading(false)
   }, [])

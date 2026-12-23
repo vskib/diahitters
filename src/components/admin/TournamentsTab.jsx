@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Copy, Pencil, Trash2 } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatWhen, hasTeams, peso, playerLimit, typeLabel } from '../../utils/format.js'
 import { scoringText } from '../../utils/scoring.js'
@@ -13,7 +14,7 @@ export default function TournamentsTab ({ tournaments, loading, reload, onEdit }
 
   const run = async request => {
     const { error } = await request
-    setError(error ? error.message : '')
+    setError(plainError(error))
     reload()
   }
   const remove = t => {

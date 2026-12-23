@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarClock, Columns3, Flag, Loader2, Maximize, Minus, Monitor, Play, Plus, RotateCcw, Shuffle, Trophy, Undo2 } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { photoUrl, SHOW_ATHLETE_PHOTOS } from '../../lib/site.js'
 import { useMatches } from '../../lib/useMatches.js'
@@ -31,7 +32,7 @@ export default function BracketTab ({ tournaments, loading }) {
     if (!activeId) return
     const { data, error } = await supabase.from('teams').select('*')
       .eq('tournament_id', activeId).eq('payment_status', 'APPROVED').order('created_at')
-    if (error) setError(error.message)
+    if (error) setError(plainError(error))
     else setApproved(data)
   }, [activeId])
 
@@ -55,7 +56,7 @@ export default function BracketTab ({ tournaments, loading }) {
 
   const run = async request => {
     const { error } = await request
-    setError(error ? error.message : '')
+    setError(plainError(error))
     reload()
   }
 
@@ -272,7 +273,7 @@ function SeedModal ({ tournament, division, teams, matches, withdrawn, booked, f
       p_tournament_id: tournament.id, p_division: division, p_matches: rows, p_keep_pools: fromPools
     })
     setSaving(false)
-    if (error) return setError(error.message)
+    if (error) return setError(plainError(error))
     onSeeded()
   }
 

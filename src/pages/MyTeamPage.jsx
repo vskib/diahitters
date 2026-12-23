@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Clock, Columns3, Loader2, Plus, Search, Ticket, Trophy } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useMyTeams } from '../lib/myTeams.js'
@@ -24,7 +25,7 @@ export default function MyTeamPage ({ isAdmin }) {
 
   const add = async value => {
     const { data, error } = await supabase.rpc('my_team', { p_code: value })
-    if (error) return isMissingFunction(error) ? missing(isAdmin) : error.message
+    if (error) return isMissingFunction(error) ? missing(isAdmin) : plainError(error)
     if (!data) return NOT_FOUND(value.toUpperCase())
     use(data.code)
     setAdding(false)
@@ -46,7 +47,7 @@ export default function MyTeamPage ({ isAdmin }) {
       }>
         My team
       </PageTitle>
-      {error && <div className="mb-5"><ErrorNote>{isMissingFunction(error) ? missing(isAdmin) : error.message}</ErrorNote></div>}
+      {error && <div className="mb-5"><ErrorNote>{isMissingFunction(error) ? missing(isAdmin) : plainError(error)}</ErrorNote></div>}
       {loading ? <SkeletonCards count={2} className="grid lg:grid-cols-2 gap-[14px] md:gap-[22px]" />
         : team ? <Team key={team.code} {...{ team, isAdmin, reload }} />
           : !error && <EmptyState>{NOT_FOUND(code)}</EmptyState>}

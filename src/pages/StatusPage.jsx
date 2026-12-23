@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck, Users } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'
 import { divisionLabel, formatDateTime } from '../utils/format.js'
@@ -28,7 +29,7 @@ export default function StatusPage ({ isAdmin }) {
     // Waiting teams also need their place in line and any deadline.
     const more = ['WAITLISTED', 'OFFERED'].includes(data?.[0]?.payment_status) && (await supabase.rpc('my_team', { p_code: value })).data
     setLoading(false)
-    if (error) setError(error.message)
+    if (error) setError(plainError(error))
     else if (!data.length) setError(`No registration found for ${value.toUpperCase()}. Check the code and try again.`)
     else setTeam({ ...more, ...data[0], code: value.trim().toUpperCase() })
   }

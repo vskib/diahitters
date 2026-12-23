@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { DIVISIONS, divisionLabel, MAX_PLAYERS, MIN_PLAYERS, TOURNAMENT_TYPES } from '../utils/format.js'
 import { tournamentRow } from '../utils/tournament.js'
@@ -61,7 +62,7 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
     if (error?.code === 'PGRST204') {
       return setError('One setup step is left: run files 3, 4, 5 and 13 from the supabase-updates folder in the Supabase SQL Editor, then save again.')
     }
-    if (error) return setError(error.message)
+    if (error) return setError(plainError(error))
     onSaved()
   }
 

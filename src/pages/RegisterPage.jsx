@@ -4,6 +4,7 @@ import {
   ArrowLeft, ArrowRight, Calendar, Check, CheckCircle, ChevronDown, Clock, Copy,
   Loader2, MapPin, Phone, Plus, Ticket, Trash2, User, Users, Trophy
 } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'
 import { useCopy } from '../lib/useCopy.js'
@@ -107,7 +108,7 @@ export default function RegisterPage () {
       if (error?.code === '23505') {
         throw new Error('That reference number has already been used for a registration. If your payment was rejected, fix it on the Check Status page instead. Otherwise check your receipt or contact the organizers.')
       }
-      if (error) throw error
+      if (error) throw new Error(plainError(error))
       rememberTeam(code)
       setDone({ code, waitlist, team: form.teamName.trim(), tournament: tournament.name, division, players: players.length })
       window.scrollTo(0, 0)

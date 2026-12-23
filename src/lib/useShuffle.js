@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { plainError } from './errors.js'
 import { isMissingTable, supabase, watchTable } from './supabaseClient.js'
 
 const PLAIN_ERRORS = {
@@ -22,7 +23,7 @@ export function useShuffle () {
 
   const loadPlayers = useCallback(async () => {
     const { data, error } = await supabase.from('shuffle_players').select('*').order('created_at')
-    if (error) setError(error.message)
+    if (error) setError(plainError(error))
     else setPlayers(data)
     setLoadingPlayers(false)
   }, [])
@@ -35,7 +36,7 @@ export function useShuffle () {
     if (saves.current.pending || version !== saves.current.version) return
     if (error) {
       if (isMissingTable(error)) setMissing(true)
-      else setError(error.message)
+      else setError(plainError(error))
       return
     }
     latest.current = data?.draw || null
@@ -53,7 +54,7 @@ export function useShuffle () {
   const run = async request => {
     setError('')
     const { error } = await request
-    if (error) setError(PLAIN_ERRORS[error.code] || error.message)
+    if (error) setError(PLAIN_ERRORS[error.code] || plainError(error))
     await loadPlayers()
     return !error
   }
@@ -71,7 +72,7 @@ export function useShuffle () {
       const { error } = await supabase.from('shuffle_draw')
         .upsert({ id: 1, draw: next, updated_at: new Date().toISOString() })
       s.pending--
-      if (error) setError(`The teams weren't saved: ${error.message}`)
+      if (error) setError(`The teams weren't saved. ${plainError(error)}`)
       if (!s.pending) loadDraw()
     })
   }

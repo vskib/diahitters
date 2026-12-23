@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { FileDown, Loader2, Plus, Trash2 } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { isMissingTable, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
 import { formatDate, manilaToday, peso } from '../../utils/format.js'
 import { moneyCsv, moneyTotals, refundable } from '../../utils/money.js'
@@ -23,7 +24,7 @@ export default function MoneyTab ({ tournaments, loading: loadingTournaments }) 
     ])
     const missing = isMissingTable(entries.error)
     const problem = teams.error || (!missing && entries.error)
-    setState({ teams: teams.data || [], entries: entries.data || [], loadedFor: id, missing, error: problem ? problem.message : '' })
+    setState({ teams: teams.data || [], entries: entries.data || [], loadedFor: id, missing, error: plainError(problem) })
   }, [id])
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export default function MoneyTab ({ tournaments, loading: loadingTournaments }) 
   const remove = async e => {
     if (!window.confirm(`Delete "${e.note}" (${peso(e.amount)})?`)) return
     const { error } = await supabase.from('money_entries').delete().eq('id', e.id)
-    setError(error ? error.message : '')
+    setError(plainError(error))
     load()
   }
   const save = () => {
@@ -110,7 +111,7 @@ function EntryForm ({ tournament, teams, entries, onSaved }) {
       tournament_id: tournament.id, kind, amount: Number(form.amount), note: form.note.trim(), spent_on: form.spent_on, team_id: team ? team.id : null
     })
     setSaving(false)
-    setError(error ? error.message : '')
+    setError(plainError(error))
     if (error) return
     setForm(f => ({ ...f, ...empty }))
     onSaved()

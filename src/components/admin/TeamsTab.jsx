@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CheckCircle, ChevronDown, Flag, Phone, Printer, Search, Undo2 } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
 import { useMatches } from '../../lib/useMatches.js'
 import { divisionLabel, formatDate, formatDateTime, manilaToday } from '../../utils/format.js'
@@ -30,7 +31,7 @@ export default function TeamsTab ({ tournaments, loading: loadingTournaments }) 
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from('teams').select('*, players:team_players(*)').order('team_name')
-    setError(error ? error.message : '')
+    setError(plainError(error))
     if (data) setTeams(data.map(t => ({ ...t, players: [...t.players].sort(byJersey) })))
     setLoading(false)
   }, [])
@@ -46,7 +47,7 @@ export default function TeamsTab ({ tournaments, loading: loadingTournaments }) 
       .update({ arrived_at: arrived ? new Date().toISOString() : null }).eq('id', team.id)
     await load()
     setSaving('')
-    if (error) setError(error.message)
+    if (error) setError(plainError(error))
   }
 
   const setWithdrawn = async (team, withdrawn) => {
@@ -55,7 +56,7 @@ export default function TeamsTab ({ tournaments, loading: loadingTournaments }) 
     const { error } = await supabase.rpc('set_withdrawn', { p_team: team.id, p_withdrawn: withdrawn })
     await load()
     setSaving('')
-    setError(error ? (isMissingFunction(error) ? setupStep('16_forfeits.sql') : error.message) : '')
+    setError(error ? (isMissingFunction(error) ? setupStep('16_forfeits.sql') : plainError(error)) : '')
   }
 
   if (loading || loadingTournaments) return <SkeletonCards count={4} className={GRID} />

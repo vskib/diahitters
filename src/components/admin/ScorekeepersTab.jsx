@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Loader2, Trash2, UserPlus } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, supabase } from '../../lib/supabaseClient.js'
 import { SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote } from '../ui.jsx'
@@ -45,7 +46,7 @@ export default function ScorekeepersTab () {
           <button type="submit" disabled={saving} className="dh-btn-primary">{saving ? <Loader2 size={18} className="animate-spin" /> : <UserPlus size={18} />} Add scorekeeper</button>
         </div>
       </form>
-      <ErrorNote>{error?.message}</ErrorNote>
+      <ErrorNote>{plainError(error)}</ErrorNote>
       <section className="space-y-4">
         <h2 className="dh-h2">Scorekeepers</h2>
         {!people ? <SkeletonRows count={2} /> : !people.length ? <EmptyState>No scorekeepers yet. Admins can always keep score.</EmptyState> : (

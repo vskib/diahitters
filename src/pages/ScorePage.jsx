@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowLeftRight, ChartColumn, Flag, Minus, Play, RotateCcw, Trophy, Undo2 } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
@@ -12,7 +13,7 @@ import StatSheet from '../components/StatSheet.jsx'
 import { SkeletonRows } from '../components/Skeleton.jsx'
 import { EmptyState, ErrorNote, PageTitle, StatusBadge } from '../components/ui.jsx'
 
-const message = error => (isMissingFunction(error) ? setupStep('13_sets.sql') : error.message)
+const message = error => (isMissingFunction(error) ? setupStep('13_sets.sql') : plainError(error))
 
 /** For scorekeepers and admins: choose a match, then tap to score it. */
 export default function ScorePage () {

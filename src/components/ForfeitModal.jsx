@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Flag, Loader2 } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { ChoiceButton, ErrorNote, Modal } from './ui.jsx'
 
@@ -15,7 +16,7 @@ export default function ForfeitModal ({ match: m, onClose, onSaved }) {
     setSaving(true)
     const { error } = await supabase.rpc('forfeit_match', { p_match: m.id, p_team: loser })
     setSaving(false)
-    if (error) return setError(isMissingFunction(error) ? setupStep('16_forfeits.sql') : error.message)
+    if (error) return setError(isMissingFunction(error) ? setupStep('16_forfeits.sql') : plainError(error))
     onSaved()
   }
 

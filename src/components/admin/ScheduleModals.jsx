@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CalendarClock, Loader2 } from 'lucide-react'
+import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { matchCode } from '../../utils/bracket.js'
 import { divisionLabel, formatDate, manilaDay, manilaInput, manilaToday } from '../../utils/format.js'
@@ -7,7 +8,7 @@ import { ErrorNote, Modal } from '../ui.jsx'
 
 const message = error => (error.code === 'PGRST202'
   ? 'To change the schedule, open supabase-updates/10_schedule.sql, paste it into the Supabase SQL Editor and run it. Then try again.'
-  : error.message)
+  : plainError(error))
 
 /** Saves with one database function, then closes. */
 function useSave (onSaved) {

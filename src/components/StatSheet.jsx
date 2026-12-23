@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Undo2 } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { matchCode } from '../utils/bracket.js'
 import { divisionLabel } from '../utils/format.js'
@@ -19,7 +20,7 @@ export default function StatSheet ({ match: m, onClose }) {
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('stat_sheet', { p_match: m.id })
-    if (error) return setError(isMissingFunction(error) ? setupStep('19_player_stats.sql') : error.message)
+    if (error) return setError(isMissingFunction(error) ? setupStep('19_player_stats.sql') : plainError(error))
     setSheet(data)
   }, [m.id])
   useEffect(() => { load() }, [load])
@@ -31,7 +32,7 @@ export default function StatSheet ({ match: m, onClose }) {
     if (tap) setPending(p => [...p, tap])
     queue.current = queue.current.then(async () => {
       const { error } = await supabase.rpc(name, args)
-      if (error) setError(`That wasn't saved: ${error.message}`)
+      if (error) setError(`That wasn't saved. ${plainError(error)}`)
       if (--waiting.current) return
       await load()
       if (!waiting.current) setPending([])

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Search, Trophy } from 'lucide-react'
+import { plainError } from '../lib/errors.js'
 import { MATCH_SELECT, publicClient, readAll } from '../lib/supabaseClient.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { matchCode } from '../utils/bracket.js'
@@ -23,7 +24,7 @@ export default function HistoryPage () {
       .then(({ data, error }) => {
         // 42703 and 42501: 18_team_history.sql hasn't been run yet.
         const missing = ['42703', '42501'].includes(error?.code)
-        if (current) setState({ teams: data || [], loading: false, missing, error: error && !missing ? error.message : '' })
+        if (current) setState({ teams: data || [], loading: false, missing, error: missing ? '' : plainError(error) })
       })
     return () => { current = false }
   }, [])
@@ -83,7 +84,7 @@ function TeamRecord ({ group, teams, tournaments, onBack }) {
     let current = true
     readAll(() => publicClient.from('matches').select(MATCH_SELECT).eq('status', 'FINISHED')
       .or(`team_a_id.in.(${ids}),team_b_id.in.(${ids})`).order('id'))
-      .then(({ data, error }) => { if (current) setState({ matches: data || [], loading: false, error: error ? error.message : '' }) })
+      .then(({ data, error }) => { if (current) setState({ matches: data || [], loading: false, error: plainError(error) }) })
     return () => { current = false }
   }, [ids])
 
