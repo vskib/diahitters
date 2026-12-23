@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Loader2, Trash2, UserPlus } from 'lucide-react'
+import { ArrowRight, Loader2, Trash2, UserPlus } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, supabase } from '../../lib/supabaseClient.js'
 import { SkeletonRows } from '../Skeleton.jsx'

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award } from 'lucide-react'
+import { ArrowRight, Award } from '../components/icons.js'
 import { publicClient } from '../lib/supabaseClient.js'
 import { useAwards } from '../lib/useAwards.js'
 import { useMatches } from '../lib/useMatches.js'

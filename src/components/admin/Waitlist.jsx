@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clock, Phone, Trash2, UserCheck } from 'lucide-react'
+import { Clock, Phone, Trash2, UserCheck } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatDateTime } from '../../utils/format.js'

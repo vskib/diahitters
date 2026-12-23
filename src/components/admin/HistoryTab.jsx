@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Link2, Unlink } from 'lucide-react'
+import { ArrowRight, Link2, Unlink } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, isMissingTable, readAll, setupStep, supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel } from '../../utils/format.js'

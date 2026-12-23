@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, X } from 'lucide-react'
+import { Check, Copy, X } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { screenshotLink, supabase } from '../lib/supabaseClient.js'
 import { useCopy } from '../lib/useCopy.js'

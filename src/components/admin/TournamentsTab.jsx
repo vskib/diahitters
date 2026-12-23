@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatWhen, hasTeams, peso, playerLimit, typeLabel } from '../../utils/format.js'

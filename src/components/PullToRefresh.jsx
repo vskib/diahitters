@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { ArrowDown, RefreshCw } from 'lucide-react'
+import { ArrowDown, RefreshCw } from './icons.js'
 
 const READY = 70 // How far the indicator must come down before letting go refreshes.
 const MAX = 96

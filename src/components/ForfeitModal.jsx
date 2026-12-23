@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Flag, Loader2 } from 'lucide-react'
+import { Flag, Loader2 } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { ChoiceButton, ErrorNote, Modal } from './ui.jsx'

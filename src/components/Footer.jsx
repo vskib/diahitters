@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from './icons.js'
 
 const LINKS = [['/history', 'Team history'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Photo credits']]
 

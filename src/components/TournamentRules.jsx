@@ -1,4 +1,4 @@
-import { ChevronDown, ClipboardList } from 'lucide-react'
+import { ChevronDown, ClipboardList } from './icons.js'
 import { scoringText } from '../utils/scoring.js'
 
 /** The tournament's rules for players and viewers. Shows nothing when there are none. */

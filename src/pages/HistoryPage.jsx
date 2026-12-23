@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Search, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Search, Trophy } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { MATCH_SELECT, publicClient, readAll } from '../lib/supabaseClient.js'
 import { useTournaments } from '../lib/useTournaments.js'

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle, ChevronDown, Flag, Phone, Printer, Search, Undo2 } from 'lucide-react'
+import { CheckCircle, ChevronDown, Flag, Phone, Printer, Search, Undo2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
 import { useMatches } from '../../lib/useMatches.js'

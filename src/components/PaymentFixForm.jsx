@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Loader2, Phone } from 'lucide-react'
+import { Check, Loader2, Phone } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import PaymentFields from './PaymentFields.jsx'

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Award, Loader2, Trash2 } from 'lucide-react'
+import { ArrowRight, Award, Loader2, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAwards } from '../../lib/useAwards.js'

@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { ExternalLink, LogOut } from 'lucide-react'
+import { ExternalLink, LogOut } from './icons.js'
 import Logo from './Logo.jsx'
 
 /** Header of the organizer area. Dark, with no public links, so it can't be mistaken for the viewers' site. */

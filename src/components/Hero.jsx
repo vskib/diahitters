@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Calendar, MapPin, Shuffle } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, Shuffle } from "./icons.js";
 import { SHOW_ATHLETE_PHOTOS } from "../lib/site.js";
 import { formatWhen, isAcceptingTeams, splitTitle } from "../utils/format.js";
 import Logo from "./Logo.jsx";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Megaphone, WifiOff } from 'lucide-react'
+import { Megaphone, WifiOff } from '../components/icons.js'
 import Logo from '../components/Logo.jsx'
 import { StatusBadge } from '../components/ui.jsx'
 import { useAnnouncements } from '../lib/useAnnouncements.js'
@@ -48,7 +48,7 @@ export default function TvPage () {
         <p className="shrink-0 text-[clamp(18px,2.2vw,46px)] font-bold tabular-nums">{formatTime(now)}</p>
       </header>
       {(!online || error || tournamentError) && (
-        <p role="alert" className="flex items-center gap-3 rounded-xl bg-[#C82D39] px-5 py-3 text-[clamp(15px,1.4vw,28px)] font-semibold"><WifiOff className="shrink-0" /> Connection lost. Scores may be out of date. Trying again.</p>
+        <p role="alert" className="flex items-center gap-3 rounded-xl bg-[#C82D39] px-5 py-3 text-[clamp(15px,1.4vw,28px)] font-semibold"><WifiOff size={24} className="shrink-0" /> Connection lost. Scores may be out of date. Trying again.</p>
       )}
 
       {live.length > 0 ? (

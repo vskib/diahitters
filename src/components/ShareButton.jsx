@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy, ExternalLink, Share2 } from 'lucide-react'
+import { Check, Copy, ExternalLink, Share2 } from './icons.js'
 import { useCopy } from '../lib/useCopy.js'
 import { Modal } from './ui.jsx'
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowLeftRight, ChartColumn, Flag, Minus, Play, RotateCcw, Trophy, Undo2 } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ChartColumn, Flag, Minus, Play, RotateCcw, Trophy, Undo2 } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { useMatches } from '../lib/useMatches.js'

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck, Users } from 'lucide-react'
+import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck, Users } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from './icons.js'
 import { ChoiceButton } from './ui.jsx'
 
 const LIMITS = [15, 21, 25]

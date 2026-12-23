@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Shuffle } from 'lucide-react'
+import { ArrowRight, Shuffle } from '../icons.js'
 import { useShuffle } from '../../lib/useShuffle.js'
 import { openShuffle } from '../../utils/format.js'
 import { generateTeams } from '../../utils/shuffleAlgorithm.js'

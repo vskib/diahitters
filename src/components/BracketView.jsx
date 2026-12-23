@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Columns3, Trophy } from 'lucide-react'
+import { Columns3, Trophy } from './icons.js'
 import { formatTime } from '../utils/format.js'
 import { mainScore, resultText } from '../utils/scoring.js'
 import { matchCode, poolStandings, seedMap, waitingFor } from '../utils/bracket.js'

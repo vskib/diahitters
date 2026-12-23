@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Image as ImageIcon, Share2 } from 'lucide-react'
+import { Image as ImageIcon, Share2 } from './icons.js'
 import { drawResult } from '../utils/resultCard.js'
 import { download, ticketPng } from '../utils/ticket.js'
 import { Skeleton } from './Skeleton.jsx'

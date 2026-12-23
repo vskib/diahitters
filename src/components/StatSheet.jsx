@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Undo2 } from 'lucide-react'
+import { ArrowLeft, Undo2 } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { matchCode } from '../utils/bracket.js'

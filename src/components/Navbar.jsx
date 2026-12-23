@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowRight, LogOut, Menu, Radio, ShieldCheck, X } from 'lucide-react'
+import { ArrowRight, LogOut, Menu, Radio, ShieldCheck, X } from './icons.js'
 import Logo from './Logo.jsx'
 
 const LINKS = [

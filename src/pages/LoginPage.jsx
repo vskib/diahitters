@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, LogIn, ShieldCheck } from 'lucide-react'
+import { Loader2, LogIn, ShieldCheck } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { ErrorNote, PhotoBanner } from '../components/ui.jsx'

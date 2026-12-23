@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   ArrowDown, ArrowLeftRight, Clock, Lock, LockOpen, RotateCcw, Shirt, Shuffle,
   SlidersHorizontal, Trash2, Trophy, User, UserPlus
-} from 'lucide-react'
+} from './icons.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { teamSkill } from '../utils/shuffleAlgorithm.js'
 import { POSITIONS } from '../utils/format.js'

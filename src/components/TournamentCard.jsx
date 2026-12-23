@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calendar, MapPin } from 'lucide-react'
+import { ArrowRight, Calendar, MapPin } from './icons.js'
 import { divisionLabel, formatWhen, hasTeams, isAcceptingTeams, peso, typeLabel } from '../utils/format.js'
 import DivisionPhoto from './DivisionPhoto.jsx'
 import { StatusBadge } from './ui.jsx'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Calendar, MapPin, Trophy } from 'lucide-react'
+import { Calendar, MapPin, Trophy } from '../components/icons.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { divisionLabel, formatWhen, hasTeams } from '../utils/format.js'

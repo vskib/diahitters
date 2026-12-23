@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, Save } from 'lucide-react'
+import { Loader2, Save } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { DIVISIONS, divisionLabel, MAX_PLAYERS, MIN_PLAYERS, TOURNAMENT_TYPES } from '../utils/format.js'

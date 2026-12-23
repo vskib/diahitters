@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calendar, Columns3, Lock, MapPin, Shuffle, Trophy, UserCheck } from 'lucide-react'
+import { ArrowRight, Calendar, Columns3, Lock, MapPin, Shuffle, Trophy, UserCheck } from '../components/icons.js'
 import { useShuffle } from '../lib/useShuffle.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { formatWhen, openShuffle, peso } from '../utils/format.js'

@@ -1,4 +1,4 @@
-import { Medal, Trophy } from 'lucide-react'
+import { Medal, Trophy } from './icons.js'
 
 const LOOK = {
   1: 'bg-gold text-ink',

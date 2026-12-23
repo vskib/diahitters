@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, Calendar, Check, CheckCircle, ChevronDown, Clock, Copy,
   Loader2, MapPin, Phone, Plus, Ticket, Trash2, User, Users, Trophy
-} from 'lucide-react'
+} from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'

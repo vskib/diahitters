@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Clock, Columns3, Loader2, Plus, Search, Ticket, Trophy } from 'lucide-react'
+import { ArrowRight, Check, Clock, Columns3, Loader2, Plus, Search, Ticket, Trophy } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { useMatches } from '../lib/useMatches.js'
@@ -191,7 +191,7 @@ function Done ({ ok = true, children }) {
   return (
     <li className={`flex items-center gap-2.5 ${ok ? '' : 'text-muted'}`}>
       <span className={`grid place-items-center w-6 h-6 shrink-0 rounded-full ${ok ? 'bg-royal text-white' : 'bg-[#E9EFF6] text-muted'}`}>
-        {ok ? <Check size={15} strokeWidth={3} aria-label="Done" /> : <Clock size={14} aria-label="Still to do" />}
+        {ok ? <Check size={16} className="[&>path]:[stroke-width:64px]" aria-label="Done" /> : <Clock size={14} aria-label="Still to do" />}
       </span>
       {children}
     </li>

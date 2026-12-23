@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FileText, Image as ImageIcon } from 'lucide-react'
+import { FileText, Image as ImageIcon } from './icons.js'
 import { download, drawTicket, ticketPdf, ticketPng } from '../utils/ticket.js'
 import { Skeleton } from './Skeleton.jsx'
 import { ErrorNote, Modal } from './ui.jsx'

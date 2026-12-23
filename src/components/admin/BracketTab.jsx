@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarClock, Columns3, Flag, Loader2, Maximize, Minus, Monitor, Play, Plus, RotateCcw, Shuffle, Trophy, Undo2 } from 'lucide-react'
+import { CalendarClock, Columns3, Flag, Loader2, Maximize, Minus, Monitor, Play, Plus, RotateCcw, Shuffle, Trophy, Undo2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { photoUrl, SHOW_ATHLETE_PHOTOS } from '../../lib/site.js'

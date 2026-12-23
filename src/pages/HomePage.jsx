@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Clock } from 'lucide-react'
+import { ArrowRight, Clock } from '../components/icons.js'
 import { publicClient, supabase } from '../lib/supabaseClient.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { divisionLabel, formatDate, formatWhen, hasTeams, isAcceptingTeams, openShuffle } from '../utils/format.js'

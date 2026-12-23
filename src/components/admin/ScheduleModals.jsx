@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarClock, Loader2 } from 'lucide-react'
+import { CalendarClock, Loader2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { matchCode } from '../../utils/bracket.js'

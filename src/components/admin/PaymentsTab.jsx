@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Clock, Eye } from 'lucide-react'
+import { Clock, Eye } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatDateTime, peso } from '../../utils/format.js'

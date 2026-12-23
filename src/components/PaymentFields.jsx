@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Hash, Info, Upload } from 'lucide-react'
+import { Hash, Info, Upload } from './icons.js'
 import { paymentAccounts, paymentMethods } from '../lib/payments.js'
 import { peso } from '../utils/format.js'
 import { ChoiceButton, IconInput } from './ui.jsx'

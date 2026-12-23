@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FileDown, Loader2, Plus, Trash2 } from 'lucide-react'
+import { FileDown, Loader2, Plus, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { isMissingTable, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
 import { formatDate, manilaToday, peso } from '../../utils/format.js'

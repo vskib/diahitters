@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, Megaphone, Trash2 } from 'lucide-react'
+import { Loader2, Megaphone, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAnnouncements } from '../../lib/useAnnouncements.js'

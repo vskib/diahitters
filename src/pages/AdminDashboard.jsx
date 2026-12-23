@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award, ClipboardPen, CreditCard, GitMerge, History, Megaphone, Menu, Plus, Shuffle, Trophy, Users, Wallet, X } from 'lucide-react'
+import { ArrowRight, Award, ClipboardPen, CreditCard, GitMerge, History, Megaphone, More, Plus, Shuffle, Trophy, Users, Wallet, X } from '../components/icons.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { hasTeams } from '../utils/format.js'
 import AnnouncementsTab from '../components/admin/AnnouncementsTab.jsx'
@@ -14,7 +14,7 @@ import ShuffleTab from '../components/admin/ShuffleTab.jsx'
 import TeamsTab from '../components/admin/TeamsTab.jsx'
 import TournamentsTab from '../components/admin/TournamentsTab.jsx'
 import CreateTournamentModal from '../components/CreateTournamentModal.jsx'
-import { ErrorNote, PageTitle } from '../components/ui.jsx'
+import { ErrorNote, NavIcon, PageTitle } from '../components/ui.jsx'
 
 const GROUPS = [
   ['Registration', [
@@ -91,11 +91,11 @@ function SideMenu ({ tab, onChange }) {
       {GROUPS.map(([title, tabs]) => (
         <div key={title}>
           <p className="px-3 pb-1 text-[13px] leading-5 font-semibold text-muted">{title}</p>
-          {tabs.map(({ value, label, icon: Icon }) => (
+          {tabs.map(({ value, label, icon }) => (
             <button key={value} type="button" aria-current={value === tab ? 'page' : undefined} onClick={() => onChange(value)}
               className={`flex items-center gap-2.5 w-full min-h-[44px] px-3 rounded-[9px] text-left text-[15px] leading-5 ${
                 value === tab ? 'bg-royal text-white font-bold' : 'font-semibold hover:bg-mist hover:text-royal'}`}>
-              <Icon size={19} className="shrink-0" /> {label}
+              <NavIcon icon={icon} active={value === tab} size={19} className="shrink-0" /> {label}
             </button>
           ))}
         </div>
@@ -119,13 +119,13 @@ function BottomBar ({ tab, onChange }) {
     <>
       <nav aria-label="Dashboard" className="xl:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-line shadow-[0_-4px_16px_rgba(0,19,46,.08)] dh-safe-bottom">
         <div className="grid grid-cols-5 max-w-[640px] mx-auto">
-          {items.map(({ value, short, icon: Icon }) => (
+          {items.map(({ value, short, icon }) => (
             <button key={value} type="button" aria-current={value === tab ? 'page' : undefined} onClick={() => go(value)} className={item(value === tab)}>
-              {value === tab && mark}<Icon size={22} /> {short}
+              {value === tab && mark}<NavIcon icon={icon} active={value === tab} size={22} /> {short}
             </button>
           ))}
           <button type="button" aria-haspopup="dialog" aria-current={inMore ? 'page' : undefined} onClick={() => sheet.current.showModal()} className={item(inMore)}>
-            {inMore && mark}<Menu size={22} /> More
+            {inMore && mark}<More size={22} /> More
           </button>
         </div>
       </nav>
@@ -136,11 +136,11 @@ function BottomBar ({ tab, onChange }) {
             <h2 className="text-[19px] leading-[26px] font-bold">More</h2>
             <button type="button" aria-label="Close" onClick={() => sheet.current.close()} className="dh-icon-btn"><X size={22} /></button>
           </div>
-          {rest.map(({ value, label, icon: Icon }) => (
+          {rest.map(({ value, label, icon }) => (
             <button key={value} type="button" aria-current={value === tab ? 'page' : undefined} onClick={() => go(value)}
               className={`flex items-center gap-3 w-full min-h-[52px] px-3 rounded-[9px] text-left text-base ${
                 value === tab ? 'bg-royal text-white font-bold' : 'font-semibold hover:bg-mist'}`}>
-              <Icon size={21} className="shrink-0" /> {label}
+              <NavIcon icon={icon} active={value === tab} size={21} className="shrink-0" /> {label}
             </button>
           ))}
         </div>

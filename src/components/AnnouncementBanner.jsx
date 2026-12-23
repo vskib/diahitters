@@ -1,4 +1,4 @@
-import { Megaphone } from 'lucide-react'
+import { Megaphone } from './icons.js'
 import { useAnnouncements } from '../lib/useAnnouncements.js'
 import { formatDateTime } from '../utils/format.js'
 

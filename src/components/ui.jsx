@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { AlertCircle, Check, X } from 'lucide-react'
+import { AlertCircle, Check, X, filled } from './icons.js'
 import { photoUrl } from '../lib/site.js'
 
 const BADGES = {
@@ -104,7 +104,7 @@ export function ChoiceButton ({ selected, check, className = '', children, ...pr
     >
       {check && selected && (
         <span aria-hidden="true" className="grid max-[359px]:hidden place-items-center w-[15px] h-[15px] sm:w-[17px] sm:h-[17px] shrink-0 rounded-full bg-royal text-white">
-          <Check size={11} strokeWidth={3} />
+          <Check size={12} className="[&>path]:[stroke-width:64px]" />
         </span>
       )}
       {children}
@@ -112,17 +112,23 @@ export function ChoiceButton ({ selected, check, className = '', children, ...pr
   )
 }
 
+/** A menu icon: an outline, or solid when its section is open. */
+export function NavIcon ({ icon, active, ...props }) {
+  const Icon = active ? filled(icon) : icon
+  return <Icon {...props} />
+}
+
 /** Icon above the label on phones, beside it on larger screens. */
 export function Tabs ({ tabs, value, onChange }) {
   return (
     <div className="flex justify-between sm:justify-start gap-3 sm:gap-8 border-b border-line mb-5 sm:mb-7 overflow-x-auto">
-      {tabs.map(({ value: v, label, icon: Icon }) => (
+      {tabs.map(({ value: v, label, icon }) => (
         <button
           key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
           className={`flex flex-col sm:flex-row items-center gap-[5px] sm:gap-2.5 px-0.5 sm:px-[3px] pt-2.5 pb-1.5 sm:pt-4 sm:pb-3 border-b-4 text-[13px] leading-[19px] sm:text-base sm:leading-[23px] whitespace-nowrap ${
             value === v ? 'border-gold text-royal font-bold' : 'border-transparent text-muted font-semibold hover:text-royal'}`}
         >
-          <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" /> {label}
+          <NavIcon icon={icon} active={value === v} className="w-[18px] h-[18px] sm:w-5 sm:h-5" /> {label}
         </button>
       ))}
     </div>
