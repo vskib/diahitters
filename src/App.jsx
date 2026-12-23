@@ -86,7 +86,7 @@ export default function App () {
   if (pathname.replace(/\/$/, '') === '/tv') return <ErrorBoundary><TvPage /></ErrorBoundary>
 
   return (
-    <div className={`min-h-[100dvh] flex flex-col dh-safe-bottom ${inAdminArea ? 'bg-[#EEF2F8]' : ''}`}>
+    <div className={`min-h-[100dvh] flex flex-col ${inAdminArea ? 'dh-safe-bottom bg-[#EEF2F8]' : ''}`}>
       <PullToRefresh />
       {inAdminArea
         ? <AdminNavbar isAdmin={isAdmin} email={session.user.email} onSignOut={signOut} />
