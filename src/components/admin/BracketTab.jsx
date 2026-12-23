@@ -143,7 +143,7 @@ function SeedPanel ({ eyebrow, title, detail, label, disabled, onClick }) {
         <span aria-hidden="true" className="block w-full h-[125px] sm:w-[164px] sm:h-[100px] shrink-0 rounded-[10px] bg-arena bg-no-repeat"
           style={{ backgroundImage: 'url(/images/arena-banner.webp)', backgroundSize: 'auto 150%', backgroundPosition: '88% 45%' }} />
         <div className="min-w-0">
-          <p className="text-[11px] leading-4 font-bold uppercase tracking-[0.1em] text-royal">{eyebrow}</p>
+          <p className="text-[13px] leading-5 font-semibold text-royal">{eyebrow}</p>
           <h3 className="mt-[5px] dh-h3 break-words">{title}</h3>
           <p className="mt-[5px] text-sm leading-[21px] font-medium text-muted">{detail}</p>
         </div>

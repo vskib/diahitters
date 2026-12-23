@@ -63,10 +63,3 @@ export const manilaToday = () => new Date().toLocaleDateString('en-CA', { timeZo
 
 export const isAcceptingTeams = t =>
   hasTeams(t) && t.status === 'OPEN' && (!t.registration_closes || t.registration_closes >= manilaToday())
-
-/** Splits a name over two lines: "Diamond Open" / "Manila 2027". */
-export const splitTitle = name => {
-  const words = name.trim().split(/\s+/)
-  const cut = Math.ceil(words.length / 2)
-  return [words.slice(0, cut).join(' '), words.slice(cut).join(' ')]
-}

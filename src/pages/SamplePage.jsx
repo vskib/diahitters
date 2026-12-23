@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award, Calendar, MapPin, Trophy } from '../components/icons.js'
+import { Award, Trophy } from '../components/icons.js'
 import { divisionLabel, formatWhen, typeLabel } from '../utils/format.js'
 import { asDemoResult, SAMPLE, SAMPLE_ODL, sampleAwards, sampleMatches } from '../utils/sample.js'
 import BracketView from '../components/BracketView.jsx'
@@ -29,9 +29,9 @@ export default function SamplePage () {
         {tournament.name}
       </PageTitle>
       <div className="flex flex-wrap gap-x-5 gap-y-1.5 mb-3 text-sm leading-[22px] font-medium text-muted">
-        <span className="flex items-center gap-2"><Calendar size={18} className="shrink-0 text-royal" /> {formatWhen(tournament)}</span>
-        <span className="flex items-center gap-2"><MapPin size={18} className="shrink-0 text-royal" /> {tournament.venue}</span>
-        <span className="flex items-center gap-2"><Trophy size={18} className="shrink-0 text-royal" /> {typeLabel(tournament)} · {divisionLabel(tournament.divisions[0])} · {tournament.format}</span>
+        <span className="flex items-center gap-2">{formatWhen(tournament)}</span>
+        <span className="flex items-center gap-2">{tournament.venue}</span>
+        <span className="flex items-center gap-2">{typeLabel(tournament)} · {divisionLabel(tournament.divisions[0])} · {tournament.format}</span>
       </div>
       <p className="mb-3 text-sm leading-[22px] text-muted">
         <b className="font-semibold text-ink">Note:</b> Tournaments and ODLs both work for men's, women's and mixed divisions. The format, scoring and other rules depend on what the organizers set for each event.
@@ -46,7 +46,7 @@ export default function SamplePage () {
           <BracketView key={type} matches={matches} tournament={shared} />
         </>
       ) : <DivisionAwards {...sampleAwards(tournament, matches)} tournament={shared} />}
-      <Link to="/" className="dh-link min-h-[44px] mt-6">Real tournaments <ArrowRight size={18} /></Link>
+      <Link to="/" className="dh-link min-h-[44px] mt-6">Real tournaments</Link>
     </div>
   )
 }

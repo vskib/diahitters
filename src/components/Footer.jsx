@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from './icons.js'
 
 const LINKS = [['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits']]
 
@@ -19,7 +18,7 @@ export default function Footer () {
           </span>
         </div>
         <span className="flex items-center gap-[7px]">
-          Already registered? <Link to="/status" className="dh-link !text-gold min-h-[44px]">Check Status <ArrowRight size={18} /></Link>
+          Already registered? <Link to="/status" className="dh-link !text-gold min-h-[44px]">Check Status</Link>
         </span>
       </div>
     </footer>

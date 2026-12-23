@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award, ClipboardPen, CreditCard, GitMerge, History, Megaphone, More, Plus, Shuffle, Trophy, Users, Wallet, X } from '../components/icons.js'
+import { Award, ClipboardPen, CreditCard, GitMerge, History, Megaphone, More, Plus, Shuffle, Trophy, Users, Wallet, X } from '../components/icons.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { hasTeams } from '../utils/format.js'
 import AnnouncementsTab from '../components/admin/AnnouncementsTab.jsx'
@@ -53,7 +53,7 @@ export default function AdminDashboard () {
       <div className="min-w-0">
         <PageTitle plain aside={
           <div className="flex flex-wrap w-full sm:w-auto gap-2.5 sm:gap-3">
-            <Link to="/brackets" className="dh-btn-outline dh-btn-sm flex-1 sm:flex-none sm:min-h-[44px] whitespace-nowrap">View live brackets <ArrowRight size={18} /></Link>
+            <Link to="/brackets" className="dh-btn-outline dh-btn-sm flex-1 sm:flex-none sm:min-h-[44px] whitespace-nowrap">View live brackets</Link>
             <button type="button" onClick={() => setEditing('new')} className="dh-btn-primary dh-btn-sm flex-1 sm:flex-none sm:min-h-[44px] whitespace-nowrap"><Plus size={18} /> Create tournament</button>
           </div>
         }>

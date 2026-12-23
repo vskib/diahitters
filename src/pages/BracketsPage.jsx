@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Calendar, MapPin, Trophy } from '../components/icons.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { divisionLabel, formatWhen, hasTeams } from '../utils/format.js'
@@ -39,7 +38,6 @@ export default function BracketsPage () {
         {tournament && (
           <div className="w-full flex flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:gap-x-[19px] text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">
             <label className="flex items-center gap-1.5 sm:gap-2 max-w-full font-semibold text-ink sm:text-[15px]">
-              <Trophy className={ICON} />
               <span className="sr-only">Tournament</span>
               {tournaments.length > 1 ? (
                 <select value={tournament.id} onChange={e => setParams({ tournament: e.target.value })}
@@ -49,9 +47,9 @@ export default function BracketsPage () {
               ) : tournament.name}
             </label>
             <span aria-hidden="true" className={DIVIDER} />
-            <span className="flex items-center gap-1.5 sm:gap-2"><Calendar className={ICON} /> {formatWhen(tournament)}</span>
+            <span className="flex items-center gap-1.5 sm:gap-2">{formatWhen(tournament)}</span>
             <span aria-hidden="true" className={`${DIVIDER} hidden sm:block`} />
-            <span className="flex items-center gap-1.5 sm:gap-2"><MapPin className={ICON} /> {tournament.venue || 'Venue to be announced'}</span>
+            <span className="flex items-center gap-1.5 sm:gap-2">{tournament.venue || 'Venue to be announced'}</span>
             <span className="hidden sm:inline ml-auto text-[13px]">All times in PHT</span>
             <ShareButton title={tournament.name} text={`${tournament.name}: ${divisionLabel(division)} live bracket`}
               path={`/brackets?tournament=${tournament.id}&division=${division}`}>Share bracket</ShareButton>
@@ -72,5 +70,4 @@ export default function BracketsPage () {
   )
 }
 
-const ICON = 'w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 text-royal'
 const DIVIDER = 'w-px h-[13px] sm:h-4 bg-[#C6D1E2]'

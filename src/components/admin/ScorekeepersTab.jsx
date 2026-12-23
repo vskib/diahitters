@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Loader2, Trash2, UserPlus } from '../icons.js'
+import { Loader2, Trash2, UserPlus } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, supabase } from '../../lib/supabaseClient.js'
 import { SkeletonRows } from '../Skeleton.jsx'
@@ -59,7 +59,7 @@ export default function ScorekeepersTab () {
             ))}
           </ul>
         )}
-        <p className="text-sm text-muted">They sign in from the same page as you and go straight to scoring. <Link to="/score" className="dh-link min-h-[44px]">Open the scoring page <ArrowRight size={16} /></Link></p>
+        <p className="text-sm text-muted">They sign in from the same page as you and go straight to scoring. <Link to="/score" className="dh-link min-h-[44px]">Open the scoring page</Link></p>
       </section>
     </div>
   )

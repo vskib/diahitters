@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowRight, RotateCcw } from '../components/icons.js'
+import { ArrowDown, RotateCcw } from '../components/icons.js'
 import { DUTIES, MEMBERS, STORY } from '../about/club.js'
 import '../about/about.css'
 
@@ -115,7 +115,7 @@ export default function AboutPage () {
               </h1>
               <p className="mt-4 md:mt-6 text-lg md:text-xl max-w-[32ch]">Meet the team behind the tournaments, and how it all started.</p>
               <div className="mt-5 md:mt-7 flex flex-col sm:flex-row gap-3">
-                <Link to="/register" className="dh-btn-gold md:px-6 md:min-h-[54px] md:text-base">Register Your Team <ArrowRight size={21} /></Link>
+                <Link to="/register" className="dh-btn-gold md:px-6 md:min-h-[54px] md:text-base">Register Your Team</Link>
                 <button type="button" className="dh-btn-ghost md:px-6 md:min-h-[54px] md:text-base"
                   onClick={() => members.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })}>
                   Meet the members <ArrowDown size={20} />
@@ -184,8 +184,8 @@ export default function AboutPage () {
         <div className="dh-page flex flex-wrap items-center justify-between gap-7">
           <h2 className="dh-heading">Play with us</h2>
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <Link to="/register" className="dh-btn-primary">Register Your Team <ArrowRight size={20} /></Link>
-            <Link to="/" className="dh-btn border border-ink hover:bg-ink hover:text-white">View tournaments <ArrowRight size={20} /></Link>
+            <Link to="/register" className="dh-btn-primary">Register Your Team</Link>
+            <Link to="/" className="dh-btn border border-ink hover:bg-ink hover:text-white">View tournaments</Link>
           </div>
         </div>
       </section>

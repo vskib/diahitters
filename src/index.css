@@ -36,7 +36,6 @@
   .dh-h1 { @apply dh-heading text-[32px] leading-[40px] sm:text-[46px] sm:leading-[56px]; }
   .dh-h2 { @apply dh-heading text-[24px] leading-[28px] sm:text-[28px] sm:leading-[32px]; }
   .dh-h3 { @apply dh-heading text-[20px] leading-[24px] sm:text-[22px] sm:leading-[26px]; }
-  .dh-eyebrow { @apply flex items-center gap-2.5 text-[11px] leading-[18px] font-bold uppercase sm:text-[13px] sm:leading-5; letter-spacing: 0.1em; }
 
   /* Surfaces */
   .dh-card { @apply bg-white border border-line rounded-[14px]; box-shadow: 0 3px 10px -3px rgba(17, 45, 88, .04); }

@@ -1,19 +1,25 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { ArrowRight, LogOut, Menu, Radio, ShieldCheck, X } from './icons.js'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { ChevronDown, LogOut, Menu, Radio, ShieldCheck, X } from './icons.js'
 import Logo from './Logo.jsx'
 
 const LINKS = [
   { to: '/', label: 'Tournaments' },
   { to: '/register', label: 'Register' },
-  { to: '/team', label: 'My Team' },
   { to: '/brackets', label: 'Live Brackets' },
-  { to: '/shuffle', label: 'Shuffle Game' },
+  { to: '/team', label: 'My Team' },
+  { to: '/shuffle', label: 'Shuffle Game' }
+]
+const MORE = [
   { to: '/awards', label: 'Awards' },
   { to: '/status', label: 'Check Status' },
+  { to: '/history', label: 'Team History' },
   { to: '/demo', label: 'Demo' },
   { to: '/about', label: 'About' }
 ]
+
+const phoneLink = ({ isActive }) => `flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] ${
+  isActive ? 'bg-navy text-gold font-bold' : 'font-semibold hover:bg-navy'}`
 
 /** The public site's header. Signed-in admins get AdminNavbar on the dashboard instead. */
 export default function Navbar ({ session, onSignOut }) {
@@ -31,16 +37,17 @@ export default function Navbar ({ session, onSignOut }) {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:flex h-full gap-[18px] 2xl:gap-6">
+        <nav aria-label="Main" className="hidden xl:flex h-full gap-7">
           {LINKS.map(l => (
             <NavLink
               key={l.to} to={l.to} end
-              className={({ isActive }) => `flex items-center h-full pt-1 border-b-4 text-[14px] 2xl:text-[15px] whitespace-nowrap ${
+              className={({ isActive }) => `flex items-center h-full pt-1 border-b-4 text-[15px] whitespace-nowrap ${
                 isActive ? 'border-gold text-gold font-bold' : 'border-transparent font-semibold hover:text-gold'}`}
             >
               {l.label}
             </NavLink>
           ))}
+          <MoreMenu />
         </nav>
 
         <div className="hidden xl:flex items-center gap-1">
@@ -74,15 +81,23 @@ export default function Navbar ({ session, onSignOut }) {
 
       {open && (
         <nav aria-label="Mobile" className="xl:hidden flex flex-col gap-1 dh-safe-x pt-0.5 pb-4 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto [&>*]:shrink-0">
-          {[...LINKS, { to: '/history', label: 'Team History' }, { to: '/admin', label: 'Admin', icon: ShieldCheck }].map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to} to={to} end onClick={close}
-              className={({ isActive }) => `flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] ${
-                isActive ? 'bg-navy text-gold font-bold' : 'font-semibold hover:bg-navy'}`}
-            >
-              {Icon && <Icon size={20} />} <span className="flex-1">{label}</span> <ArrowRight size={17} />
+          {LINKS.map(({ to, label }) => (
+            <NavLink key={to} to={to} end onClick={close} className={phoneLink}>
+              <span className="flex-1">{label}</span>
             </NavLink>
           ))}
+          <div className="grid grid-cols-2 gap-x-2 my-2 py-2 border-y border-white/20">
+            {MORE.map(({ to, label }) => (
+              <NavLink
+                key={to} to={to} end onClick={close}
+                className={({ isActive }) => `flex items-center min-h-[44px] px-3.5 rounded-[10px] text-sm ${
+                  isActive ? 'bg-navy text-gold font-bold' : 'font-medium hover:bg-navy'}`}
+              >
+                {label}
+              </NavLink>
+            ))}
+          </div>
+          <NavLink to="/admin" onClick={close} className={phoneLink}><ShieldCheck size={20} /> Admin</NavLink>
           {session && (
             <button type="button" onClick={signOut} className="flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] font-semibold hover:bg-navy">
               <LogOut size={20} /> Sign out
@@ -91,5 +106,54 @@ export default function Navbar ({ session, onSignOut }) {
         </nav>
       )}
     </header>
+  )
+}
+
+/** The less used pages, on laptops. */
+function MoreMenu () {
+  const [open, setOpen] = useState(false)
+  const box = useRef(null)
+  const button = useRef(null)
+  const { pathname } = useLocation()
+  const inside = MORE.some(l => l.to === pathname)
+
+  useEffect(() => { setOpen(false) }, [pathname])
+  useEffect(() => {
+    if (!open) return
+    const outside = e => { if (!box.current.contains(e.target)) setOpen(false) }
+    const escape = e => { if (e.key === 'Escape') { setOpen(false); button.current.focus() } }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
+  return (
+    <div ref={box} className="relative h-full">
+      <button
+        ref={button} type="button" aria-expanded={open} aria-controls="more-pages" onClick={() => setOpen(!open)}
+        className={`flex items-center gap-1.5 h-full pt-1 border-b-4 text-[15px] focus-visible:outline-gold ${
+          inside ? 'border-gold text-gold font-bold' : 'border-transparent font-semibold hover:text-gold'}`}
+      >
+        More <ChevronDown size={16} className={open ? 'rotate-180' : ''} />
+      </button>
+      {open && (
+        <div id="more-pages" className="absolute right-0 top-full w-52 p-2 bg-white text-ink border border-line rounded-b-[10px] shadow-[0_12px_28px_-8px_rgba(0,19,46,.35)]">
+          {MORE.map(({ to, label }) => (
+            <NavLink
+              key={to} to={to} end onClick={() => setOpen(false)}
+              className={({ isActive }) => `flex items-center min-h-[44px] px-3 rounded-md text-[15px] hover:bg-mist hover:text-royal ${
+                isActive ? 'text-royal font-bold' : 'font-semibold'}`}
+            >
+              {label}
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

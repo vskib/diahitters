@@ -71,7 +71,7 @@ export function ErrorNote ({ children }) {
 }
 
 export function EmptyState ({ children }) {
-  return <div className="dh-card px-5 py-10 text-center text-sm text-muted">{children}</div>
+  return <div className="py-5 border-t border-line text-[15px] leading-6 text-muted">{children}</div>
 }
 
 /** Text input with an icon inside it. */

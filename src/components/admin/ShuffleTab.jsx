@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Shuffle } from '../icons.js'
+import { Shuffle } from '../icons.js'
 import { useShuffle } from '../../lib/useShuffle.js'
 import { openShuffle } from '../../utils/format.js'
 import { generateTeams } from '../../utils/shuffleAlgorithm.js'
@@ -50,7 +50,7 @@ export default function ShuffleTab ({ tournaments, loadingEvents }) {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Shuffle game view" options={VIEWS} value={view} onChange={setView} />
-        <Link to="/shuffle" className="dh-link min-h-[44px] text-sm">View public page <ArrowRight size={16} /></Link>
+        <Link to="/shuffle" className="dh-link min-h-[44px] text-sm">View public page</Link>
       </div>
       {missing && <ErrorNote>One setup step is left: run supabase-updates/2_shuffle_draw.sql in the Supabase SQL Editor, then reload this page. Until then, players can't see the teams you draw.</ErrorNote>}
       {!loadingEvents && (

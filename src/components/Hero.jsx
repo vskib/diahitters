@@ -1,17 +1,12 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Calendar, MapPin, Shuffle } from "./icons.js";
 import { SHOW_ATHLETE_PHOTOS } from "../lib/site.js";
-import { formatWhen, isAcceptingTeams, splitTitle } from "../utils/format.js";
-import Logo from "./Logo.jsx";
+import { formatDate, formatWhen } from "../utils/format.js";
 import ShareButton from "./ShareButton.jsx";
 
 const BUTTON = "min-h-[50px] md:px-6 md:min-h-[54px] md:text-base";
 
-export default function Hero({ tournament: t, shuffleOpen }) {
-  const [first, second] = splitTitle(
-    t?.name || "Diamond Hitters Volleyball Tournaments",
-  );
-
+/** state comes from homeState(). last is the latest finished tournament, and failed means the list didn't load. */
+export default function Hero({ tournament: t, state, last, shuffleOpen, failed }) {
   return (
     <section className="relative isolate overflow-hidden bg-arena text-white md:min-h-[520px] md:flex md:items-center">
       {!SHOW_ATHLETE_PHOTOS ? (
@@ -36,67 +31,76 @@ export default function Hero({ tournament: t, shuffleOpen }) {
       />
 
       <div
-        className={`dh-page !px-5 sm:!px-6 pb-[26px] md:pt-[38px] md:pb-[52px] ${SHOW_ATHLETE_PHOTOS ? "pt-[164px]" : "pt-[62vw] sm:pt-[340px]"}`}
+        className={`dh-page pb-[26px] md:pt-[38px] md:pb-[52px] ${SHOW_ATHLETE_PHOTOS ? "pt-[164px]" : "pt-[62vw] sm:pt-[340px]"}`}
       >
-        <div className="flex items-center gap-[9px] md:gap-3 text-[11px] leading-4 md:text-[13px] md:leading-5 font-bold uppercase tracking-[0.15em]">
-          <Logo size={36} className="w-[27px] h-[27px] md:w-9 md:h-9" />
-          {!t
-            ? "Community volleyball"
-            : t.status === "ONGOING"
-              ? "Happening now"
-              : "Upcoming tournament"}
-        </div>
-        <h1 className="dh-heading mt-2.5 md:mt-4 text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(46vw,640px)] break-words">
-          {first}
-          <br />
-          <span className="text-gold">{second}</span>
+        <h1 className="dh-heading text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(50vw,680px)] break-words [text-wrap:balance]">
+          {t?.name || "Diamond Hitters Volleyball Tournaments"}
         </h1>
-        {t && (
-          <div className="md:max-w-[min(46vw,640px)] mt-[17px] md:mt-[26px] flex flex-col md:flex-row md:flex-wrap md:items-center gap-1.5 md:gap-x-6 text-[15px] leading-[21px] md:text-[17px] md:leading-6 font-semibold">
-            <span className="flex items-center gap-[9px]">
-              <Calendar className="w-[18px] h-[18px] md:w-[21px] md:h-[21px] shrink-0 text-gold" />{" "}
-              {formatWhen(t)}
-            </span>
-            <span
-              aria-hidden="true"
-              className="hidden md:block w-px h-5 bg-white/40"
-            />
-            <span className="flex items-center gap-[9px]">
-              <MapPin className="w-[18px] h-[18px] md:w-[21px] md:h-[21px] shrink-0 text-gold" />{" "}
-              {t.venue || "Venue to be announced"}
-            </span>
-          </div>
-        )}
-        <div className="mt-[22px] md:mt-[34px] flex flex-col md:flex-row gap-3 md:gap-4">
-          {t && !isAcceptingTeams(t) ? (
+        <div className="md:max-w-[min(46vw,560px)] mt-[17px] md:mt-6 text-[17px] leading-6 md:text-xl md:leading-[30px]">
+          {t ? (
+            <>
+              <p className="font-semibold">{formatWhen(t)}</p>
+              <p>{t.venue || "Venue to be announced"}</p>
+              {state === "live" && <p>Being played now.</p>}
+              {state === "next" && <p>Registration is closed.</p>}
+              {state === "open" && t.registration_closes && (
+                <p>Register by {formatDate(t.registration_closes)}.</p>
+              )}
+            </>
+          ) : (
+            !failed && (
+              <p>
+                No tournament is open right now. The next one will be posted
+                here.
+              </p>
+            )
+          )}
+        </div>
+        <div className="mt-[22px] md:mt-[34px] flex flex-col md:flex-row flex-wrap gap-3 md:gap-4">
+          {state === "open" && (
+            <Link
+              to={`/register?tournament=${t.id}`}
+              className={`dh-btn-gold ${BUTTON}`}
+            >
+              Register your team
+            </Link>
+          )}
+          {state === "live" && (
             <Link
               to={`/brackets?tournament=${t.id}`}
               className={`dh-btn-gold ${BUTTON}`}
             >
-              View Live Brackets <ArrowRight size={21} />
-            </Link>
-          ) : (
-            <Link
-              to={t ? `/register?tournament=${t.id}` : "/register"}
-              className={`dh-btn-gold ${BUTTON}`}
-            >
-              Register Your Team <ArrowRight size={21} />
+              View live brackets
             </Link>
           )}
           {t && (
             <ShareButton
               title={t.name}
               text={`${t.name}, ${formatWhen(t)}`}
-              path={`/${isAcceptingTeams(t) ? "register" : "brackets"}?tournament=${t.id}`}
+              path={
+                state === "open"
+                  ? `/register?tournament=${t.id}`
+                  : state === "live"
+                    ? `/brackets?tournament=${t.id}`
+                    : "/"
+              }
               className={`dh-btn-ghost ${BUTTON}`}
             />
           )}
           {shuffleOpen && (
             <Link
               to="/shuffle"
+              className={`${t ? "dh-btn-ghost" : "dh-btn-gold"} ${BUTTON}`}
+            >
+              Join the Shuffle Game
+            </Link>
+          )}
+          {!t && !failed && (
+            <Link
+              to={last ? `/brackets?tournament=${last.id}` : "/demo"}
               className={`dh-btn-ghost ${BUTTON}`}
             >
-              <Shuffle size={21} /> Join Shuffle Game
+              {last ? "See the last bracket" : "See a demo tournament"}
             </Link>
           )}
         </div>
