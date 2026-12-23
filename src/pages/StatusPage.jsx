@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Clock, Loader2, Search, Ticket } from 'lucide-react'
+import { supabase } from '../lib/supabaseClient.js'
+import { divisionLabel, formatDateTime } from '../utils/format.js'
+import { SkeletonCards } from '../components/Skeleton.jsx'
+import { ErrorNote, PhotoBanner, StatusBadge } from '../components/ui.jsx'
+
+const MESSAGES = {
+  PENDING: 'The organizers are checking your payment. Your spot is confirmed once they approve it.',
+  APPROVED: "Your payment is verified and your team is in. Watch the live brackets for your schedule."
+}
+
+export default function StatusPage () {
+  const [params, setParams] = useSearchParams()
+  const linkedCode = params.get('code') || ''
+  const [code, setCode] = useState(linkedCode)
+  const [team, setTeam] = useState(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const lookUp = async value => {
+    setError('')
+    setTeam(null)
+    setLoading(true)
+    const { data, error } = await supabase.rpc('registration_status', { p_code: value })
+    setLoading(false)
+    if (error) setError(error.message)
+    else if (!data.length) setError(`No registration found for ${value.toUpperCase()}. Check the code and try again.`)
+    else setTeam(data[0])
+  }
+
+  useEffect(() => {
+    if (linkedCode) lookUp(linkedCode)
+  }, [linkedCode])
+
+  const submit = e => {
+    e.preventDefault()
+    const value = code.trim()
+    if (!value) return setError('Enter your tracking code.')
+    if (value === linkedCode) lookUp(value)
+    else setParams({ code: value })
+  }
+
+  const clear = () => {
+    setTeam(null)
+    setError('')
+    setCode('')
+    setParams({})
+  }
+
+  return (
+    <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[86px] sm:pb-[60px]">
+      <div className={CARD}>
+        <PhotoBanner className="flex flex-col gap-3 sm:gap-2.5 px-[19px] py-[22px] sm:px-9 sm:py-8">
+          <p className="dh-eyebrow"><Ticket size={21} className="text-gold" /> Team registration</p>
+          <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">Check status</h1>
+        </PhotoBanner>
+        <form onSubmit={submit} className="px-[19px] py-[22px] sm:px-9 sm:py-8">
+          <label htmlFor="code" className="block mb-4 sm:mb-[19px] text-[15px] leading-[22px] text-muted">Enter the tracking code from your registration confirmation.</label>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <span className="relative flex-1">
+              <Search size={20} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600" />
+              <input id="code" className="dh-input min-h-[52px] pl-12 !text-base font-semibold uppercase tracking-[0.3px]"
+                placeholder="DH-0000" autoComplete="off" value={code} onChange={e => setCode(e.target.value)} />
+            </span>
+            <button type="submit" disabled={loading} className="dh-btn-primary sm:min-h-[52px] sm:px-[22px]">
+              Check Status {loading ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div aria-live="polite">
+        {loading && <SkeletonCards count={1} className="mt-[18px] sm:mt-6" />}
+        {error && <div className="mt-[18px] sm:mt-6"><ErrorNote>{error}</ErrorNote></div>}
+        {team && (
+          <section className={`${CARD} mt-[18px] sm:mt-6 px-[19px] py-5 sm:px-9 sm:py-[30px] space-y-4 sm:space-y-[22px]`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-[21px] leading-7 sm:text-2xl font-bold break-words">{team.team_name}</h2>
+                <p className="mt-1 text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">{team.tournament_name}</p>
+              </div>
+              <StatusBadge status={team.payment_status}>
+                {team.payment_status === 'PENDING' && <Clock size={14} />} {team.payment_status}
+              </StatusBadge>
+            </div>
+            <dl className="flex flex-col sm:grid sm:grid-cols-3 gap-2.5 sm:gap-[26px] border-t border-line pt-4 sm:pt-5 text-sm sm:text-[15px]">
+              {[
+                ['Division', divisionLabel(team.division)],
+                ['Players', team.player_count],
+                ['Submitted', `${formatDateTime(team.created_at)} PHT`]
+              ].map(([label, value]) => (
+                <div key={label} className="flex sm:block items-center justify-between gap-4">
+                  <dt className="text-muted sm:text-[13px] sm:leading-[18px]">{label}</dt>
+                  <dd className="font-semibold leading-[22px] sm:mt-[3px]">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {team.payment_status === 'REJECTED'
+              ? <ErrorNote><b>Payment rejected.</b> {team.rejection_reason}</ErrorNote>
+              : (
+                <p className={`rounded-[9px] px-3.5 py-[13px] sm:px-4 sm:py-[15px] text-sm leading-[21px] font-medium ${
+                  team.payment_status === 'APPROVED' ? 'bg-[#DCF8E9] text-[#006444]' : 'bg-[#FFF8D8] text-[#635113]'}`}>
+                  {MESSAGES[team.payment_status]}
+                </p>
+              )}
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <button type="button" onClick={clear} className="dh-link min-h-[44px]">Clear result</button>
+              <Link to="/brackets" className="dh-link min-h-[44px]">View live brackets <ArrowRight size={16} /></Link>
+            </div>
+          </section>
+        )}
+      </div>
+
+      <p className="mt-[18px] sm:mt-6 flex items-center justify-center gap-1.5 text-[13px] sm:text-sm text-muted">
+        Not registered yet? <Link to="/register" className="dh-link min-h-[44px]">Register your team <ArrowRight size={16} /></Link>
+      </p>
+    </div>
+  )
+}
+
+const CARD = 'dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden'

@@ -1,0 +1,24 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+
+const LEGAL = [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Photo credits']]
+
+export default function Footer () {
+  return (
+    <footer className="bg-white border-t border-line">
+      <div className="dh-page py-[22px] sm:py-4 flex flex-col-reverse sm:flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm leading-[22px] text-muted">
+        <div className="flex flex-col sm:flex-row items-center sm:gap-6">
+          <span className="text-xs sm:text-sm">© {new Date().getFullYear()} Diamond Hitters</span>
+          <nav aria-label="Legal" className="flex gap-5 text-xs sm:text-sm">
+            {LEGAL.map(([to, label]) => (
+              <Link key={to} to={to} className="inline-flex items-center min-h-[44px] hover:text-royal hover:underline">{label}</Link>
+            ))}
+          </nav>
+        </div>
+        <span className="flex items-center gap-[7px]">
+          Already registered? <Link to="/status" className="dh-link min-h-[44px]">Check Status <ArrowRight size={18} /></Link>
+        </span>
+      </div>
+    </footer>
+  )
+}

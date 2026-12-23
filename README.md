@@ -1,1 +1,86 @@
-# diahitters
+# Diamond Hitters
+
+Tournament registration, live brackets and Shuffle Game for a volleyball organization.
+React (Vite), Tailwind CSS, lucide-react and Supabase.
+
+## Setup
+
+1. Run `npm install`, then copy `.env.example` to `.env`.
+2. In Supabase, open the SQL Editor and run all of `SUPABASE_SCHEMA.sql`. It creates the tables,
+   security rules, functions, realtime and the private `payment-screenshots` storage bucket.
+   It is safe to run again after an update.
+3. In Supabase, go to Authentication > Users and add yourself with an email and password.
+   Then run the last statement in `SUPABASE_SCHEMA.sql` with that email. Only accounts in the
+   `admins` table can use the dashboard.
+4. Put the project URL and anon key (Project Settings > API) in `.env`, along with your payment details.
+5. Run `npm run dev` and open http://localhost:5173.
+
+## Images
+
+| File in `public/images` | Used for |
+| --- | --- |
+| `logo.png` | Logo (square, shown in a circle) |
+| `hero.jpg` | Home page hero |
+| `team.jpg` | Banners and the admin seeding panel |
+| `mens.jpg`, `womens.jpg` | Division cards; Mixed shows both |
+
+The photos come from Wikimedia Commons. Sources and licences are in `PHOTO_CREDITS` in `src/lib/site.js` and on
+`/credits`. Set `SHOW_ATHLETE_PHOTOS` there to `false` to turn them off.
+
+### Before you publish
+
+Set `ORGANIZER_CONTACT` in `src/lib/site.js`, and have someone qualified review the text of `/privacy` and `/terms`.
+
+The licences cover copyright only. They don't give you the athletes' consent to appear in advertising, and
+Philippine law asks for the agency's approval before government works are used for profit. Ask first if the site
+earns money.
+
+## Awards
+
+Run `SUPABASE_AWARDS.sql` in the Supabase SQL Editor, after `SUPABASE_SCHEMA.sql`, to give individual awards.
+Champion, runner-up and third place come from the bracket and work without it.
+
+## Start time and player limit
+
+Run `SUPABASE_TOURNAMENT_OPTIONS.sql` after `SUPABASE_SCHEMA.sql` to give tournaments a start time and a limit of
+6 to 20 players per team.
+
+## Rules
+
+Run `SUPABASE_RULES.sql` after `SUPABASE_SCHEMA.sql`. Each tournament then has a points limit (such as 21), an optional
+win-by-2 rule and a list of house rules, set from the dashboard's Tournaments tab.
+
+## Shuffle Game
+
+Players check in on the public page. Admins mark attendance, draw teams and save scores in the dashboard's
+Shuffle Game tab. Run `SUPABASE_SHUFFLE.sql` after `SUPABASE_SCHEMA.sql` so players can see the teams and only
+admins can change attendance. Run it again whenever you rerun the schema.
+
+## Who can do what
+
+| | Public | Admin |
+| --- | --- | --- |
+| Tournaments, matches, shuffle players | View | Edit |
+| Teams | View name and division of approved teams | Everything |
+| Phone numbers, payment references, rosters, screenshots | No access | View |
+| Register a team | Through the form | |
+| Look up a status | With the tracking code | |
+| Shuffle check-in | Yes | Yes |
+| Shuffle attendance, teams, scores, removing players | View | Everything |
+
+## Tournament formats
+
+- **Single Elimination**: top seeds get the byes when the team count isn't 4, 8, 16 and so on.
+- **Double Elimination**: a lower bracket feeds one deciding final (no second final if the unbeaten
+  team loses). Needs 3 teams; with 2 it is a single match.
+- **Round Robin + Knockout**: seeding creates the pools. When every pool match is finished, the
+  scorekeeper tab offers to create the knockout from the top two of each pool.
+
+## Code
+
+```
+src/lib/          Supabase client, realtime data hooks, payment details
+src/utils/        bracket.js, shuffleAlgorithm.js, format.js
+src/components/   Shared UI; admin/ holds the three dashboard tabs
+src/pages/        One file per page
+```

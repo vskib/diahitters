@@ -1,0 +1,73 @@
+import { ORGANIZER_CONTACT, PHOTO_CREDITS, SHOW_ATHLETE_PHOTOS } from '../lib/site.js'
+
+const CONTACT = ORGANIZER_CONTACT
+  ? <>Contact the organizers at <b className="text-ink">{ORGANIZER_CONTACT}</b>.</>
+  : 'Contact the organizers through the club, or in person at any Diamond Hitters event.'
+
+const PAGES = {
+  privacy: {
+    title: 'Privacy notice',
+    intro: 'What Diamond Hitters collects through this site, why, and who can see it. It is written with the Philippine Data Privacy Act of 2012 (RA 10173) in mind.',
+    sections: [
+      ['What is collected', <>
+        <p><b>Team registration:</b> team name, division, captain name and contact number, each player's name, jersey number and position, the payment method and reference number, and your payment screenshot.</p>
+        <p><b>Shuffle game:</b> the name, position and skill tier you enter, whether you are present, and your game results.</p>
+        <p><b>Organizers only:</b> the email address used to sign in.</p>
+      </>],
+      ['Why it is used', 'To register teams, verify payments, contact captains about their registration, run brackets and shuffle games, and show schedules and results. It is not sold or used for advertising.'],
+      ['Who can see it', <>
+        <p>Anyone can see approved team names and divisions, brackets and scores, and the names, positions, tiers and results of shuffle players. Players who win an award are shown with their name and team.</p>
+        <p>Anyone with your tracking code can see your team name, tournament, division, player count and registration status, including the reason if it was rejected.</p>
+        <p>Apart from award winners, only signed-in organizers can see captain names, contact numbers, rosters, reference numbers and payment screenshots.</p>
+      </>],
+      ['Services involved', 'The data is stored with Supabase, which hosts the database, and the site loads its fonts from Google Fonts, so your browser connects to Google when a page opens. The site sets no advertising or tracking cookies. Signing in as an organizer stores a session in that browser.'],
+      ['Players under 18', "Register a minor, or check one in to a shuffle game, only with the consent of their parent or guardian."],
+      ['Your rights', <>You can ask to see, correct or delete your data, object to its use, or withdraw your consent. Withdrawing before an event may cancel your registration. {CONTACT} You can also raise a complaint with the National Privacy Commission.</>]
+    ]
+  },
+  terms: {
+    title: 'Terms of use',
+    intro: 'By registering a team or joining a shuffle game you agree to these terms.',
+    sections: [
+      ['Registration', "Give accurate details, and register players only with their permission. A spot is confirmed only once the organizers approve the payment. They may reject a registration that is incomplete, late, a duplicate, or whose payment can't be verified."],
+      ['Payments', "Payments are made outside this site through GCash, Maya or a bank. The site only records the reference number and screenshot you submit. Check the account name before you send money. For refunds or a payment mistake, speak to the organizers. Nothing here limits the rights you have under consumer law."],
+      ['Playing', 'Volleyball carries a risk of injury. Play only if you are fit to, and follow the instructions of the officials and the venue.'],
+      ['Schedules and results', 'Courts, times and formats can change. The live bracket is a convenience, and the decision of the officials at the venue is final.'],
+      ['Fair use of the site', "Don't upload unlawful or misleading files, enter other people's details without permission, or try to disrupt the site."],
+      ['Contact', CONTACT]
+    ]
+  },
+  credits: {
+    title: 'Photo credits',
+    intro: 'The people, teams and leagues pictured on this site are not affiliated with Diamond Hitters and do not sponsor or endorse it or its events. All names, logos and trademarks belong to their owners.',
+    sections: [
+      ...(SHOW_ATHLETE_PHOTOS ? [['Photos', <>
+        <ul className="divide-y divide-rule">
+          {PHOTO_CREDITS.map(({ where, what, by, licence, url }) => (
+            <li key={where} className="py-3"><b className="block text-ink">{what}</b> Photo: {by} · {licence} · <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-royal underline">Source</a><span className="block">Used for: {where}</span></li>
+          ))}
+        </ul>
+        <p>Photos are cropped, and some are tinted, to fit the layout.</p>
+      </>]] : []),
+      ['Ask for a removal', <>If you own a photo or appear in one and want it removed, tell us and it will be taken down. {CONTACT}</>]
+    ]
+  }
+}
+
+export default function LegalPage ({ page }) {
+  const { title, intro, sections } = PAGES[page]
+  return (
+    <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pt-10 sm:pb-16">
+      <h1 className="dh-h1">{title}</h1>
+      <p className="mt-3 text-[15px] leading-6 text-muted">{intro}</p>
+      <div className="dh-card mt-6 p-5 sm:p-8 space-y-7">
+        {sections.map(([heading, body]) => (
+          <section key={heading}>
+            <h2 className="text-lg font-bold">{heading}</h2>
+            <div className="mt-2 space-y-2.5 text-[15px] leading-6 text-muted">{typeof body === 'string' ? <p>{body}</p> : body}</div>
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}
