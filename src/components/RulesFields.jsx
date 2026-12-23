@@ -9,7 +9,7 @@ export const newRule = (text = '') => ({ key: Math.random(), text })
  * Scoring and house rules inside the tournament form.
  * points is text ('' for no limit); rules is a list made with newRule().
  */
-export default function RulesFields ({ points, byTwo, rules, onChange }) {
+export default function RulesFields ({ points, byTwo, bestOf, thirdSet, rules, onChange }) {
   const [custom, setCustom] = useState(points !== '' && !LIMITS.includes(Number(points)))
   const choose = value => { setCustom(false); onChange({ points_to_win: value }) }
 
@@ -17,7 +17,14 @@ export default function RulesFields ({ points, byTwo, rules, onChange }) {
     <>
       <div role="group" aria-label="Points to win" className="sm:col-span-6 pt-5 border-t border-line">
         <h3 className="mb-4 text-lg font-bold">Rules</h3>
-        <span className="dh-label">Points to win a match</span>
+        <div role="group" aria-label="Sets" className="mb-5">
+          <span className="dh-label">Sets per match</span>
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <ChoiceButton selected={bestOf === 1} onClick={() => onChange({ best_of: 1 })}>One set</ChoiceButton>
+            <ChoiceButton selected={bestOf === 3} onClick={() => onChange({ best_of: 3 })}>Best of 3 sets</ChoiceButton>
+          </div>
+        </div>
+        <span className="dh-label">Points to win a {bestOf === 3 ? 'set' : 'match'}</span>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
           <ChoiceButton selected={!custom && points === ''} onClick={() => choose('')}>No limit</ChoiceButton>
           {LIMITS.map(n => (
@@ -29,6 +36,12 @@ export default function RulesFields ({ points, byTwo, rules, onChange }) {
           <label className="block mt-3 sm:w-48">
             <span className="dh-label">Points (1 to 99)</span>
             <input type="number" min="1" max="99" required className="dh-input" value={points} onChange={e => onChange({ points_to_win: e.target.value })} />
+          </label>
+        )}
+        {bestOf === 3 && (custom || points !== '') && (
+          <label className="block mt-4 sm:w-48">
+            <span className="dh-label">Points in the third set</span>
+            <input type="number" min="1" max="99" required className="dh-input" value={thirdSet} onChange={e => onChange({ third_set_points: e.target.value })} />
           </label>
         )}
         {(custom || points !== '') && (

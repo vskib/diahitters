@@ -1,25 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Columns3, Loader2, Minus, Play, Plus, RotateCcw, Shuffle, Trophy } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CalendarClock, Columns3, Loader2, Maximize, Minus, Monitor, Play, Plus, RotateCcw, Shuffle, Trophy, Undo2 } from 'lucide-react'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { photoUrl, SHOW_ATHLETE_PHOTOS } from '../../lib/site.js'
 import { useMatches } from '../../lib/useMatches.js'
 import { createBracket, createKnockoutFromPools, matchCode, seedMap, waitingFor } from '../../utils/bracket.js'
 import { divisionLabel, formatDates, formatTime } from '../../utils/format.js'
-import { isWon, scoringText } from '../../utils/scoring.js'
+import { bookings, findClashes } from '../../utils/schedule.js'
+import { isWon, mainScore, scoringText, setsText } from '../../utils/scoring.js'
 import { SkeletonCards } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, Modal, Segmented, StatusBadge } from '../ui.jsx'
+import { daysToPlay, MoveMatchModal, RunningLateModal } from './ScheduleModals.jsx'
 
 export default function BracketTab ({ tournaments, loading }) {
   const [tournamentId, setTournamentId] = useState('')
   const [pickedDivision, setPickedDivision] = useState('')
   const [approved, setApproved] = useState([])
   const [seeding, setSeeding] = useState('')
+  const [moving, setMoving] = useState(null) // a match, or 'late' for the whole day
   const [error, setError] = useState('')
 
   const tournament = tournaments.find(t => t.id === tournamentId) ||
     tournaments.find(t => t.status === 'ONGOING') || tournaments[0]
   const activeId = tournament?.id
-  const { matches: allMatches, loading: loadingMatches, error: loadError, reload } = useMatches(activeId)
+  const { matches: allMatches, loading: loadingMatches, error: loadError, reload } = useMatches(activeId, supabase)
 
   const loadTeams = useCallback(async () => {
     if (!activeId) return
@@ -43,6 +47,7 @@ export default function BracketTab ({ tournaments, loading }) {
   const matches = allMatches.filter(m => m.division === division)
   const pools = matches.filter(m => m.round_name.startsWith('Pool '))
   const poolsDone = pools.length > 0 && pools.every(m => m.status === 'FINISHED')
+  const clashes = findClashes(allMatches)
   const isReady = m => m.team_a_id && m.team_b_id
 
   const run = async request => {
@@ -73,13 +78,28 @@ export default function BracketTab ({ tournaments, loading }) {
           options={tournament.divisions.map(d => ({ value: d, label: divisionLabel(d) }))} />
       </div>
       <ErrorNote>{error || loadError}</ErrorNote>
+      {clashes.length > 0 && (
+        <ErrorNote>
+          <b>{clashes.length === 1 ? 'Two matches need' : 'Some matches need'} the same court at the same time.</b> Use Change time to move one of each pair:
+          {clashes.slice(0, 5).map(([a, b]) => (
+            <span key={a.id + b.id} className="block">Court {a.court_number}: {[a, b].map(m => `${divisionLabel(m.division)} ${matchCode(m)} at ${formatTime(m.scheduled_at)}`).join(' and ')}</span>
+          ))}
+          {clashes.length > 5 && <span className="block">And {clashes.length - 5} more.</span>}
+        </ErrorNote>
+      )}
+      {allMatches.length > 0 && (
+        <div className="flex flex-wrap gap-2.5 [&>*]:flex-1 sm:[&>*]:flex-none">
+          {daysToPlay(allMatches).length > 0 && <button type="button" onClick={() => setMoving('late')} className="dh-btn-outline dh-btn-sm whitespace-nowrap"><CalendarClock size={18} /> Running late</button>}
+          <a href={`/tv?tournament=${activeId}`} target="_blank" rel="noreferrer" className="dh-btn-outline dh-btn-sm whitespace-nowrap"><Monitor size={18} /> TV scoreboard</a>
+        </div>
+      )}
 
       {loadingMatches && !loadError && <SkeletonCards count={2} className="grid lg:grid-cols-2 gap-[15px] sm:gap-6" />}
       {groups.map(([title, list]) => list.length > 0 && (
         <section key={title}>
           <h3 className="mb-3 text-base font-bold">{title}</h3>
           <div className="grid lg:grid-cols-2 gap-[15px] sm:gap-6 items-start">
-            {list.map(m => <ScoreCard key={m.id} match={m} tournament={tournament} matches={matches} ready={isReady(m)} run={run} />)}
+            {list.map(m => <ScoreCard key={m.id} match={m} tournament={tournament} matches={matches} ready={isReady(m)} run={run} onMove={() => setMoving(m)} />)}
           </div>
         </section>
       ))}
@@ -95,9 +115,16 @@ export default function BracketTab ({ tournaments, loading }) {
         disabled={teams.length < 2} onClick={() => setSeeding('all')}
       />}
 
+      {moving === 'late' && (
+        <RunningLateModal tournament={tournament} matches={allMatches}
+          onClose={() => setMoving(null)} onSaved={() => { setMoving(null); reload() }} />
+      )}
+      {moving?.id && (
+        <MoveMatchModal match={moving} onClose={() => setMoving(null)} onSaved={() => { setMoving(null); reload() }} />
+      )}
       {seeding && (
         <SeedModal
-          {...{ tournament, division, teams, matches }} fromPools={seeding === 'knockout'}
+          {...{ tournament, division, teams, matches }} booked={bookings(allMatches.filter(m => m.division !== division))} fromPools={seeding === 'knockout'}
           onClose={() => setSeeding('')} onSeeded={() => { setSeeding(''); setError(''); reload() }}
         />
       )}
@@ -124,20 +151,22 @@ function SeedPanel ({ eyebrow, title, detail, label, disabled, onClick }) {
   )
 }
 
-function ScoreCard ({ match: m, tournament, matches, ready, run }) {
+function ScoreCard ({ match: m, tournament, matches, ready, run, onMove }) {
   const seeds = seedMap(matches.filter(x => x.round_name.startsWith('Pool ') === m.round_name.startsWith('Pool ')))
   const live = m.status === 'LIVE'
   const bump = (slot, delta) => run(supabase.rpc('bump_score', { p_match: m.id, p_slot: slot, p_delta: delta }))
-  const over = isWon(m.score_a, m.score_b, tournament)
+  const over = isWon(m.score_a, m.score_b, tournament, m)
+  const best3 = tournament.best_of === 3
+  const [scoreA, scoreB] = mainScore(m)
   const finish = () => {
     const early = tournament.points_to_win && !over
-    if (early && !window.confirm(`The rule is "${scoringText(tournament)}", and this score hasn't reached it. End the match anyway, for example for a forfeit?`)) return
+    if (early && !window.confirm(`The rule is "${scoringText(tournament)}", and this score hasn't reached it. End the ${best3 ? 'set' : 'match'} anyway, for example for a forfeit?`)) return
     run(supabase.rpc('finish_match', { p_match: m.id }))
   }
   const setStatus = status => run(supabase.from('matches').update({ status }).eq('id', m.id))
   const sides = [
-    { slot: 'A', id: m.team_a_id, team: m.team_a, score: m.score_a },
-    { slot: 'B', id: m.team_b_id, team: m.team_b, score: m.score_b }
+    { slot: 'A', id: m.team_a_id, team: m.team_a, score: scoreA },
+    { slot: 'B', id: m.team_b_id, team: m.team_b, score: scoreB }
   ]
 
   const winner = m.status === 'FINISHED' && sides.find(s => s.id && s.id === m.winner_id)?.team?.team_name
@@ -172,23 +201,30 @@ function ScoreCard ({ match: m, tournament, matches, ready, run }) {
           )
         })}
       </div>
+      {setsText(m) && <p className="px-4 py-[13px] sm:px-6 border-t border-line text-sm font-medium tabular-nums">{setsText(m)}</p>}
       {winner && (
         <p className="px-4 py-[13px] sm:px-6 border-t border-line text-sm leading-[21px] font-semibold text-[#087248]">
           {m.next_match_id ? `${winner} advances.` : `${winner} wins.`}
         </p>
       )}
-      {(live || ready) && (
+      {(m.status !== 'FINISHED' || ready) && (
         <div className="flex flex-wrap gap-x-3 gap-y-2.5 px-4 py-[13px] sm:px-6 sm:py-4 border-t border-line">
           {live && <>
             <button type="button" disabled={m.score_a === m.score_b} onClick={finish} className="dh-btn-soft flex-1">
-              <Trophy size={19} /> Mark winner
+              <Trophy size={19} /> {best3 ? `End set ${(m.set_scores?.length || 0) + 1}` : 'Mark winner'}
             </button>
-            <button type="button" onClick={() => setStatus('SCHEDULED')} className="dh-btn-outline px-3.5">Not started</button>
-            {scoringText(tournament) && <p className="w-full text-[13px] leading-[18px] text-muted"><b className="font-semibold text-ink">{scoringText(tournament)}.</b>{over && ' This match is won. Mark the winner to finish it.'}</p>}
-            {m.score_a === m.score_b && <p className="w-full text-[13px] leading-[18px] text-muted">Break the tie before marking a winner.</p>}
+            {m.set_scores?.length > 0
+              ? <button type="button" disabled={m.score_a + m.score_b > 0} onClick={() => run(supabase.rpc('undo_set', { p_match: m.id }))} className="dh-btn-outline px-3.5"><Undo2 size={18} /> Undo set</button>
+              : <button type="button" onClick={() => setStatus('SCHEDULED')} className="dh-btn-outline px-3.5">Not started</button>}
+            <Link to={`/score?tournament=${tournament.id}&match=${m.id}`} className="dh-btn-outline px-3.5"><Maximize size={18} /> Full screen</Link>
+            {scoringText(tournament) && <p className="w-full text-[13px] leading-[18px] text-muted"><b className="font-semibold text-ink">{scoringText(tournament)}.</b>{over && ' Already won. ' + (best3 ? 'End the set to go on.' : 'Mark the winner to finish it.')}</p>}
+            {m.score_a === m.score_b && <p className="w-full text-[13px] leading-[18px] text-muted">Break the tie before {best3 ? 'ending the set' : 'marking a winner'}.</p>}
           </>}
-          {m.status === 'SCHEDULED' && (
+          {m.status === 'SCHEDULED' && ready && (
             <button type="button" onClick={() => setStatus('LIVE')} className="dh-btn-soft flex-1"><Play size={18} /> Start match</button>
+          )}
+          {m.status !== 'FINISHED' && (
+            <button type="button" onClick={onMove} className="dh-btn-outline px-3.5"><CalendarClock size={18} /> Change time</button>
           )}
           {m.status === 'FINISHED' && (
             <button type="button" onClick={() => run(supabase.rpc('reopen_match', { p_match: m.id }))} className="dh-btn-outline flex-1">
@@ -201,7 +237,7 @@ function ScoreCard ({ match: m, tournament, matches, ready, run }) {
   )
 }
 
-function SeedModal ({ tournament, division, teams, matches, fromPools, onClose, onSeeded }) {
+function SeedModal ({ tournament, division, teams, matches, booked, fromPools, onClose, onSeeded }) {
   const [start, setStart] = useState(`${(fromPools && tournament.end_date) || tournament.date || new Date().toLocaleDateString('en-CA')}T${fromPools ? '13:00' : tournament.start_time?.slice(0, 5) || '08:00'}`)
   const [courts, setCourts] = useState(2)
   const [minutes, setMinutes] = useState(90)
@@ -217,7 +253,7 @@ function SeedModal ({ tournament, division, teams, matches, fromPools, onClose, 
     e.preventDefault()
     setError('')
     setSaving(true)
-    const timing = { start: `${start}:00+08:00`, courts: Number(courts), minutes: Number(minutes) }
+    const timing = { start: `${start}:00+08:00`, courts: Number(courts), minutes: Number(minutes), booked }
     const rows = fromPools
       ? createKnockoutFromPools(matches.filter(m => m.round_name.startsWith('Pool ')), timing)
       : createBracket(tournament.format, seeded.map(t => t.id), timing)
@@ -279,6 +315,7 @@ function SeedModal ({ tournament, division, teams, matches, fromPools, onClose, 
             <input type="number" min="10" max="240" required className="dh-input" value={minutes} onChange={e => setMinutes(e.target.value)} />
           </label>
         </div>
+        {booked.length > 0 && <p className="text-sm leading-[22px] text-muted">Matches go around the courts other divisions already have, so some may start later.</p>}
         {replacing && <ErrorNote>This deletes this division's current {fromPools ? 'knockout matches' : 'matches'} and their scores.</ErrorNote>}
         <ErrorNote>{error}</ErrorNote>
       </form>

@@ -49,6 +49,8 @@ const line = '____________________'
 export function ScoreSheets ({ tournament, matches, teams }) {
   // Room for a long match past the limit, in rows of 10.
   const points = Math.ceil(((tournament.points_to_win || 25) + 10) / 10) * 10
+  const thirdPoints = Math.ceil(((tournament.third_set_points || 15) + 5) / 10) * 10
+  const sets = tournament.best_of === 3 ? [1, 2, 3] : [0]
   const jerseys = id => (teams.find(t => t.id === id)?.players || [])
     .map(p => p.jersey_number).filter(n => n != null).join(', ')
 
@@ -63,8 +65,13 @@ export function ScoreSheets ({ tournament, matches, teams }) {
         <div key={side} className="dh-sheet-block">
           <h2>Team {side}: {team?.team_name || line}</h2>
           <p>Jersey numbers: {jerseys(team?.id) || line + line}</p>
-          <div className="dh-points">{Array.from({ length: points }, (_, i) => <span key={i}>{i + 1}</span>)}</div>
-          <p>Time-outs: ☐ ☐ &nbsp;&nbsp; Final score: ________</p>
+          {sets.map(set => (
+            <div key={set}>
+              {set > 0 && <p><b>Set {set}</b></p>}
+              <div className="dh-points">{Array.from({ length: set === 3 ? thirdPoints : points }, (_, i) => <span key={i}>{i + 1}</span>)}</div>
+              <p>Time-outs: ☐ ☐ &nbsp;&nbsp; {set ? 'Set' : 'Final'} score: ________</p>
+            </div>
+          ))}
         </div>
       ))}
       <p className="dh-sign">Winner: {line}{line}</p>

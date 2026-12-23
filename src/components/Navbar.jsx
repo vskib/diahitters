@@ -6,6 +6,7 @@ import Logo from './Logo.jsx'
 const LINKS = [
   { to: '/', label: 'Tournaments' },
   { to: '/register', label: 'Register' },
+  { to: '/team', label: 'My Team' },
   { to: '/brackets', label: 'Live Brackets' },
   { to: '/shuffle', label: 'Shuffle Game' },
   { to: '/awards', label: 'Awards' },
@@ -28,7 +29,7 @@ export default function Navbar ({ session, onSignOut }) {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:flex h-full gap-8">
+        <nav aria-label="Main" className="hidden xl:flex h-full gap-6">
           {LINKS.map(l => (
             <NavLink
               key={l.to} to={l.to} end

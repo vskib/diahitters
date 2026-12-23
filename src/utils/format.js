@@ -51,6 +51,13 @@ export const formatTime = d => d ? inManila(d, { hour: 'numeric', minute: '2-dig
 export const formatDateTime = d =>
   inManila(d, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
+export const manilaDay = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' })
+
+/** Philippine time as a datetime-local field needs it: "2027-02-20T08:00". */
+export const manilaInput = d => d
+  ? `${manilaDay(d)}T${new Date(d).toLocaleTimeString('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' })}`
+  : ''
+
 export const manilaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' })
 
 export const isAcceptingTeams = t =>

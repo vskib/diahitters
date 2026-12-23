@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Columns3, Trophy } from 'lucide-react'
 import { formatTime } from '../utils/format.js'
+import { mainScore, setsText } from '../utils/scoring.js'
 import { matchCode, poolStandings, seedMap, waitingFor } from '../utils/bracket.js'
 import { StatusBadge } from './ui.jsx'
 
@@ -120,6 +121,7 @@ function Connectors ({ match: m, matches, narrowsIn, narrowsOut }) {
 }
 
 function Pools ({ matches }) {
+  const bySets = matches.some(m => m.set_scores?.length)
   const seeds = seedMap(matches)
   return (
     <section>
@@ -132,7 +134,7 @@ function Pools ({ matches }) {
                 <thead className="bg-thead">
                   <tr>
                     <th className="dh-th">{pool.name}</th>
-                    <th className="dh-th">Played</th><th className="dh-th">Wins</th><th className="dh-th">Point diff.</th>
+                    <th className="dh-th">Played</th><th className="dh-th">Wins</th>{bySets && <th className="dh-th">Set diff.</th>}<th className="dh-th">Point diff.</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -141,6 +143,7 @@ function Pools ({ matches }) {
                       <td className="dh-td font-semibold">{r.name}</td>
                       <td className="dh-td tabular-nums">{r.played}</td>
                       <td className="dh-td tabular-nums">{r.wins}</td>
+                      {bySets && <td className="dh-td tabular-nums">{r.setDiff}</td>}
                       <td className="dh-td tabular-nums">{r.pf - r.pa}</td>
                     </tr>
                   ))}
@@ -160,6 +163,7 @@ function Pools ({ matches }) {
 }
 
 function MatchCard ({ match: m, all, seeds }) {
+  const [scoreA, scoreB] = mainScore(m)
   return (
     <div className="w-full bg-white border border-[#D5DFED] rounded-xl px-3.5 py-3 md:px-[17px] md:py-[13px] shadow-[0_2px_3px_rgba(16,47,89,.05)]">
       <div className="flex items-center gap-[7px] pb-[7px] mb-2 md:pb-2 border-b border-[#E6EBF3] text-xs md:text-[13px] leading-[18px] text-muted">
@@ -171,7 +175,7 @@ function MatchCard ({ match: m, all, seeds }) {
         <StatusBadge status={m.status}>{m.status === 'FINISHED' ? 'Final' : m.status}</StatusBadge>
       </div>
       <div className="space-y-[5px]">
-        {[['A', m.team_a, m.team_a_id, m.score_a], ['B', m.team_b, m.team_b_id, m.score_b]].map(([slot, team, id, score]) => {
+        {[['A', m.team_a, m.team_a_id, scoreA], ['B', m.team_b, m.team_b_id, scoreB]].map(([slot, team, id, score]) => {
           const won = Boolean(id) && m.winner_id === id
           const waiting = m.status === 'SCHEDULED'
           return (
@@ -189,6 +193,7 @@ function MatchCard ({ match: m, all, seeds }) {
           )
         })}
       </div>
+      {setsText(m) && <p className="mt-2 pt-2 border-t border-[#E6EBF3] text-[13px] leading-[18px] font-medium text-muted tabular-nums">{setsText(m)}</p>}
     </div>
   )
 }

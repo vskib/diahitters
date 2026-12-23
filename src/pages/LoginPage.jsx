@@ -25,7 +25,7 @@ export default function LoginPage () {
           <p className="dh-eyebrow">
             <ShieldCheck size={21} className="text-gold" /> Organizers only
           </p>
-          <h1 className="dh-heading text-[34px] leading-[42px]">Admin sign in</h1>
+          <h1 className="dh-heading text-[34px] leading-[42px]">Organizer sign in</h1>
         </PhotoBanner>
         <form onSubmit={submit} className="px-[19px] py-[22px] sm:p-8 space-y-5">
           <label className="block">

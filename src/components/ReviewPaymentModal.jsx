@@ -64,6 +64,11 @@ export default function ReviewPaymentModal ({ team, onClose, onDecided }) {
             <h3 className="text-[19px] leading-[25px] sm:text-[23px] sm:leading-[30px] font-bold break-words">{team.team_name}</h3>
             <p className="mt-0.5 text-[13px] leading-[18px] sm:text-sm sm:leading-[22px] font-medium text-muted">{team.tournament?.name}</p>
           </div>
+          {team.payment_status === 'PENDING' && team.rejection_reason && (
+            <p className="rounded-[9px] bg-[#FFF8D8] px-3.5 py-3 text-sm leading-[21px] text-[#635113]">
+              <b>New payment details.</b> You rejected this before: {team.rejection_reason}
+            </p>
+          )}
           <dl className="grid grid-cols-2 md:grid-cols-1 gap-x-[15px] gap-y-[7px] md:gap-y-4 text-sm leading-5 md:leading-[22px]">
             {rows.map(([label, value]) => (
               <div key={label} className="min-w-0 md:flex justify-between gap-4">

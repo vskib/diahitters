@@ -17,10 +17,10 @@ const PAGES = {
       ['Why it is used', 'To register teams, verify payments, contact captains about their registration, check teams in on game day, run brackets and shuffle games, and show schedules and results. It is not sold or used for advertising.'],
       ['Who can see it', <>
         <p>Anyone can see approved team names and divisions, brackets and scores, and the names, positions, tiers and results of shuffle players. Players who win an award are shown with their name and team.</p>
-        <p>Anyone with your tracking code can see your team name, tournament, division, player count and registration status, including the reason if it was rejected.</p>
-        <p>Apart from award winners, only signed-in organizers can see captain names, contact numbers, rosters, reference numbers and payment screenshots.</p>
+        <p>Anyone with your tracking code can see your team name, tournament, division, player count and registration status, including the reason if it was rejected, your place on a waitlist, and whether the team has checked in.</p>
+        <p>Apart from award winners, only signed-in organizers can see captain names, contact numbers, rosters, reference numbers and payment screenshots. Scorekeepers can't see these.</p>
       </>],
-      ['Services involved', 'The data is stored with Supabase, which hosts the database. The site sets no advertising or tracking cookies. Signing in as an organizer stores a session in that browser.'],
+      ['Services involved', 'The data is stored with Supabase, which hosts the database. The site sets no advertising or tracking cookies. Signing in as an organizer stores a session in that browser. The My Team page stores your tracking code on your device until you remove it.'],
       ['Players under 18', "Register a minor, or check one in to a shuffle game, only with the consent of their parent or guardian."],
       ['Your rights', <>You can ask to see, correct or delete your data, object to its use, or withdraw your consent. Withdrawing before an event may cancel your registration. {CONTACT} You can also raise a complaint with the National Privacy Commission.</>]
     ]

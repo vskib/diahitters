@@ -1,4 +1,6 @@
 import { uuid } from '../lib/uuid.js'
+import { placeMatches } from './schedule.js'
+import { totalPoints } from './scoring.js'
 
 /**
  * Builds the rows of the `matches` table for each tournament format.
@@ -141,21 +143,6 @@ function linkMatches (built) {
   return [...rows.values()]
 }
 
-/** Gives each match a court and time. A round starts once the previous one is over. */
-function schedule (rows, { start, courts, minutes }) {
-  let time = new Date(start).getTime()
-  const orders = [...new Set(rows.map(r => r.round_order))].sort((a, b) => a - b)
-  for (const order of orders) {
-    const round = rows.filter(r => r.round_order === order)
-    round.forEach((row, i) => {
-      row.court_number = (i % courts) + 1
-      row.scheduled_at = new Date(time + Math.floor(i / courts) * minutes * 60000).toISOString()
-    })
-    time += Math.ceil(round.length / courts) * minutes * 60000
-  }
-  return rows
-}
-
 /** Short name such as "QF 2". */
 export const matchCode = m => {
   const short = { Quarterfinal: 'QF', Semifinal: 'SF' }[m.round_name]
@@ -187,22 +174,25 @@ export function createBracket (format, teamIds, timing) {
     'Double Elimination': buildDouble,
     'Round Robin + Knockout': buildPools
   }[format] || buildSingle
-  return schedule(linkMatches(build(teamIds)), timing)
+  return placeMatches(linkMatches(build(teamIds)), timing)
 }
 
-/** Pool tables from finished matches: wins, then point difference, then points. */
+/** Pool tables from finished matches: wins, then set difference, point difference and points. */
 export function poolStandings (matches) {
   const pools = {}
   for (const m of matches.filter(m => m.round_name.startsWith('Pool '))) {
     const table = (pools[m.round_name] ||= {})
-    for (const [id, side, mine, theirs] of [
-      [m.team_a_id, m.team_a, m.score_a, m.score_b],
-      [m.team_b_id, m.team_b, m.score_b, m.score_a]
+    const [a, b] = totalPoints(m)
+    const sets = (m.sets_a || 0) - (m.sets_b || 0)
+    for (const [id, side, mine, theirs, setDiff] of [
+      [m.team_a_id, m.team_a, a, b, sets],
+      [m.team_b_id, m.team_b, b, a, -sets]
     ]) {
       if (!id) continue
-      const row = (table[id] ||= { id, name: side?.team_name || 'TBD', played: 0, wins: 0, pf: 0, pa: 0 })
+      const row = (table[id] ||= { id, name: side?.team_name || 'TBD', played: 0, wins: 0, setDiff: 0, pf: 0, pa: 0 })
       if (m.status !== 'FINISHED') continue
       row.played++
+      row.setDiff += setDiff
       row.pf += mine
       row.pa += theirs
       if (m.winner_id === id) row.wins++
@@ -213,7 +203,7 @@ export function poolStandings (matches) {
     .map(([name, table]) => ({
       name,
       rows: Object.values(table).sort((a, b) =>
-        b.wins - a.wins || (b.pf - b.pa) - (a.pf - a.pa) || b.pf - a.pf)
+        b.wins - a.wins || b.setDiff - a.setDiff || (b.pf - b.pa) - (a.pf - a.pa) || b.pf - a.pf)
     }))
 }
 
@@ -223,5 +213,5 @@ export function createKnockoutFromPools (matches, timing) {
   const ids = [...standings.map(p => p.rows[0]), ...standings.map(p => p.rows[1])]
     .filter(Boolean).map(r => r.id)
   const lastPoolRound = Math.max(...matches.map(m => m.round_order))
-  return schedule(linkMatches(buildSingle(ids, lastPoolRound + 1)), timing)
+  return placeMatches(linkMatches(buildSingle(ids, lastPoolRound + 1)), timing)
 }

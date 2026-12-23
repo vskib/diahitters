@@ -25,7 +25,7 @@ export default function TeamsTab ({ tournaments, loading: loadingTournaments }) 
   const [saving, setSaving] = useState('')
   const [printing, setPrinting] = useState('')
   const tournament = tournaments.find(t => t.id === picked) || defaultTournament(tournaments)
-  const { matches, loading: loadingMatches, error: matchError } = useMatches(tournament?.id)
+  const { matches, loading: loadingMatches, error: matchError } = useMatches(tournament?.id, supabase)
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -113,6 +113,13 @@ export default function TeamsTab ({ tournaments, loading: loadingTournaments }) 
   )
 }
 
+const NOT_IN = {
+  PENDING: "This team's payment hasn't been approved yet. Review it in Pending Payments.",
+  REJECTED: "This team's payment was rejected.",
+  WAITLISTED: 'This team is on the waitlist and has no spot yet.',
+  OFFERED: 'This team was offered a spot but has not paid yet.'
+}
+
 function TeamCard ({ team: t, open, elsewhere, disabled, onArrived }) {
   const approved = t.payment_status === 'APPROVED'
   return (
@@ -127,7 +134,7 @@ function TeamCard ({ team: t, open, elsewhere, disabled, onArrived }) {
           : <StatusBadge status={t.payment_status} />}
       </div>
       {elsewhere && <ErrorNote>This ticket is for a different tournament: {elsewhere}.</ErrorNote>}
-      {!approved && <ErrorNote>{t.payment_status === 'PENDING' ? "This team's payment hasn't been approved yet. Review it in Pending Payments." : "This team's payment was rejected."}</ErrorNote>}
+      {!approved && <ErrorNote>{NOT_IN[t.payment_status]}</ErrorNote>}
       <p className="flex flex-wrap items-center gap-x-4 text-sm">
         <span>Captain: <b className="font-semibold">{t.captain_name}</b></span>
         <a href={`tel:${t.contact_number.replace(/[^\d+]/g, '')}`} className="dh-link min-h-[44px]"><Phone size={16} /> {t.contact_number}</a>

@@ -18,7 +18,7 @@ React (Vite), Tailwind CSS, lucide-react and Supabase.
 ## Database updates
 
 Each feature added after the schema has its own numbered file in `supabase-updates`. Run them in order in the Supabase
-SQL Editor, after `SUPABASE_SCHEMA.sql`. All are safe to run again. If you ever rerun the schema, run 2, 6 and 7 again.
+SQL Editor, after `SUPABASE_SCHEMA.sql`. All are safe to run again. If you ever rerun the schema or an older file, run every file after it again too, in order.
 
 ## Images
 
@@ -62,9 +62,48 @@ Run `8_team_checkin.sql` and `9_announcements.sql`. In the dashboard:
 - **Teams** lists approved teams with rosters, marks arrivals, and prints team lists and score sheets.
 - **Announcements** puts a message at the top of every public page until you remove it.
 
+Run `10_schedule.sql` for one schedule across divisions. New brackets go around courts that other divisions already
+have. In **Bracket & Scorekeeper**, **Change time** moves one match and **Running late** moves the rest of a day.
+
+Run `11_payment_fix.sql` so a rejected team can send a new reference number and screenshot from the Check Status page.
+It asks for the captain's contact number, because tracking codes are short enough to guess.
+
 The QR code on a ticket opens the team's status page. When a signed-in organizer scans it, that page also shows
 **Check in this team**. The code holds the address the team registered on, so it only works from phones once the
 site is online.
+
+## My Team
+
+Run `12_my_team.sql`. A captain or player enters the tracking code once on `/team`, and the device remembers it. The page
+shows the ticket, status, next match, results and road to the final. It never shows phone numbers or payment details.
+
+## Sets and scorekeepers
+
+Run `13_sets.sql`, then `14_scorekeepers.sql`.
+
+- A tournament is one set or best of 3, chosen under Rules in its form. It can't change once a match has started.
+- `/score` is a full-screen scoreboard: tap a team's half to add a point.
+- In the dashboard, **Scorekeepers** adds people by email. Create their account first in Supabase, under
+  Authentication > Users. They can score matches and nothing else.
+
+## Waitlist
+
+Run `15_waitlist.sql`. When a division is full, teams can join its waitlist without paying. When a spot opens, offer it
+in **Pending Payments** and call or text the captain, who then pays from the My Team page. An offer that isn't paid in
+time frees the spot. New teams can't take a free spot while others are waiting.
+
+## TV scoreboard
+
+Open **TV scoreboard** in **Bracket & Scorekeeper** on the venue's screen. It shows live courts, the next matches and
+announcements, and refreshes by itself.
+
+## Hosting on Vercel
+
+Import the repository and add the values from `.env` under Settings > Environment Variables. Run new SQL files before
+deploying the version that uses them.
+
+`vercel.json` makes ticket QR codes and shared links open the right page. `api/preview.js` gives Messenger, Facebook and
+similar apps an event's name, date and venue. They use `public/images/share.png` as the picture.
 
 ## Shuffle Game
 
@@ -78,11 +117,13 @@ Shuffle Game tournament is OPEN.
 
 | | Public | Admin |
 | --- | --- | --- |
-| Tournaments, matches, shuffle players | View | Edit |
+| Match scores | View | Edit, and so can scorekeepers |
+| Tournaments, match schedule, shuffle players | View | Edit |
 | Teams | View name and division of approved teams | Everything |
 | Phone numbers, payment references, rosters, arrivals, screenshots | No access | View |
 | Register a team | Through the form | |
 | Look up a status | With the tracking code | |
+| Fix a rejected payment | With the tracking code and the captain's number | |
 | Shuffle check-in | Yes | Yes |
 | Shuffle attendance, teams, scores, removing players | View | Everything |
 
@@ -94,11 +135,15 @@ Shuffle Game tournament is OPEN.
 - **Round Robin + Knockout**: seeding creates the pools. When every pool match is finished, the
   scorekeeper tab offers to create the knockout from the top two of each pool.
 
+## Tests
+
+`npm test` checks the scheduling and runs the SQL files in a temporary database on your computer. It never touches Supabase.
+
 ## Code
 
 ```
 src/lib/          Supabase client, realtime data hooks, payment details
-src/utils/        bracket.js, shuffleAlgorithm.js, format.js
-src/components/   Shared UI; admin/ holds the three dashboard tabs
+src/utils/        Brackets, scheduling, scoring, shuffle and formatting
+src/components/   Shared UI; admin/ holds the dashboard tabs
 src/pages/        One file per page
 ```

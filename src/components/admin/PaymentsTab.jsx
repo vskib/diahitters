@@ -5,6 +5,7 @@ import { divisionLabel, formatDateTime, peso } from '../../utils/format.js'
 import ReviewPaymentModal from '../ReviewPaymentModal.jsx'
 import { Skeleton, SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, StatusBadge } from '../ui.jsx'
+import Waitlist from './Waitlist.jsx'
 
 export default function PaymentsTab ({ tournaments }) {
   const [teams, setTeams] = useState([])
@@ -29,7 +30,7 @@ export default function PaymentsTab ({ tournaments }) {
 
   const shown = teams.filter(t => !tournamentId || t.tournament_id === tournamentId)
   const pending = shown.filter(t => t.payment_status === 'PENDING').reverse()
-  const decided = shown.filter(t => t.payment_status !== 'PENDING')
+  const decided = shown.filter(t => ['APPROVED', 'REJECTED'].includes(t.payment_status))
 
   const approved = decided.filter(t => t.payment_status === 'APPROVED')
   const stats = [
@@ -62,6 +63,7 @@ export default function PaymentsTab ({ tournaments }) {
           ? <TeamList teams={pending} onReview={setReviewing} />
           : <EmptyState>Nothing to review. New registrations appear here on their own.</EmptyState>}
       </section>
+      {!loading && <Waitlist {...{ teams, tournaments, tournamentId }} reload={load} />}
       {decided.length > 0 && (
         <section>
           <h2 className="dh-h2 mb-[13px] sm:mb-[17px]">Recent decisions</h2>

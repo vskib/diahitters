@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
-  ArrowLeft, ArrowRight, Calendar, Check, CheckCircle, ChevronDown, Clock, Copy, Hash, Info,
-  Loader2, MapPin, Phone, Plus, Ticket, Trash2, Upload, User, Users, Trophy
+  ArrowLeft, ArrowRight, Calendar, Check, CheckCircle, ChevronDown, Clock, Copy,
+  Loader2, MapPin, Phone, Plus, Ticket, Trash2, User, Users, Trophy
 } from 'lucide-react'
 import { supabase, uploadScreenshot } from '../lib/supabaseClient.js'
-import { paymentAccounts, paymentMethods } from '../lib/payments.js'
+import { rememberTeam } from '../lib/myTeams.js'
 import { useCopy } from '../lib/useCopy.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import {
   divisionLabel, formatDate, formatWhen, isAcceptingTeams, MIN_PLAYERS, peso, playerLimit, POSITIONS, splitTitle, typeLabel
 } from '../utils/format.js'
 import { SkeletonForm } from '../components/Skeleton.jsx'
+import PaymentFields from '../components/PaymentFields.jsx'
 import ShareButton from '../components/ShareButton.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
 import { ChoiceButton, EmptyState, ErrorNote, IconInput, PhotoBanner, StatusBadge } from '../components/ui.jsx'
 
-const MAX_FILE = 5 * 1024 * 1024
 const newPlayer = (position = 'Outside') =>
   ({ key: Math.random(), player_name: '', jersey_number: '', position })
 
@@ -40,10 +40,16 @@ export default function RegisterPage () {
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(null)
   const uploaded = useRef(null)
+  const [spots, setSpots] = useState([]) // empty until 15_waitlist.sql has been run
 
   const tournament = available.find(t => t.id === form.tournamentId) || available[0]
   const division = tournament?.divisions.includes(form.division) ? form.division : tournament?.divisions[0]
   const maxPlayers = tournament ? playerLimit(tournament) : MIN_PLAYERS
+  const waitlist = spots.find(s => s.division === division)?.can_register === false
+  useEffect(() => {
+    if (!tournament) return
+    supabase.rpc('division_spots', { p_tournament: tournament.id }).then(({ data }) => setSpots(data || []))
+  }, [tournament?.id, step])
   const set = patch => setForm(f => ({ ...f, ...patch }))
 
   const problem = () => {
@@ -57,7 +63,8 @@ export default function RegisterPage () {
       const numbers = players.map(p => p.jersey_number).filter(Boolean).map(Number)
       if (new Set(numbers).size !== numbers.length) return 'Two players have the same jersey number.'
     }
-    if (step === 3) {
+    if (step === 3 && !agreed && waitlist) return 'Tick the box to agree to the terms and privacy notice.'
+    if (step === 3 && !waitlist) {
       if (form.reference.replace(/\s/g, '').length < 4) return 'Enter the reference number from your receipt.'
       if (!file) return 'Add a screenshot of your payment.'
       if (!agreed) return 'Tick the box to agree to the terms and privacy notice.'
@@ -77,18 +84,20 @@ export default function RegisterPage () {
     setSubmitting(true)
     try {
       // Keep the upload if the next step fails, so a retry doesn't send the file twice.
-      if (uploaded.current?.file !== file) {
+      if (!waitlist && uploaded.current?.file !== file) {
         uploaded.current = { file, path: await uploadScreenshot(file) }
       }
-      const { data: code, error } = await supabase.rpc('register_team', {
+      const { data: code, error } = await supabase.rpc(waitlist ? 'join_waitlist' : 'register_team', {
         p_tournament_id: tournament.id,
         p_division: division,
         p_team_name: form.teamName,
         p_captain_name: form.captain,
         p_contact_number: form.contact,
-        p_payment_method: form.method,
-        p_payment_ref_no: form.reference,
-        p_screenshot_path: uploaded.current.path,
+        ...(!waitlist && {
+          p_payment_method: form.method,
+          p_payment_ref_no: form.reference,
+          p_screenshot_path: uploaded.current.path
+        }),
         p_players: players.map(p => ({
           player_name: p.player_name,
           jersey_number: p.jersey_number === '' ? null : Number(p.jersey_number),
@@ -96,10 +105,11 @@ export default function RegisterPage () {
         }))
       })
       if (error?.code === '23505') {
-        throw new Error('That reference number has already been used for a registration. Check your receipt, or contact the organizers if you think this is a mistake.')
+        throw new Error('That reference number has already been used for a registration. If your payment was rejected, fix it on the Check Status page instead. Otherwise check your receipt or contact the organizers.')
       }
       if (error) throw error
-      setDone({ code, team: form.teamName.trim(), tournament: tournament.name, division, players: players.length })
+      rememberTeam(code)
+      setDone({ code, waitlist, team: form.teamName.trim(), tournament: tournament.name, division, players: players.length })
       window.scrollTo(0, 0)
     } catch (err) {
       setError(err.message)
@@ -122,13 +132,14 @@ export default function RegisterPage () {
       ) : (
         <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_386px] gap-4 lg:gap-[30px] items-start">
           <form onSubmit={submit} noValidate className="dh-card min-w-0">
-            <Stepper step={step} />
+            <Stepper step={step} last={waitlist ? 'Waitlist' : 'Payment'} />
             <div className="px-4 py-5 sm:p-8 space-y-[19px] sm:space-y-[23px]">
               {step === 1 && (
-                <TeamStep {...{ form, set, tournament, division }} tournaments={available} />
+                <TeamStep {...{ form, set, tournament, division, spots }} tournaments={available} />
               )}
               {step === 2 && <RosterStep players={players} setPlayers={setPlayers} max={maxPlayers} />}
-              {step === 3 && (
+              {step === 3 && waitlist && <WaitlistStep {...{ division, agreed, setAgreed }} waiting={spots.find(s => s.division === division).waiting} />}
+              {step === 3 && !waitlist && (
                 <PaymentStep {...{ form, set, file, setFile, setError, agreed, setAgreed }} fee={tournament.registration_fee} />
               )}
               <ErrorNote>{error}</ErrorNote>
@@ -139,10 +150,10 @@ export default function RegisterPage () {
                 : <button type="button" onClick={() => goTo(step - 1)} className="dh-btn-outline !text-ink gap-2 px-3.5 sm:px-[18px]"><ArrowLeft size={18} /> Back</button>}
               <button type="submit" disabled={submitting} className="dh-btn-primary flex-1 sm:flex-none px-3.5 sm:px-[21px] whitespace-nowrap">
                 {step === 1 && <>Continue to roster <ArrowRight size={19} /></>}
-                {step === 2 && <>Continue to payment <ArrowRight size={19} /></>}
+                {step === 2 && <>Continue{waitlist ? '' : ' to payment'} <ArrowRight size={19} /></>}
                 {step === 3 && (submitting
                   ? <>Submitting… <Loader2 size={19} className="animate-spin" /></>
-                  : <>Submit registration <Check size={19} /></>)}
+                  : <>{waitlist ? 'Join the waitlist' : 'Submit registration'} <Check size={19} /></>)}
               </button>
             </div>
           </form>
@@ -153,10 +164,10 @@ export default function RegisterPage () {
   )
 }
 
-function Stepper ({ step }) {
+function Stepper ({ step, last }) {
   return (
     <ol className="flex items-center gap-[7px] sm:gap-4 px-4 sm:px-8 py-[9px] sm:py-6 border-b border-line text-xs sm:text-[15px] sm:leading-[22px]">
-      {['Team details', 'Roster', 'Payment'].map((label, i) => {
+      {['Team details', 'Roster', last].map((label, i) => {
         const n = i + 1
         const done = n < step
         const current = n === step
@@ -190,7 +201,7 @@ function StepTitle ({ title, children, aside }) {
   )
 }
 
-function TeamStep ({ form, set, tournament, division, tournaments }) {
+function TeamStep ({ form, set, tournament, division, spots, tournaments }) {
   return (
     <>
       <StepTitle title="Team details">Choose a division and enter the contact details for your captain.</StepTitle>
@@ -217,6 +228,7 @@ function TeamStep ({ form, set, tournament, division, tournaments }) {
             </ChoiceButton>
           ))}
         </div>
+        <SpotsNote spots={spots.find(s => s.division === division)} />
       </div>
       <div className="grid sm:grid-cols-2 gap-[17px] sm:gap-[18px]">
         <label className="block">
@@ -228,6 +240,29 @@ function TeamStep ({ form, set, tournament, division, tournaments }) {
           <IconInput icon={Phone} type="tel" autoComplete="tel" value={form.contact} onChange={e => set({ contact: e.target.value })} maxLength={20} />
         </label>
       </div>
+    </>
+  )
+}
+
+function SpotsNote ({ spots }) {
+  if (!spots) return null
+  return (
+    <p aria-live="polite" className="mt-2.5 text-sm leading-[21px] text-muted">
+      {spots.can_register
+        ? <><b className="font-semibold text-ink">{spots.spots_left}</b> {spots.spots_left === 1 ? 'spot' : 'spots'} left in this division.</>
+        : <><b className="font-semibold text-ink">This division is full.</b> You can join the waitlist without paying.</>}
+    </p>
+  )
+}
+
+function WaitlistStep ({ division, waiting, agreed, setAgreed }) {
+  return (
+    <>
+      <StepTitle title="Join the waitlist">The {divisionLabel(division)} division is full. {waiting ? `${waiting} ${waiting === 1 ? 'team is' : 'teams are'} ahead of you.` : 'You would be first in line.'}</StepTitle>
+      <p className="rounded-xl border border-line bg-paper px-4 py-4 sm:px-5 text-sm leading-[22px]">
+        <b>Don't pay yet.</b> If a spot opens, the organizers will call or text your captain. You then have a limited time to pay from the My Team page.
+      </p>
+      <Agreement agreed={agreed} setAgreed={setAgreed} />
     </>
   )
 }
@@ -275,85 +310,25 @@ function RosterStep ({ players, setPlayers, max }) {
   )
 }
 
-function PaymentStep ({ form, set, file, setFile, setError, agreed, setAgreed, fee }) {
-  const [preview, setPreview] = useState('')
-  const [dragging, setDragging] = useState(false)
-  const account = paymentAccounts[form.method]
+function Agreement ({ agreed, setAgreed }) {
+  return (
+    <label className="flex items-start gap-3 text-sm leading-[21px] text-muted">
+      <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-royal" />
+      <span>
+        I have every player's permission to submit their details, and a parent or guardian's consent for anyone under 18. I agree to the{' '}
+        <Link to="/terms" target="_blank" className="font-semibold text-royal underline">terms</Link> and{' '}
+        <Link to="/privacy" target="_blank" className="font-semibold text-royal underline">privacy notice</Link>.
+      </span>
+    </label>
+  )
+}
 
-  useEffect(() => {
-    if (!file) return setPreview('')
-    const url = URL.createObjectURL(file)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [file])
-
-  const choose = picked => {
-    if (!picked) return
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(picked.type)) return setError('The screenshot must be a JPG or PNG image.')
-    if (picked.size > MAX_FILE) return setError('The screenshot is larger than 5 MB.')
-    setError('')
-    setFile(picked)
-  }
-
+function PaymentStep ({ agreed, setAgreed, ...fields }) {
   return (
     <>
       <StepTitle title="Payment">Choose a wallet, then add your reference number and payment screenshot.</StepTitle>
-      <div className="flex flex-col sm:flex-row items-center gap-[13px] sm:gap-6 rounded-xl border border-line bg-paper px-3 py-4 sm:px-5 sm:py-[18px]">
-        {account.qr && (
-          <img src={account.qr} alt={`${form.method} QR code`} className="order-2 sm:order-none w-[155px] h-[155px] shrink-0 rounded-lg border border-line bg-white p-2 object-contain" />
-        )}
-        <div className="contents sm:block sm:flex-1 sm:min-w-0 sm:space-y-3">
-          <div role="group" aria-label="Payment method" className="order-1 w-full flex gap-2.5">
-            {paymentMethods.map(m => (
-              <ChoiceButton key={m} selected={m === form.method} onClick={() => set({ method: m })} className={`flex-1 sm:flex-none sm:min-w-[106px] !min-h-[44px] !rounded-lg !text-sm !font-bold ${m === form.method ? 'text-royal' : m === 'Maya' ? 'text-[#006344]' : 'text-royal'}`}>{m}</ChoiceButton>
-            ))}
-          </div>
-          <p className="order-3 text-[17px] leading-6 sm:text-[19px] sm:leading-[26px] font-bold text-center sm:text-left">{peso(fee)} to {account.name}</p>
-          {account.number && <p className="order-3 text-lg font-semibold text-royal tabular-nums">{account.number}</p>}
-          {account.qr && <p className="order-3 text-[13px] sm:text-sm text-muted">Scan the QR code in your wallet app.</p>}
-          {!account.qr && !account.number && (
-            <p className="order-3 flex items-start gap-[7px] text-[13px] leading-[18px] font-medium text-royal">
-              <Info size={16} className="mt-px shrink-0" /> The organizers haven't added their {form.method} details yet. Don't send money until they appear here.
-            </p>
-          )}
-        </div>
-      </div>
-      <label className="block">
-        <span className="dh-label">Reference Number</span>
-        <IconInput icon={Hash} value={form.reference} onChange={e => set({ reference: e.target.value })} maxLength={40} />
-      </label>
-      <div>
-        <span className="dh-label">Payment Screenshot Upload</span>
-        <label
-          onDragOver={e => { e.preventDefault(); setDragging(true) }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={e => { e.preventDefault(); setDragging(false); choose(e.dataTransfer.files[0]) }}
-          className={`block cursor-pointer rounded-[11px] border-[1.5px] border-dashed border-[#6992D0] px-4 py-5 text-center text-sm leading-[21px] text-muted hover:border-royal focus-within:border-royal focus-within:ring-2 focus-within:ring-royal/20 ${dragging ? 'bg-blue-100' : 'bg-[#F4F8FF]'}`}
-        >
-          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
-            onChange={e => { choose(e.target.files[0]); e.target.value = '' }} />
-          {preview && file ? (
-            <>
-              <img src={preview} alt="Your payment screenshot" className="mx-auto max-h-64 rounded-lg" />
-              <span className="mt-3 block break-all">{file.name} · <b className="text-royal">Choose a different image</b></span>
-            </>
-          ) : (
-            <>
-              <Upload size={26} className="mx-auto mb-[7px] text-royal" />
-              <span className="block sm:inline font-semibold text-royal">Choose an image</span> or drag and drop it here
-              <span className="mt-1.5 block text-xs leading-[18px]">JPG or PNG, up to 5 MB</span>
-            </>
-          )}
-        </label>
-      </div>
-      <label className="flex items-start gap-3 text-sm leading-[21px] text-muted">
-        <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-royal" />
-        <span>
-          I have every player's permission to submit their details, and a parent or guardian's consent for anyone under 18. I agree to the{' '}
-          <Link to="/terms" target="_blank" className="font-semibold text-royal underline">terms</Link> and{' '}
-          <Link to="/privacy" target="_blank" className="font-semibold text-royal underline">privacy notice</Link>.
-        </span>
-      </label>
+      <PaymentFields {...fields} />
+      <Agreement agreed={agreed} setAgreed={setAgreed} />
     </>
   )
 }
@@ -404,15 +379,15 @@ function Summary ({ tournament: t, division }) {
   )
 }
 
-function Submitted ({ code, team, tournament, division, players }) {
+function Submitted ({ code, waitlist, team, tournament, division, players }) {
   const [copied, copy] = useCopy()
-  const [showTicket, setShowTicket] = useState(true)
+  const [showTicket, setShowTicket] = useState(!waitlist)
   return (
     <div className="max-w-[744px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[70px] sm:pb-16">
       <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
         <PhotoBanner className="flex flex-col gap-3 px-[19px] py-[22px] sm:px-9 sm:py-8">
           <p className="dh-eyebrow">
-            <CheckCircle size={21} className="text-gold" /> Registration submitted
+            <CheckCircle size={21} className="text-gold" /> {waitlist ? "You're on the waitlist" : 'Registration submitted'}
           </p>
           <h1 className="dh-heading max-w-[80%] text-[30px] leading-[36px] sm:text-[38px] sm:leading-[46px]">{tournament}</h1>
         </PhotoBanner>
@@ -422,7 +397,7 @@ function Submitted ({ code, team, tournament, division, players }) {
               <h2 className="text-[23px] leading-[29px] sm:text-2xl font-bold break-words">{team}</h2>
               <p className="mt-[5px] text-sm leading-[22px] text-muted">{divisionLabel(division)} division · {players} players</p>
             </div>
-            <StatusBadge status="PENDING"><Clock size={14} /> Pending verification</StatusBadge>
+            {waitlist ? <StatusBadge status="WAITLISTED" /> : <StatusBadge status="PENDING"><Clock size={14} /> Pending verification</StatusBadge>}
           </div>
           <div className="rounded-xl border border-dashed border-[#9EB9DD] bg-haze px-3.5 py-[19px] sm:px-5 sm:py-[25px] text-center">
             <p className="text-[11px] leading-4 sm:text-xs sm:leading-[18px] font-bold uppercase tracking-[0.11em] text-royal">Your tracking code</p>
@@ -435,15 +410,17 @@ function Submitted ({ code, team, tournament, division, players }) {
             <p className="text-sm leading-[22px] text-muted" aria-live="polite">
               {copied ? 'Copied.' : 'Save this code to check your registration status.'}
             </p>
-            <button type="button" onClick={() => setShowTicket(true)} className="dh-btn-primary mt-3"><Ticket size={18} /> View ticket</button>
+            {!waitlist && <button type="button" onClick={() => setShowTicket(true)} className="dh-btn-primary mt-3"><Ticket size={18} /> View ticket</button>}
           </div>
           <p className="text-sm leading-[22px] sm:text-[15px] sm:leading-6 text-muted">
-            Your roster and receipt have been submitted. Your spot is confirmed once the organizer approves your payment.
+            {waitlist
+              ? "Don't pay yet. If a spot opens, the organizers will call or text your captain, and you can pay from the My Team page."
+              : 'Your roster and receipt have been submitted. Your spot is confirmed once the organizer approves your payment.'}
           </p>
         </div>
         <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5 px-[19px] py-[18px] sm:px-9 sm:py-6 border-t border-line">
           <Link to="/" className="dh-btn-outline !border-line"><ArrowLeft size={18} /> Back to tournaments</Link>
-          <Link to={`/status?code=${code}`} className="dh-btn-primary">Check Status <ArrowRight size={18} /></Link>
+          <Link to="/team" className="dh-btn-primary">Open team page <ArrowRight size={18} /></Link>
         </div>
       </div>
       {showTicket && <TicketModal team={team} code={code} onClose={() => setShowTicket(false)} />}

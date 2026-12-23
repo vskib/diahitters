@@ -8,6 +8,8 @@ const BADGES = {
   ONGOING: 'bg-gold text-ink',
   APPROVED: 'bg-[#DCF8E9] text-[#006444]',
   OPEN: 'bg-[#DCF8E9] text-[#006444]',
+  WAITLISTED: 'bg-[#EEF2F7] text-muted',
+  OFFERED: 'bg-gold text-ink',
   REJECTED: 'bg-[#FFE5E2] text-[#AE2424]',
   FINISHED: 'bg-[#E5EDF7] text-navy',
   COMPLETED: 'bg-[#E5EDF7] text-navy',
@@ -15,11 +17,13 @@ const BADGES = {
   CLOSED: 'bg-[#EEF2F7] text-muted'
 }
 
+const BADGE_TEXT = { OFFERED: 'Spot offered' }
+
 export function StatusBadge ({ status, children }) {
   return (
     <span className={`dh-badge ${BADGES[status] || BADGES.CLOSED}`}>
       {status === 'LIVE' && <span aria-hidden="true" className="w-[7px] h-[7px] rounded-full bg-navy animate-pulse" />}
-      {children || status}
+      {children || BADGE_TEXT[status] || status}
     </span>
   )
 }

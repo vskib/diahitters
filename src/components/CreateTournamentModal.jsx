@@ -26,6 +26,8 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
     status: tournament?.status || 'OPEN',
     points_to_win: tournament?.points_to_win ? String(tournament.points_to_win) : '',
     win_by_two: tournament?.win_by_two ?? true,
+    best_of: tournament?.best_of ?? 1,
+    third_set_points: tournament?.third_set_points ?? 15,
     rules: (tournament?.rules || []).map(newRule)
   })
   const [error, setError] = useState('')
@@ -61,15 +63,20 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
       start_time: form.start_time || null,
       max_players_per_team: Number(form.max_players_per_team),
       points_to_win: form.points_to_win ? Number(form.points_to_win) : null,
+      third_set_points: Number(form.third_set_points) || 15,
       rules: form.rules.map(r => r.text.trim()).filter(Boolean)
     }
-    // These columns come from files 3 to 5 in supabase-updates. Leave them out while they are unused,
+    // These columns come from files 3 to 5 and 13 in supabase-updates. Leave them out while they are unused,
     // so tournaments can still be saved before that file has been run.
     if (tournament?.type === undefined && row.type === 'REGULAR') delete row.type
     if (tournament?.rules === undefined && !row.points_to_win && !row.rules.length) {
       delete row.points_to_win
       delete row.win_by_two
       delete row.rules
+    }
+    if (tournament?.best_of === undefined && row.best_of === 1) {
+      delete row.best_of
+      delete row.third_set_points
     }
     if (!row.start_time && !tournament?.start_time) delete row.start_time
     if (row.max_players_per_team === (tournament?.max_players_per_team ?? MAX_PLAYERS)) delete row.max_players_per_team
@@ -78,7 +85,7 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
       : await supabase.from('tournaments').insert(row)
     setSaving(false)
     if (error?.code === 'PGRST204') {
-      return setError('One setup step is left: run files 3, 4 and 5 from the supabase-updates folder in the Supabase SQL Editor, then save again.')
+      return setError('One setup step is left: run files 3, 4, 5 and 13 from the supabase-updates folder in the Supabase SQL Editor, then save again.')
     }
     if (error) return setError(error.message)
     onSaved()
@@ -156,7 +163,7 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
           <span className="dh-label">Status</span>
           <select {...field('status')}>{STATUSES.map(s => <option key={s}>{s}</option>)}</select>
         </label>
-        <RulesFields points={form.points_to_win} byTwo={form.win_by_two} rules={form.rules} onChange={patch => setForm(f => ({ ...f, ...patch }))} />
+        <RulesFields points={form.points_to_win} byTwo={form.win_by_two} bestOf={form.best_of} thirdSet={form.third_set_points} rules={form.rules} onChange={patch => setForm(f => ({ ...f, ...patch }))} />
         {error && <div className="sm:col-span-6"><ErrorNote>{error}</ErrorNote></div>}
       </form>
     </Modal>

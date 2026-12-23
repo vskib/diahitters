@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Clock } from 'lucide-react'
-import { supabase } from '../lib/supabaseClient.js'
+import { publicClient, supabase } from '../lib/supabaseClient.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { divisionLabel, formatDate, formatWhen, hasTeams, isAcceptingTeams, openShuffle } from '../utils/format.js'
 import DivisionPhoto from '../components/DivisionPhoto.jsx'
@@ -13,6 +13,7 @@ import { EmptyState, ErrorNote } from '../components/ui.jsx'
 export default function HomePage () {
   const { tournaments, loading, error } = useTournaments()
   const [counts, setCounts] = useState({})
+  const [spots, setSpots] = useState({}) // empty until 15_waitlist.sql has been run
 
   const byDate = [...tournaments].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
   const featured = byDate.find(isAcceptingTeams) || byDate.find(t => hasTeams(t) && t.status === 'ONGOING')
@@ -25,7 +26,9 @@ export default function HomePage () {
 
   useEffect(() => {
     if (!shownIds) return
-    supabase.from('teams').select('tournament_id, division')
+    Promise.all(shownIds.split(',').map(id => supabase.rpc('division_spots', { p_tournament: id })
+      .then(({ data }) => (data || []).map(s => [id + s.division, s])))).then(lists => setSpots(Object.fromEntries(lists.flat())))
+    publicClient.from('teams').select('tournament_id, division')
       .in('tournament_id', shownIds.split(',')).eq('payment_status', 'APPROVED')
       .then(({ data }) => {
         const next = {}
@@ -55,7 +58,7 @@ export default function HomePage () {
             </div>
             <div className={GRID}>
               {shown.flatMap(t => t.divisions.map(d => (
-                <DivisionCard key={t.id + d} division={d} tournament={t} count={counts[t.id + d] || 0} showEvent={several} />
+                <DivisionCard key={t.id + d} division={d} tournament={t} count={counts[t.id + d] || 0} spots={spots[t.id + d]} showEvent={several} />
               )))}
             </div>
           </section>
@@ -94,9 +97,10 @@ function HeroSkeleton () {
 const HEADING = 'dh-heading text-[28px] leading-[37px] sm:text-[38px] sm:leading-[50px]'
 const GRID = 'grid md:grid-cols-2 xl:grid-cols-3 gap-[14px] md:gap-[22px]'
 
-function DivisionCard ({ division, tournament: t, count, showEvent }) {
+function DivisionCard ({ division, tournament: t, count, spots, showEvent }) {
   const max = t.max_teams_per_division
-  const full = count >= max
+  const full = spots ? !spots.can_register : count >= max
+  const waitlist = Boolean(spots) && full && isAcceptingTeams(t)
   const accepting = isAcceptingTeams(t) && !full
   return (
     <article className="dh-card relative overflow-hidden flex items-center min-h-[150px] xl:min-h-[188px] py-3 pl-[18px] xl:pl-6">
@@ -122,10 +126,10 @@ function DivisionCard ({ division, tournament: t, count, showEvent }) {
           <div className="h-full rounded-[5px] bg-royal" style={{ width: `${Math.min(100, (count / max) * 100)}%` }} />
         </div>
         <Link
-          to={accepting ? `/register?tournament=${t.id}&division=${division}` : `/brackets?tournament=${t.id}`}
+          to={accepting || waitlist ? `/register?tournament=${t.id}&division=${division}` : `/brackets?tournament=${t.id}`}
           className="dh-link gap-2 min-h-[44px] mt-0.5 -mb-3 xl:mt-2.5 text-sm xl:text-[15px] whitespace-nowrap"
         >
-          {accepting ? 'Register' : full ? 'Full · Brackets' : 'View brackets'} <ArrowRight size={18} />
+          {accepting ? 'Register' : waitlist ? 'Full · Join waitlist' : full ? 'Full · Brackets' : 'View brackets'} <ArrowRight size={18} />
         </Link>
       </div>
     </article>

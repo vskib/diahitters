@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { isConfigured, supabase } from './lib/supabaseClient.js'
+import { isConfigured, isMissingFunction, supabase } from './lib/supabaseClient.js'
 import AnnouncementBanner from './components/AnnouncementBanner.jsx'
 import AdminNavbar from './components/AdminNavbar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -16,10 +16,20 @@ import AwardsPage from './pages/AwardsPage.jsx'
 import LegalPage from './pages/LegalPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
+import MyTeamPage from './pages/MyTeamPage.jsx'
+import ScorePage from './pages/ScorePage.jsx'
+import TvPage from './pages/TvPage.jsx'
+
+/** 'admin', 'scorekeeper' or null. Works before 14_scorekeepers.sql has been run, too. */
+async function getRole () {
+  const { data, error } = await supabase.rpc('my_role')
+  if (!isMissingFunction(error)) return data
+  return (await supabase.rpc('is_admin')).data === true ? 'admin' : null
+}
 
 export default function App () {
   const [session, setSession] = useState(undefined)
-  const [admin, setAdmin] = useState({ checked: false, allowed: false })
+  const [admin, setAdmin] = useState({ checked: false, role: null })
   const userId = session?.user.id
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -39,25 +49,27 @@ export default function App () {
 
   useEffect(() => {
     let current = true
-    setAdmin({ checked: false, allowed: false })
+    setAdmin({ checked: false, role: null })
     if (userId) {
-      supabase.rpc('is_admin').then(({ data }) => {
-        if (current) setAdmin({ checked: true, allowed: data === true })
-      })
+      getRole().then(role => { if (current) setAdmin({ checked: true, role }) })
     }
     return () => { current = false }
   }, [userId])
 
+  const isAdmin = admin.role === 'admin'
   let adminPage
-  if (session === null) adminPage = <Navigate to="/login" replace />
-  else if (!session || !admin.checked) adminPage = <div className="dh-page py-10"><SkeletonCards /></div>
-  else if (admin.allowed) adminPage = <AdminDashboard />
-  else {
-    adminPage = (
+  let scorePage
+  if (session === null) adminPage = scorePage = <Navigate to="/login" replace />
+  else if (!session || !admin.checked) adminPage = scorePage = <div className="dh-page py-10"><SkeletonCards /></div>
+  else if (admin.role) {
+    adminPage = isAdmin ? <AdminDashboard /> : <Navigate to="/score" replace />
+    scorePage = <ScorePage />
+  } else {
+    adminPage = scorePage = (
       <div className="dh-page py-16 text-center">
-        <h1 className="dh-h1">Not an admin account</h1>
+        <h1 className="dh-h1">Not an organizer account</h1>
         <p className="mt-3 text-slate-600">
-          {session.user.email} is signed in but isn't in the admins table. The last lines of SUPABASE_SCHEMA.sql show how to add it.
+          {session.user.email} is signed in but isn't an admin or a scorekeeper. Ask an admin to add it under Scorekeepers. To make it an admin, see the last lines of SUPABASE_SCHEMA.sql.
         </p>
         <button type="button" onClick={signOut} className="dh-btn-primary mt-6">Sign out</button>
       </div>
@@ -65,12 +77,14 @@ export default function App () {
   }
 
   // Organizers get their own shell: a different header and no public footer.
-  const inAdminArea = pathname.startsWith('/admin') && Boolean(session) && admin.allowed
+  const inAdminArea = /^\/(admin|score)/.test(pathname) && Boolean(session) && Boolean(admin.role)
+
+  if (pathname.replace(/\/$/, '') === '/tv') return <ErrorBoundary><TvPage /></ErrorBoundary>
 
   return (
     <div className={`min-h-screen flex flex-col ${inAdminArea ? 'bg-[#EEF2F8]' : ''}`}>
       {inAdminArea
-        ? <AdminNavbar email={session.user.email} onSignOut={signOut} />
+        ? <AdminNavbar isAdmin={isAdmin} email={session.user.email} onSignOut={signOut} />
         : <Navbar session={session} onSignOut={signOut} />}
       {!isConfigured && (
         <p className="bg-gold px-4 py-2 text-center text-sm font-semibold">
@@ -83,12 +97,14 @@ export default function App () {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/status" element={<StatusPage isAdmin={admin.allowed} />} />
+            <Route path="/status" element={<StatusPage isAdmin={isAdmin} />} />
+            <Route path="/team" element={<MyTeamPage isAdmin={isAdmin} />} />
             <Route path="/brackets" element={<BracketsPage />} />
-            <Route path="/shuffle" element={<ShufflePage isAdmin={admin.allowed} />} />
+            <Route path="/shuffle" element={<ShufflePage isAdmin={isAdmin} />} />
             <Route path="/awards" element={<AwardsPage />} />
             <Route path="/login" element={session ? <Navigate to="/admin" replace /> : <LoginPage />} />
             <Route path="/admin" element={adminPage} />
+            <Route path="/score" element={scorePage} />
             <Route path="/privacy" element={<LegalPage page="privacy" />} />
             <Route path="/terms" element={<LegalPage page="terms" />} />
             <Route path="/credits" element={<LegalPage page="credits" />} />

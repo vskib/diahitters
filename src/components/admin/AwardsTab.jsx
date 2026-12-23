@@ -23,7 +23,7 @@ export default function AwardsTab ({ tournaments, loading }) {
 
   const tournament = tournaments.find(t => t.id === tournamentId) ||
     tournaments.find(t => t.status === 'ONGOING') || tournaments[0]
-  const { matches, loading: loadingMatches, error: matchError } = useMatches(tournament?.id)
+  const { matches, loading: loadingMatches, error: matchError } = useMatches(tournament?.id, supabase)
   const { awards, error: awardError, missing, reload } = useAwards(tournament?.id)
 
   if (loading) return <SkeletonRows />

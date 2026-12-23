@@ -6,11 +6,16 @@ const anon = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const isConfigured = Boolean(url && anon && !url.includes('YOUR-PROJECT'))
 
-export const supabase = createClient(
+const connect = auth => createClient(
   isConfigured ? url : 'http://localhost',
   isConfigured ? anon : 'not-configured',
-  isConfigured ? {} : { global: { fetch: notConnected } }
+  { ...(auth && { auth }), ...(!isConfigured && { global: { fetch: notConnected } }) }
 )
+
+export const supabase = connect()
+
+/** Always reads as a visitor, even when someone is signed in. */
+export const publicClient = connect({ persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'dh-public' })
 
 /** Answers every request with a readable message until .env has real keys. */
 async function notConnected () {
@@ -18,6 +23,12 @@ async function notConnected () {
     status: 400, headers: { 'Content-Type': 'application/json' }
   })
 }
+
+/** True when a database function's SQL file hasn't been run yet. */
+export const isMissingFunction = error => error?.code === 'PGRST202'
+
+/** Tells an organizer which SQL file to run. */
+export const setupStep = file => `One setup step is left: open supabase-updates/${file}, paste it into the Supabase SQL Editor and run it. Then reload this page.`
 
 /** True when an optional table's SQL file hasn't been run yet. */
 export const isMissingTable = error => ['42P01', 'PGRST205'].includes(error?.code)

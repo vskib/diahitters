@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck, Users } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient.js'
+import { rememberTeam } from '../lib/myTeams.js'
 import { divisionLabel, formatDateTime } from '../utils/format.js'
 import { SkeletonCards } from '../components/Skeleton.jsx'
+import TeamStatusNote from '../components/TeamStatusNote.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import { ErrorNote, PhotoBanner, StatusBadge } from '../components/ui.jsx'
 
-const MESSAGES = {
-  PENDING: 'The organizers are checking your payment. Your spot is confirmed once they approve it.',
-  APPROVED: "Your payment is verified and your team is in. Watch the live brackets for your schedule."
-}
-
 export default function StatusPage ({ isAdmin }) {
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const linkedCode = params.get('code') || ''
   const [code, setCode] = useState(linkedCode)
   const [team, setTeam] = useState(null)
@@ -27,10 +25,12 @@ export default function StatusPage ({ isAdmin }) {
     setShowTicket(false)
     setLoading(true)
     const { data, error } = await supabase.rpc('registration_status', { p_code: value })
+    // Waiting teams also need their place in line and any deadline.
+    const more = ['WAITLISTED', 'OFFERED'].includes(data?.[0]?.payment_status) && (await supabase.rpc('my_team', { p_code: value })).data
     setLoading(false)
     if (error) setError(error.message)
     else if (!data.length) setError(`No registration found for ${value.toUpperCase()}. Check the code and try again.`)
-    else setTeam({ ...data[0], code: value.trim().toUpperCase() })
+    else setTeam({ ...more, ...data[0], code: value.trim().toUpperCase() })
   }
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function StatusPage ({ isAdmin }) {
                 <p className="mt-1 text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">{team.tournament_name}</p>
               </div>
               <StatusBadge status={team.payment_status}>
-                {team.payment_status === 'PENDING' && <Clock size={14} />} {team.payment_status}
+                {team.payment_status === 'PENDING' && <><Clock size={14} /> Pending</>}
               </StatusBadge>
             </div>
             <dl className="flex flex-col sm:grid sm:grid-cols-3 gap-2.5 sm:gap-[26px] border-t border-line pt-4 sm:pt-5 text-sm sm:text-[15px]">
@@ -100,24 +100,16 @@ export default function StatusPage ({ isAdmin }) {
                 </div>
               ))}
             </dl>
-            {team.payment_status === 'REJECTED'
-              ? <ErrorNote><b>Payment rejected.</b> {team.rejection_reason}</ErrorNote>
-              : (
-                <p className={`rounded-[9px] px-3.5 py-[13px] sm:px-4 sm:py-[15px] text-sm leading-[21px] font-medium ${
-                  team.payment_status === 'APPROVED' ? 'bg-[#DCF8E9] text-[#006444]' : 'bg-[#FFF8D8] text-[#635113]'}`}>
-                  {MESSAGES[team.payment_status]}
-                </p>
+            <TeamStatusNote team={team} isAdmin={isAdmin} onSent={() => lookUp(team.code)} />
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
+              <button type="button" onClick={() => { rememberTeam(team.code); navigate('/team') }} className="dh-btn-primary"><Users size={18} /> Open team page</button>
+              {['PENDING', 'APPROVED'].includes(team.payment_status) && (
+                <button type="button" onClick={() => setShowTicket(true)} className="dh-btn-outline"><Ticket size={18} /> View ticket</button>
               )}
-            {(isAdmin || team.payment_status !== 'REJECTED') && (
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                {team.payment_status !== 'REJECTED' && (
-                  <button type="button" onClick={() => setShowTicket(true)} className="dh-btn-outline"><Ticket size={18} /> View ticket</button>
-                )}
-                {isAdmin && (
-                  <Link to={`/admin?tab=teams&code=${encodeURIComponent(team.code)}`} className="dh-btn-green"><UserCheck size={18} /> Check in this team</Link>
-                )}
-              </div>
-            )}
+              {isAdmin && (
+                <Link to={`/admin?tab=teams&code=${encodeURIComponent(team.code)}`} className="dh-btn-green"><UserCheck size={18} /> Check in this team</Link>
+              )}
+            </div>
             {showTicket && <TicketModal team={team.team_name} code={team.code} onClose={() => setShowTicket(false)} />}
             <div className="flex items-center justify-between gap-3 text-sm">
               <button type="button" onClick={clear} className="dh-link min-h-[44px]">Clear result</button>
