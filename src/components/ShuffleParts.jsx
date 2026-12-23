@@ -49,13 +49,13 @@ export function CheckIn ({ run }) {
           <span className="dh-label">Name</span>
           <IconInput icon={User} required maxLength={60} value={name} onChange={e => setName(e.target.value)} />
         </label>
-        <label className="block">
+        <label className="block max-[359px]:col-span-2">
           <span className="dh-label">Position</span>
           <select className="dh-input" value={position} onChange={e => setPosition(e.target.value)}>
             {POSITIONS.map(p => <option key={p}>{p}</option>)}
           </select>
         </label>
-        <div>
+        <div className="max-[359px]:col-span-2">
           <span className="dh-label whitespace-nowrap">Skill (optional)</span>
           <Segmented full label="Skill tier" value={tier} onChange={setTier}
             options={[{ value: '', label: 'None' }, ...['A', 'B', 'C'].map(t => ({ value: t, label: t }))]} />

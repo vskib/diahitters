@@ -20,8 +20,8 @@ export default function Navbar ({ session, onSignOut }) {
   const signOut = () => { close(); onSignOut() }
 
   return (
-    <header className="sticky top-0 z-40 bg-royal text-white">
-      <div className="w-full max-w-[1312px] mx-auto pl-[18px] pr-3 sm:px-6 h-16 xl:h-20 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 bg-royal text-white dh-safe-top">
+      <div className="dh-page h-16 xl:h-20 flex items-center justify-between gap-3">
         <Link to="/" onClick={close} className="flex items-center gap-[9px] xl:gap-3 min-h-[44px]">
           <Logo className="w-[38px] h-[38px] xl:w-12 xl:h-12" />
           <span className="dh-heading text-[17px] leading-7 sm:text-[23px] xl:text-[25px] xl:leading-8 whitespace-nowrap max-[374px]:hidden">
@@ -71,7 +71,7 @@ export default function Navbar ({ session, onSignOut }) {
       </div>
 
       {open && (
-        <nav aria-label="Mobile" className="xl:hidden flex flex-col gap-1 px-4 pt-0.5 pb-4">
+        <nav aria-label="Mobile" className="xl:hidden flex flex-col gap-1 dh-safe-x pt-0.5 pb-4 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto [&>*]:shrink-0">
           {[...LINKS, { to: '/admin', label: 'Admin', icon: ShieldCheck }].map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to} to={to} end onClick={close}

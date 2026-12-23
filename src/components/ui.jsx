@@ -82,7 +82,7 @@ export function Segmented ({ options, value, onChange, label, full }) {
       {options.map(o => (
         <button
           key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={`flex-1 min-h-[42px] sm:min-h-[40px] rounded-lg text-sm sm:text-[15px] whitespace-nowrap ${
+          className={`flex-1 min-h-[42px] sm:min-h-[40px] rounded-lg text-sm max-[359px]:!px-1 max-[359px]:text-[13px] sm:text-[15px] whitespace-nowrap ${
             full ? 'px-2 font-bold' : 'px-3 font-semibold sm:min-w-[110px]'} ${
             value === o.value ? 'bg-gold text-ink' : 'text-ink hover:text-royal'}`}
         >
@@ -98,12 +98,12 @@ export function ChoiceButton ({ selected, check, className = '', children, ...pr
   return (
     <button
       type="button" aria-pressed={selected}
-      className={`inline-flex items-center justify-center gap-[5px] sm:gap-3 min-h-[46px] sm:min-h-[50px] px-1.5 sm:px-4 rounded-[9px] border text-[13px] sm:text-[15px] font-semibold ${
+      className={`inline-flex items-center justify-center gap-[5px] sm:gap-3 min-h-[46px] sm:min-h-[50px] px-1.5 sm:px-4 rounded-[9px] border text-[13px] max-[359px]:text-xs sm:text-[15px] font-semibold ${
         selected ? 'border-royal bg-mist ring-1 ring-inset ring-royal' : 'border-field bg-white hover:border-royal'} ${className}`}
       {...props}
     >
       {check && selected && (
-        <span aria-hidden="true" className="grid place-items-center w-[15px] h-[15px] sm:w-[17px] sm:h-[17px] shrink-0 rounded-full bg-royal text-white">
+        <span aria-hidden="true" className="grid max-[359px]:hidden place-items-center w-[15px] h-[15px] sm:w-[17px] sm:h-[17px] shrink-0 rounded-full bg-royal text-white">
           <Check size={11} strokeWidth={3} />
         </span>
       )}
@@ -155,7 +155,7 @@ export function Modal ({ title, badge, onClose, children, footer, wide }) {
       ref={ref}
       aria-label={title}
       onCancel={e => { e.preventDefault(); onClose() }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-[840px]' : 'max-w-2xl'} max-h-[92vh] rounded-2xl sm:rounded-[20px] bg-white text-ink shadow-[0_16px_64px_rgba(0,19,46,.24)] backdrop:bg-midnight/70`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-[840px]' : 'max-w-2xl'} max-h-[92dvh] overscroll-contain rounded-2xl sm:rounded-[20px] bg-white text-ink shadow-[0_16px_64px_rgba(0,19,46,.24)] backdrop:bg-midnight/70`}
     >
       <div className="flex items-center justify-between gap-3 pl-[17px] pr-2 py-[9px] sm:pl-8 sm:pr-6 sm:py-[18px] border-b border-slate-200">
         <h2 className="flex items-center gap-[9px] sm:gap-3.5 text-[19px] leading-[26px] sm:text-[25px] sm:leading-[34px] font-bold">{title} {badge}</h2>
@@ -163,7 +163,7 @@ export function Modal ({ title, badge, onClose, children, footer, wide }) {
       </div>
       <div className="px-[17px] py-[14px] sm:px-8 sm:py-[26px]">{children}</div>
       {footer && (
-        <div className="flex gap-2.5 sm:gap-3 px-[17px] py-[13px] sm:px-8 sm:py-5 border-t border-slate-200 [&>*]:flex-1 sm:justify-end sm:[&>*]:flex-none">{footer}</div>
+        <div className="flex gap-2.5 sm:gap-3 px-[17px] py-[13px] sm:px-8 sm:py-5 border-t border-slate-200 [&>*]:flex-1 [&>*]:min-w-0 max-[359px]:[&>*]:px-2 [&_svg]:shrink-0 sm:justify-end sm:[&>*]:flex-none">{footer}</div>
       )}
     </dialog>
   )

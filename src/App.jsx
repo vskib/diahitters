@@ -5,6 +5,7 @@ import AnnouncementBanner from './components/AnnouncementBanner.jsx'
 import AdminNavbar from './components/AdminNavbar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Navbar from './components/Navbar.jsx'
+import PullToRefresh from './components/PullToRefresh.jsx'
 import Footer from './components/Footer.jsx'
 import { SkeletonCards } from './components/Skeleton.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -82,7 +83,8 @@ export default function App () {
   if (pathname.replace(/\/$/, '') === '/tv') return <ErrorBoundary><TvPage /></ErrorBoundary>
 
   return (
-    <div className={`min-h-screen flex flex-col ${inAdminArea ? 'bg-[#EEF2F8]' : ''}`}>
+    <div className={`min-h-[100dvh] flex flex-col dh-safe-bottom ${inAdminArea ? 'bg-[#EEF2F8]' : ''}`}>
+      <PullToRefresh />
       {inAdminArea
         ? <AdminNavbar isAdmin={isAdmin} email={session.user.email} onSignOut={signOut} />
         : <Navbar session={session} onSignOut={signOut} />}

@@ -148,7 +148,7 @@ export default function RegisterPage () {
               {step === 1
                 ? <Link to="/" className="dh-btn-outline !text-ink px-3.5 sm:px-[18px]">Cancel</Link>
                 : <button type="button" onClick={() => goTo(step - 1)} className="dh-btn-outline !text-ink gap-2 px-3.5 sm:px-[18px]"><ArrowLeft size={18} /> Back</button>}
-              <button type="submit" disabled={submitting} className="dh-btn-primary flex-1 sm:flex-none px-3.5 sm:px-[21px] whitespace-nowrap">
+              <button type="submit" disabled={submitting} className="dh-btn-primary flex-1 sm:flex-none min-w-0 px-3.5 sm:px-[21px] min-[360px]:whitespace-nowrap max-[359px]:[&>svg]:hidden">
                 {step === 1 && <>Continue to roster <ArrowRight size={19} /></>}
                 {step === 2 && <>Continue{waitlist ? '' : ' to payment'} <ArrowRight size={19} /></>}
                 {step === 3 && (submitting
@@ -178,7 +178,7 @@ function Stepper ({ step, last }) {
               done ? 'bg-royal text-white' : current ? 'bg-gold' : 'bg-[#E9EFF6] text-muted'}`}>
               {done ? <Check aria-label="Done" className="w-[15px] h-[15px] sm:w-[18px] sm:h-[18px]" /> : n}
             </span>
-            <span className={`whitespace-nowrap ${done ? 'text-royal font-semibold' : current ? 'font-bold' : 'text-[#52637A] font-semibold'}`}>
+            <span className={`whitespace-nowrap ${current ? '' : 'max-[359px]:sr-only'} ${done ? 'text-royal font-semibold' : current ? 'font-bold' : 'text-[#52637A] font-semibold'}`}>
               {label}
             </span>
             {i < 2 && <span aria-hidden="true" className={`flex-1 h-0.5 ml-0.5 sm:ml-1.5 rounded ${done ? 'bg-royal' : 'bg-[#E0E8F1]'}`} />}

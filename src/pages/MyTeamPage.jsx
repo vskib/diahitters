@@ -128,7 +128,7 @@ function Team ({ team, isAdmin, reload }) {
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] gap-[14px] md:gap-[22px] items-start">
       <div className="min-w-0">
         <section className="dh-card p-[18px] sm:p-6 space-y-4">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex max-[359px]:flex-col items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-[23px] leading-[29px] sm:text-[26px] sm:leading-8 font-bold break-words">{team.team_name}</h2>
               <p className="mt-1 text-sm leading-[21px] text-muted">{tournament?.name} · {divisionLabel(team.division)}</p>

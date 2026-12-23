@@ -133,7 +133,7 @@ function TapScore ({ match: m, tournament, reload, onClose }) {
   if (swapped) sides.reverse()
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-midnight text-white">
+    <div data-no-pull className="fixed inset-0 z-50 flex flex-col bg-midnight text-white dh-safe-top dh-safe-bottom pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <header className="flex items-center gap-3 px-3 sm:px-5 py-2.5">
         <button type="button" onClick={onClose} aria-label="Back to matches" className="grid place-items-center w-11 h-11 shrink-0 rounded-[9px] bg-white/10 hover:bg-white/20"><ArrowLeft size={21} /></button>
         <div className="flex-1 min-w-0">
@@ -149,7 +149,7 @@ function TapScore ({ match: m, tournament, reload, onClose }) {
           <div key={s.slot} className={`relative flex-1 min-h-0 min-w-0 ${s.color}`}>
             <button type="button" disabled={finished} onClick={() => tap(s.slot)} aria-label={`Add a point to ${s.name}. Score ${s.score}`}
               className="w-full h-full flex flex-col items-center justify-center gap-1 px-4 touch-manipulation select-none focus-visible:!outline-offset-[-6px]">
-              <span className="max-w-full truncate text-[22px] leading-7 sm:text-[30px] sm:leading-9 font-bold">{s.name}</span>
+              <span className="max-w-full truncate px-11 text-[22px] leading-7 sm:text-[30px] sm:leading-9 font-bold">{s.name}</span>
               <span className="dh-heading !font-black !leading-none text-[clamp(96px,24vh,260px)] tabular-nums">{s.score}</span>
               <span className="flex items-center gap-2 text-sm font-semibold">
                 {finished ? (m.winner_id === s.id && <><Trophy size={18} /> Winner</>) : 'Tap to add a point'}
@@ -177,4 +177,4 @@ function TapScore ({ match: m, tournament, reload, onClose }) {
   )
 }
 
-const FOOT = 'dh-btn border border-white/50 text-white hover:bg-white/10 whitespace-nowrap'
+const FOOT = 'dh-btn border border-white/50 text-white hover:bg-white/10 whitespace-nowrap max-[359px]:[&>svg]:hidden'

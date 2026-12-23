@@ -28,7 +28,7 @@ function Footer ({ form, saving, onClose, children }) {
   return (
     <>
       <button type="button" onClick={onClose} className="dh-btn-outline !text-ink">Cancel</button>
-      <button type="submit" form={form} disabled={saving} className="dh-btn-primary gap-2 px-3 sm:px-5 whitespace-nowrap">
+      <button type="submit" form={form} disabled={saving} className="dh-btn-primary gap-2 px-3 sm:px-5 whitespace-nowrap max-[359px]:[&>svg]:hidden">
         {saving ? <Loader2 size={18} className="animate-spin" /> : <CalendarClock size={18} />} {children}
       </button>
     </>
@@ -48,7 +48,7 @@ export function MoveMatchModal ({ match: m, onClose, onSaved }) {
       footer={<Footer form="move-form" {...{ saving, onClose }}>Save change</Footer>}>
       <form id="move-form" onSubmit={submit} className="space-y-5">
         <p className="text-sm leading-[22px] text-muted">{divisionLabel(m.division)} division · {matchCode(m)}. The score stays as it is.</p>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="block">
             <span className="dh-label">Time (PHT)</span>
             <input type="datetime-local" required className="dh-input" value={at} onChange={e => setAt(e.target.value)} />

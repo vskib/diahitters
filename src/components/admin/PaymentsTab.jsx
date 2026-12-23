@@ -105,7 +105,7 @@ function TeamList (props) {
 
 function TeamCards ({ teams, onReview, decided }) {
   return (
-    <ul className="lg:hidden grid md:grid-cols-2 gap-3">
+    <ul className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
       {teams.map(t => (
         <li key={t.id} className="dh-card p-4 flex flex-col gap-[11px]">
           <div className="flex items-center justify-between gap-3">
