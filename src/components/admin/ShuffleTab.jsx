@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Shuffle } from 'lucide-react'
 import { useShuffle } from '../../lib/useShuffle.js'
+import { openShuffle } from '../../utils/format.js'
 import { generateTeams } from '../../utils/shuffleAlgorithm.js'
 import { CheckIn, DrawSettings, Leaderboard, PlayerPool, Teams } from '../ShuffleParts.jsx'
 import { SkeletonCards } from '../Skeleton.jsx'
@@ -13,11 +14,12 @@ const VIEWS = [
   { value: 'leaderboard', label: 'Leaderboard' }
 ]
 
-export default function ShuffleTab () {
+export default function ShuffleTab ({ tournaments, loadingEvents }) {
   const [view, setView] = useState('players')
   const [size, setSize] = useState(6)
   const [mode, setMode] = useState('position')
   const { players, draw, loading, loadingPlayers, missing, error, setError, run, updateDraw } = useShuffle()
+  const event = openShuffle(tournaments)
   const present = players.filter(p => p.checked_in).length
 
   const generate = () => {
@@ -50,7 +52,14 @@ export default function ShuffleTab () {
         <Segmented label="Shuffle game view" options={VIEWS} value={view} onChange={setView} />
         <Link to="/shuffle" className="dh-link min-h-[44px] text-sm">View public page <ArrowRight size={16} /></Link>
       </div>
-      {missing && <ErrorNote>One setup step is left: run SUPABASE_SHUFFLE.sql in the Supabase SQL Editor, then reload this page. Until then, players can't see the teams you draw.</ErrorNote>}
+      {missing && <ErrorNote>One setup step is left: run supabase-updates/2_shuffle_draw.sql in the Supabase SQL Editor, then reload this page. Until then, players can't see the teams you draw.</ErrorNote>}
+      {!loadingEvents && (
+        <p className={`rounded-[9px] px-4 py-3 text-sm leading-[21px] font-medium ${event ? 'bg-[#DCF8E9] text-[#006444]' : 'bg-[#FFF8D8] text-[#635113]'}`}>
+          {event
+            ? <><b>Player check-in is open</b> for {event.name}. To close it, change its status in the Tournaments tab.</>
+            : <><b>Player check-in is closed.</b> To open it, create a tournament with the type Shuffle Game, or set an existing one to OPEN. You can still add players here yourself.</>}
+        </p>
+      )}
       <ErrorNote>{error}</ErrorNote>
 
       {view === 'players' && (

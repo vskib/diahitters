@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { isMissingTable, supabase, watchTable } from './supabaseClient.js'
 
+const PLAIN_ERRORS = {
+  42501: 'Check-in is closed right now.',
+  23502: 'Choose a skill tier to check in.' // until 6_optional_skill.sql makes it optional
+}
+
 /**
  * The shuffle game's players and current draw, kept up to date in real time.
- * `missing` is true until SUPABASE_SHUFFLE.sql has been run; a draw then stays on this screen only.
+ * `missing` is true until 2_shuffle_draw.sql has been run; a draw then stays on this screen only.
  */
 export function useShuffle () {
   const [players, setPlayers] = useState([])
@@ -48,7 +53,7 @@ export function useShuffle () {
   const run = async request => {
     setError('')
     const { error } = await request
-    if (error) setError(error.message)
+    if (error) setError(PLAIN_ERRORS[error.code] || error.message)
     await loadPlayers()
     return !error
   }

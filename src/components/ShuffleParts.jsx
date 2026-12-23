@@ -25,7 +25,7 @@ const teamName = i => ['Blue team', 'Gold team'][i] || `Team ${i + 1}`
 export function CheckIn ({ run }) {
   const [name, setName] = useState('')
   const [position, setPosition] = useState('Setter')
-  const [tier, setTier] = useState('B')
+  const [tier, setTier] = useState('')
   const [saving, setSaving] = useState(false)
 
   const submit = async e => {
@@ -33,15 +33,18 @@ export function CheckIn ({ run }) {
     if (!name.trim()) return
     setSaving(true)
     const ok = await run(supabase.from('shuffle_players')
-      .insert({ player_name: name.trim(), position, skill_tier: tier }))
+      .insert({ player_name: name.trim(), position, skill_tier: tier || null }))
     setSaving(false)
-    if (ok) setName('')
+    if (ok) {
+      setName('')
+      setTier('')
+    }
   }
 
   return (
     <form onSubmit={submit} className="dh-card min-w-0 px-4 py-[18px] sm:p-6">
       <h2 className={`${CARD_TITLE} mb-[17px] sm:mb-5`}>Solo check-in</h2>
-      <div className="grid grid-cols-2 xl:grid-cols-[minmax(0,1fr)_175px_153px_auto] gap-x-3 gap-y-3.5 sm:gap-3.5 items-end">
+      <div className="grid grid-cols-2 xl:grid-cols-[minmax(0,1fr)_165px_210px_auto] gap-x-3 gap-y-3.5 sm:gap-3.5 items-end">
         <label className="block col-span-2 xl:col-span-1">
           <span className="dh-label">Name</span>
           <IconInput icon={User} required maxLength={60} value={name} onChange={e => setName(e.target.value)} />
@@ -53,9 +56,9 @@ export function CheckIn ({ run }) {
           </select>
         </label>
         <div>
-          <span className="dh-label">Skill tier</span>
+          <span className="dh-label whitespace-nowrap">Skill (optional)</span>
           <Segmented full label="Skill tier" value={tier} onChange={setTier}
-            options={['A', 'B', 'C'].map(t => ({ value: t, label: t }))} />
+            options={[{ value: '', label: 'None' }, ...['A', 'B', 'C'].map(t => ({ value: t, label: t }))]} />
         </div>
         <button type="submit" disabled={saving} className="dh-btn-primary col-span-2 xl:col-span-1 gap-[9px] xl:px-[19px] whitespace-nowrap"><UserPlus size={19} /> Check in</button>
       </div>
@@ -240,7 +243,7 @@ export function Teams ({ draw, updateDraw, players, generate, run, isAdmin, onLe
                     <div key={i} className="dh-card min-w-0 overflow-hidden">
                       <h3 className={`flex items-center gap-2.5 sm:gap-3 px-4 py-3.5 sm:px-[22px] sm:py-[19px] ${i % 2 ? 'bg-gold' : 'bg-royal text-white'}`}>
                         <Shirt size={23} /> <span className="dh-heading flex-1 text-xl leading-7 sm:text-[23px] sm:leading-8">{teamName(i)}</span>
-                        <span className="text-xs font-semibold" title="A = 3, B = 2, C = 1">Skill {teamSkill(teams[i])}</span>
+                        <span className="text-xs font-semibold" title="A = 3, B = 2, C = 1, none = 2">Skill {teamSkill(teams[i])}</span>
                       </h3>
                       <ul>{teams[i].map(p => row(p, true))}</ul>
                     </div>

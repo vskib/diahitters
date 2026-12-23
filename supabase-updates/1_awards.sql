@@ -1,8 +1,5 @@
--- =====================================================================
---  DIAMOND HITTERS - individual awards (MVP, Best Setter and so on)
---  Run SUPABASE_SCHEMA.sql first, then paste this file into the SQL Editor
---  and run it. Safe to run again.
--- =====================================================================
+-- INDIVIDUAL AWARDS
+-- Paste this whole file into the Supabase SQL Editor and run it. Safe to run again; it keeps your data.
 
 create table if not exists public.awards (
   id uuid primary key default gen_random_uuid(),
@@ -36,5 +33,5 @@ begin
   end if;
 end $$;
 
--- Makes the new table visible to the site straight away.
+-- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

@@ -63,7 +63,7 @@ export default function AwardsTab ({ tournaments, loading }) {
       <section className="space-y-4">
         <h2 className="dh-h2">Individual awards</h2>
         {missing ? (
-          <EmptyState>One setup step is left: open SUPABASE_AWARDS.sql, paste it into the Supabase SQL Editor and run it. Then reload this page.</EmptyState>
+          <EmptyState>One setup step is left: open supabase-updates/1_awards.sql, paste it into the Supabase SQL Editor and run it. Then reload this page.</EmptyState>
         ) : (
           <>
             <AwardForm key={tournament.id + division} {...{ tournament, division, given }} onSaved={reload} />

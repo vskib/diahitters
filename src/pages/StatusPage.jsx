@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Clock, Loader2, Search, Ticket } from 'lucide-react'
+import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient.js'
 import { divisionLabel, formatDateTime } from '../utils/format.js'
 import { SkeletonCards } from '../components/Skeleton.jsx'
+import TicketModal from '../components/TicketModal.jsx'
 import { ErrorNote, PhotoBanner, StatusBadge } from '../components/ui.jsx'
 
 const MESSAGES = {
@@ -11,23 +12,25 @@ const MESSAGES = {
   APPROVED: "Your payment is verified and your team is in. Watch the live brackets for your schedule."
 }
 
-export default function StatusPage () {
+export default function StatusPage ({ isAdmin }) {
   const [params, setParams] = useSearchParams()
   const linkedCode = params.get('code') || ''
   const [code, setCode] = useState(linkedCode)
   const [team, setTeam] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showTicket, setShowTicket] = useState(false)
 
   const lookUp = async value => {
     setError('')
     setTeam(null)
+    setShowTicket(false)
     setLoading(true)
     const { data, error } = await supabase.rpc('registration_status', { p_code: value })
     setLoading(false)
     if (error) setError(error.message)
     else if (!data.length) setError(`No registration found for ${value.toUpperCase()}. Check the code and try again.`)
-    else setTeam(data[0])
+    else setTeam({ ...data[0], code: value.trim().toUpperCase() })
   }
 
   useEffect(() => {
@@ -105,6 +108,17 @@ export default function StatusPage () {
                   {MESSAGES[team.payment_status]}
                 </p>
               )}
+            {(isAdmin || team.payment_status !== 'REJECTED') && (
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                {team.payment_status !== 'REJECTED' && (
+                  <button type="button" onClick={() => setShowTicket(true)} className="dh-btn-outline"><Ticket size={18} /> View ticket</button>
+                )}
+                {isAdmin && (
+                  <Link to={`/admin?tab=teams&code=${encodeURIComponent(team.code)}`} className="dh-btn-green"><UserCheck size={18} /> Check in this team</Link>
+                )}
+              </div>
+            )}
+            {showTicket && <TicketModal team={team.team_name} code={team.code} onClose={() => setShowTicket(false)} />}
             <div className="flex items-center justify-between gap-3 text-sm">
               <button type="button" onClick={clear} className="dh-link min-h-[44px]">Clear result</button>
               <Link to="/brackets" className="dh-link min-h-[44px]">View live brackets <ArrowRight size={16} /></Link>

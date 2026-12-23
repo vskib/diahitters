@@ -2,16 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, ArrowRight, Calendar, Check, CheckCircle, ChevronDown, Clock, Copy, Hash, Info,
-  Loader2, MapPin, Phone, Plus, Trash2, Upload, User, Users
+  Loader2, MapPin, Phone, Plus, Ticket, Trash2, Upload, User, Users, Trophy
 } from 'lucide-react'
 import { supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import { paymentAccounts, paymentMethods } from '../lib/payments.js'
 import { useCopy } from '../lib/useCopy.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import {
-  divisionLabel, formatDate, formatWhen, isAcceptingTeams, MIN_PLAYERS, peso, playerLimit, POSITIONS, splitTitle
+  divisionLabel, formatDate, formatWhen, isAcceptingTeams, MIN_PLAYERS, peso, playerLimit, POSITIONS, splitTitle, typeLabel
 } from '../utils/format.js'
 import { SkeletonForm } from '../components/Skeleton.jsx'
+import ShareButton from '../components/ShareButton.jsx'
+import TicketModal from '../components/TicketModal.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
 import { ChoiceButton, EmptyState, ErrorNote, IconInput, PhotoBanner, StatusBadge } from '../components/ui.jsx'
 
@@ -196,7 +198,9 @@ function TeamStep ({ form, set, tournament, division, tournaments }) {
         <label className="block">
           <span className="dh-label">Tournament</span>
           <select className="dh-input" value={tournament.id} onChange={e => set({ tournamentId: e.target.value })}>
-            {tournaments.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+            {tournaments.map(t => (
+              <option key={t.id} value={t.id}>{t.name} · {t.divisions.map(divisionLabel).join(', ')} · {formatDate(t.date)}</option>
+            ))}
           </select>
         </label>
       )}
@@ -358,6 +362,7 @@ function Summary ({ tournament: t, division }) {
   const [open, setOpen] = useState(false)
   const [first, second] = splitTitle(t.name)
   const rows = [
+    [Trophy, 'Type', typeLabel(t)],
     [Calendar, 'Date and time', formatWhen(t)],
     [MapPin, 'Venue', t.venue || 'To be announced'],
     ...(t.registration_closes ? [[Clock, 'Registration closes', formatDate(t.registration_closes)]] : []),
@@ -391,6 +396,7 @@ function Summary ({ tournament: t, division }) {
         </div>
       </div>
       <TournamentRules tournament={t} className="mt-4" />
+      <ShareButton title={t.name} text={`${t.name}, ${formatWhen(t)}`} path={`/register?tournament=${t.id}&division=${division}`} className="dh-btn-outline w-full mt-4">Share this tournament</ShareButton>
       <p className="mt-3.5 flex items-center justify-center gap-2 text-sm text-muted">
         Already registered? <Link to="/status" className="dh-link min-h-[44px]">Check Status <ArrowRight size={16} /></Link>
       </p>
@@ -400,6 +406,7 @@ function Summary ({ tournament: t, division }) {
 
 function Submitted ({ code, team, tournament, division, players }) {
   const [copied, copy] = useCopy()
+  const [showTicket, setShowTicket] = useState(true)
   return (
     <div className="max-w-[744px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[70px] sm:pb-16">
       <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
@@ -428,6 +435,7 @@ function Submitted ({ code, team, tournament, division, players }) {
             <p className="text-sm leading-[22px] text-muted" aria-live="polite">
               {copied ? 'Copied.' : 'Save this code to check your registration status.'}
             </p>
+            <button type="button" onClick={() => setShowTicket(true)} className="dh-btn-primary mt-3"><Ticket size={18} /> View ticket</button>
           </div>
           <p className="text-sm leading-[22px] sm:text-[15px] sm:leading-6 text-muted">
             Your roster and receipt have been submitted. Your spot is confirmed once the organizer approves your payment.
@@ -438,6 +446,7 @@ function Submitted ({ code, team, tournament, division, players }) {
           <Link to={`/status?code=${code}`} className="dh-btn-primary">Check Status <ArrowRight size={18} /></Link>
         </div>
       </div>
+      {showTicket && <TicketModal team={team} code={code} onClose={() => setShowTicket(false)} />}
     </div>
   )
 }

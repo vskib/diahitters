@@ -3,16 +3,18 @@ import { useSearchParams } from 'react-router-dom'
 import { Calendar, MapPin, Trophy } from 'lucide-react'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
-import { divisionLabel, formatWhen } from '../utils/format.js'
+import { divisionLabel, formatWhen, hasTeams } from '../utils/format.js'
 import BracketView from '../components/BracketView.jsx'
 import { SkeletonBracket } from '../components/Skeleton.jsx'
+import ShareButton from '../components/ShareButton.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
 import { EmptyState, ErrorNote, Segmented } from '../components/ui.jsx'
 
 export default function BracketsPage () {
   const [params, setParams] = useSearchParams()
-  const [picked, setPicked] = useState('')
-  const { tournaments, loading: loadingTournaments, error: tournamentError } = useTournaments()
+  const [picked, setPicked] = useState(params.get('division') || '')
+  const { tournaments: all, loading: loadingTournaments, error: tournamentError } = useTournaments()
+  const tournaments = all.filter(hasTeams)
 
   const tournament = tournaments.find(t => t.id === params.get('tournament')) ||
     tournaments.find(t => t.status === 'ONGOING') || tournaments[0]
@@ -50,6 +52,8 @@ export default function BracketsPage () {
             <span aria-hidden="true" className={`${DIVIDER} hidden sm:block`} />
             <span className="flex items-center gap-1.5 sm:gap-2"><MapPin className={ICON} /> {tournament.venue || 'Venue to be announced'}</span>
             <span className="hidden sm:inline ml-auto text-[13px]">All times in PHT</span>
+            <ShareButton title={tournament.name} text={`${tournament.name}: ${divisionLabel(division)} live bracket`}
+              path={`/brackets?tournament=${tournament.id}&division=${division}`}>Share bracket</ShareButton>
           </div>
         )}
       </div>

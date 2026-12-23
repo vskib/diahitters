@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { isConfigured, supabase } from './lib/supabaseClient.js'
+import AnnouncementBanner from './components/AnnouncementBanner.jsx'
 import AdminNavbar from './components/AdminNavbar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Navbar from './components/Navbar.jsx'
@@ -76,12 +77,13 @@ export default function App () {
           Supabase isn't connected yet. Add your project URL and anon key to .env, then restart the app.
         </p>
       )}
+      {!inAdminArea && isConfigured && <AnnouncementBanner />}
       <main className="flex-1">
         <ErrorBoundary key={pathname}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/status" element={<StatusPage />} />
+            <Route path="/status" element={<StatusPage isAdmin={admin.allowed} />} />
             <Route path="/brackets" element={<BracketsPage />} />
             <Route path="/shuffle" element={<ShufflePage isAdmin={admin.allowed} />} />
             <Route path="/awards" element={<AwardsPage />} />

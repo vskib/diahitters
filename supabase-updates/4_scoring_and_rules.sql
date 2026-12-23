@@ -1,8 +1,5 @@
--- =====================================================================
---  DIAMOND HITTERS - scoring and house rules for each tournament
---  Run SUPABASE_SCHEMA.sql first, then paste this file into the SQL Editor
---  and run it. Safe to run again. Existing tournaments keep having no limit.
--- =====================================================================
+-- SCORING AND HOUSE RULES
+-- Paste this whole file into the Supabase SQL Editor and run it. Safe to run again; it keeps your data.
 
 -- Points needed to win a match, for example 21. Empty means no limit.
 alter table public.tournaments add column if not exists points_to_win int
@@ -32,5 +29,5 @@ drop trigger if exists matches_score_limit on public.matches;
 create trigger matches_score_limit before update of score_a, score_b on public.matches
   for each row execute function public.check_score_limit();
 
--- Makes the new columns visible to the site straight away.
+-- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

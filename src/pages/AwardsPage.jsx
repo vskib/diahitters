@@ -3,7 +3,7 @@ import { Award } from 'lucide-react'
 import { useAwards } from '../lib/useAwards.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
-import { divisionLabel, formatDates } from '../utils/format.js'
+import { divisionLabel, formatDates, hasTeams } from '../utils/format.js'
 import { podium } from '../utils/podium.js'
 import Podium from '../components/Podium.jsx'
 import { SkeletonCards } from '../components/Skeleton.jsx'
@@ -11,7 +11,8 @@ import { EmptyState, ErrorNote, PageTitle } from '../components/ui.jsx'
 
 export default function AwardsPage () {
   const [params, setParams] = useSearchParams()
-  const { tournaments, loading: loadingTournaments, error: tournamentError } = useTournaments()
+  const { tournaments: all, loading: loadingTournaments, error: tournamentError } = useTournaments()
+  const tournaments = all.filter(hasTeams)
   const tournament = tournaments.find(t => t.id === params.get('tournament')) ||
     tournaments.find(t => t.status === 'COMPLETED') ||
     tournaments.find(t => t.status === 'ONGOING') || tournaments[0]

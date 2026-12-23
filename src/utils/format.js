@@ -4,6 +4,18 @@ export const MAX_PLAYERS = 20
 export const playerLimit = t => t.max_players_per_team ?? MAX_PLAYERS
 
 export const POSITIONS = ['Setter', 'Outside', 'Middle', 'Opposite', 'Libero']
+export const TOURNAMENT_TYPES = [
+  { value: 'REGULAR', label: 'Regular Tournament', help: 'Teams register and play a bracket, over one or more days.' },
+  { value: 'ODL', label: 'ODL', help: 'One Day League: teams register and play everything in a single day.' },
+  { value: 'SHUFFLE', label: 'Shuffle Game', help: 'No teams or bracket. Players can check in on the Shuffle Game page while the status is OPEN.' }
+]
+export const typeLabel = t => TOURNAMENT_TYPES.find(x => x.value === (t.type || 'REGULAR')).label
+/** Shuffle events have no teams, so they are left out wherever teams or brackets are chosen. */
+export const hasTeams = t => t.type !== 'SHUFFLE'
+
+/** The shuffle event players can check in to now, if the organizers have opened one. */
+export const openShuffle = tournaments => tournaments.find(t => !hasTeams(t) && t.status === 'OPEN')
+
 export const DIVISIONS = ['Mens', 'Womens', 'Mixed']
 
 export const divisionLabel = d => ({ Mens: "Men's", Womens: "Women's" }[d] || d)
@@ -42,7 +54,7 @@ export const formatDateTime = d =>
 export const manilaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' })
 
 export const isAcceptingTeams = t =>
-  t.status === 'OPEN' && (!t.registration_closes || t.registration_closes >= manilaToday())
+  hasTeams(t) && t.status === 'OPEN' && (!t.registration_closes || t.registration_closes >= manilaToday())
 
 /** Splits a name over two lines: "Diamond Open" / "Manila 2027". */
 export const splitTitle = name => {

@@ -3,11 +3,12 @@ import { ArrowRight, Calendar, MapPin, Shuffle } from "lucide-react";
 import { SHOW_ATHLETE_PHOTOS } from "../lib/site.js";
 import { formatWhen, isAcceptingTeams, splitTitle } from "../utils/format.js";
 import Logo from "./Logo.jsx";
+import ShareButton from "./ShareButton.jsx";
 
 const BUTTON =
   "dh-btn rounded-[10px] !font-bold px-4 min-h-[50px] md:px-6 md:min-h-[56px] md:text-base";
 
-export default function Hero({ tournament: t }) {
+export default function Hero({ tournament: t, shuffleOpen }) {
   const [first, second] = splitTitle(
     t?.name || "Diamond Hitters Volleyball Tournaments",
   );
@@ -74,12 +75,22 @@ export default function Hero({ tournament: t }) {
               Register Your Team <ArrowRight size={21} />
             </Link>
           )}
-          <Link
-            to="/shuffle"
-            className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
-          >
-            <Shuffle size={21} /> Join Shuffle Game
-          </Link>
+          {t && (
+            <ShareButton
+              title={t.name}
+              text={`${t.name}, ${formatWhen(t)}`}
+              path={`/${isAcceptingTeams(t) ? "register" : "brackets"}?tournament=${t.id}`}
+              className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
+            />
+          )}
+          {shuffleOpen && (
+            <Link
+              to="/shuffle"
+              className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
+            >
+              <Shuffle size={21} /> Join Shuffle Game
+            </Link>
+          )}
         </div>
       </div>
     </section>

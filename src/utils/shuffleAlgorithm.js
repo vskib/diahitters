@@ -10,8 +10,10 @@
  */
 
 const WEIGHT = { A: 3, B: 2, C: 1 }
+// Players who left their skill out count as average.
+const weight = p => WEIGHT[p.skill_tier] ?? WEIGHT.B
 
-export const teamSkill = team => team.reduce((sum, p) => sum + WEIGHT[p.skill_tier], 0)
+export const teamSkill = team => team.reduce((sum, p) => sum + weight(p), 0)
 
 function shuffled (list) {
   const a = [...list]
@@ -55,7 +57,7 @@ export function generateTeams (players, {
     drafting.sort((a, b) => (a.position || '').localeCompare(b.position || ''))
   }
   if (mode === 'skill') {
-    drafting.sort((a, b) => WEIGHT[b.skill_tier] - WEIGHT[a.skill_tier])
+    drafting.sort((a, b) => weight(b) - weight(a))
   }
 
   const cost = (team, player) => {

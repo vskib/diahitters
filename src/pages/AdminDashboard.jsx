@@ -1,20 +1,25 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award, CreditCard, GitMerge, Plus, Shuffle, Trophy } from 'lucide-react'
+import { ArrowRight, Award, CreditCard, GitMerge, Megaphone, Plus, Shuffle, Trophy, Users } from 'lucide-react'
 import { useTournaments } from '../lib/useTournaments.js'
+import { hasTeams } from '../utils/format.js'
+import AnnouncementsTab from '../components/admin/AnnouncementsTab.jsx'
 import AwardsTab from '../components/admin/AwardsTab.jsx'
 import BracketTab from '../components/admin/BracketTab.jsx'
 import PaymentsTab from '../components/admin/PaymentsTab.jsx'
 import ShuffleTab from '../components/admin/ShuffleTab.jsx'
+import TeamsTab from '../components/admin/TeamsTab.jsx'
 import TournamentsTab from '../components/admin/TournamentsTab.jsx'
 import CreateTournamentModal from '../components/CreateTournamentModal.jsx'
 import { ErrorNote, PageTitle, Tabs } from '../components/ui.jsx'
 
 const TABS = [
   { value: 'payments', label: 'Pending Payments', icon: CreditCard },
+  { value: 'teams', label: 'Teams', icon: Users },
   { value: 'bracket', label: 'Bracket & Scorekeeper', icon: GitMerge },
   { value: 'shuffle', label: 'Shuffle Game', icon: Shuffle },
   { value: 'awards', label: 'Awards', icon: Award },
+  { value: 'news', label: 'Announcements', icon: Megaphone },
   { value: 'tournaments', label: 'Tournaments', icon: Trophy }
 ]
 
@@ -37,10 +42,12 @@ export default function AdminDashboard () {
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
       {error && <div className="mb-5"><ErrorNote>{error}</ErrorNote></div>}
 
-      {tab === 'payments' && <PaymentsTab tournaments={tournaments} />}
-      {tab === 'bracket' && <BracketTab tournaments={tournaments} loading={loading} />}
-      {tab === 'shuffle' && <ShuffleTab />}
-      {tab === 'awards' && <AwardsTab tournaments={tournaments} loading={loading} />}
+      {tab === 'payments' && <PaymentsTab tournaments={tournaments.filter(hasTeams)} />}
+      {tab === 'teams' && <TeamsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />}
+      {tab === 'bracket' && <BracketTab tournaments={tournaments.filter(hasTeams)} loading={loading} />}
+      {tab === 'shuffle' && <ShuffleTab tournaments={tournaments} loadingEvents={loading} />}
+      {tab === 'awards' && <AwardsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />}
+      {tab === 'news' && <AnnouncementsTab />}
       {tab === 'tournaments' && <TournamentsTab {...{ tournaments, loading, reload }} onEdit={setEditing} />}
 
       {editing && (

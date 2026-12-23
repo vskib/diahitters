@@ -1,11 +1,5 @@
--- =====================================================================
---  DIAMOND HITTERS - shuffle game: only admins draw teams and mark attendance
---  Run SUPABASE_SCHEMA.sql first, then paste this file into the SQL Editor
---  and run it. Safe to run again.
---
---  If you ever run SUPABASE_SCHEMA.sql again, run this file again after it,
---  because the schema gives visitors the attendance function back.
--- =====================================================================
+-- SHUFFLE GAME: only admins draw teams and mark attendance
+-- Paste this whole file into the Supabase SQL Editor and run it. Safe to run again; it keeps your data.
 
 -- Visitors could mark any player present or absent through this function.
 -- The dashboard doesn't need it: admins may already edit players directly.
@@ -39,5 +33,5 @@ begin
   end if;
 end $$;
 
--- Makes the new table visible to the site straight away.
+-- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

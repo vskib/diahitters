@@ -1,8 +1,5 @@
--- =====================================================================
---  DIAMOND HITTERS - start time and player limit for each tournament
---  Run SUPABASE_SCHEMA.sql first, then paste this file into the SQL Editor
---  and run it. Safe to run again. Existing tournaments keep a limit of 20.
--- =====================================================================
+-- START TIME AND PLAYER LIMIT
+-- Paste this whole file into the Supabase SQL Editor and run it. Safe to run again; it keeps your data.
 
 -- Philippine time of the first game, on the tournament's date.
 alter table public.tournaments add column if not exists start_time time;
@@ -33,5 +30,5 @@ create trigger team_players_limit after insert on public.team_players
   referencing new table as new_players
   for each statement execute function public.check_roster_limit();
 
--- Makes the new columns visible to the site straight away.
+-- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

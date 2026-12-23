@@ -33,7 +33,7 @@ const TIERS = {
 export function TierBadge ({ tier, large }) {
   return (
     <span className={`inline-grid place-items-center shrink-0 rounded-md font-bold ${
-      large ? 'w-[29px] h-7 text-[13px]' : 'w-[26px] h-6 text-xs'} ${TIERS[tier]}`}>{tier}</span>
+      large ? 'w-[29px] h-7 text-[13px]' : 'w-[26px] h-6 text-xs'} ${TIERS[tier] || 'bg-slate-100 text-muted'}`} title={tier ? undefined : 'No skill tier given'}>{tier || '–'}</span>
   )
 }
 

@@ -10,17 +10,17 @@ const PAGES = {
     intro: 'What Diamond Hitters collects through this site, why, and who can see it. It is written with the Philippine Data Privacy Act of 2012 (RA 10173) in mind.',
     sections: [
       ['What is collected', <>
-        <p><b>Team registration:</b> team name, division, captain name and contact number, each player's name, jersey number and position, the payment method and reference number, and your payment screenshot.</p>
+        <p><b>Team registration:</b> team name, division, captain name and contact number, each player's name, jersey number and position, when the team arrived on game day, the payment method and reference number, and your payment screenshot.</p>
         <p><b>Shuffle game:</b> the name, position and skill tier you enter, whether you are present, and your game results.</p>
         <p><b>Organizers only:</b> the email address used to sign in.</p>
       </>],
-      ['Why it is used', 'To register teams, verify payments, contact captains about their registration, run brackets and shuffle games, and show schedules and results. It is not sold or used for advertising.'],
+      ['Why it is used', 'To register teams, verify payments, contact captains about their registration, check teams in on game day, run brackets and shuffle games, and show schedules and results. It is not sold or used for advertising.'],
       ['Who can see it', <>
         <p>Anyone can see approved team names and divisions, brackets and scores, and the names, positions, tiers and results of shuffle players. Players who win an award are shown with their name and team.</p>
         <p>Anyone with your tracking code can see your team name, tournament, division, player count and registration status, including the reason if it was rejected.</p>
         <p>Apart from award winners, only signed-in organizers can see captain names, contact numbers, rosters, reference numbers and payment screenshots.</p>
       </>],
-      ['Services involved', 'The data is stored with Supabase, which hosts the database, and the site loads its fonts from Google Fonts, so your browser connects to Google when a page opens. The site sets no advertising or tracking cookies. Signing in as an organizer stores a session in that browser.'],
+      ['Services involved', 'The data is stored with Supabase, which hosts the database. The site sets no advertising or tracking cookies. Signing in as an organizer stores a session in that browser.'],
       ['Players under 18', "Register a minor, or check one in to a shuffle game, only with the consent of their parent or guardian."],
       ['Your rights', <>You can ask to see, correct or delete your data, object to its use, or withdraw your consent. Withdrawing before an event may cancel your registration. {CONTACT} You can also raise a complaint with the National Privacy Commission.</>]
     ]

@@ -15,6 +15,11 @@ React (Vite), Tailwind CSS, lucide-react and Supabase.
 4. Put the project URL and anon key (Project Settings > API) in `.env`, along with your payment details.
 5. Run `npm run dev` and open http://localhost:5173.
 
+## Database updates
+
+Each feature added after the schema has its own numbered file in `supabase-updates`. Run them in order in the Supabase
+SQL Editor, after `SUPABASE_SCHEMA.sql`. All are safe to run again. If you ever rerun the schema, run 2, 6 and 7 again.
+
 ## Images
 
 | File in `public/images` | Used for |
@@ -22,9 +27,9 @@ React (Vite), Tailwind CSS, lucide-react and Supabase.
 | `logo.png` | Logo (square, shown in a circle) |
 | `hero.jpg` | Home page hero |
 | `team.jpg` | Banners and the admin seeding panel |
-| `mens.jpg`, `womens.jpg` | Division cards; Mixed shows both |
+| `mens.jpg`, `womens.jpg`, `mixed.jpg` | Division cards. A placeholder shows until you add each file |
 
-The photos come from Wikimedia Commons. Sources and licences are in `PHOTO_CREDITS` in `src/lib/site.js` and on
+The hero and banner photos come from Wikimedia Commons. Sources and licences are in `PHOTO_CREDITS` in `src/lib/site.js` and on
 `/credits`. Set `SHOW_ATHLETE_PHOTOS` there to `false` to turn them off.
 
 ### Before you publish
@@ -37,24 +42,37 @@ earns money.
 
 ## Awards
 
-Run `SUPABASE_AWARDS.sql` in the Supabase SQL Editor, after `SUPABASE_SCHEMA.sql`, to give individual awards.
+Run `1_awards.sql` to give individual awards.
 Champion, runner-up and third place come from the bracket and work without it.
 
 ## Start time and player limit
 
-Run `SUPABASE_TOURNAMENT_OPTIONS.sql` after `SUPABASE_SCHEMA.sql` to give tournaments a start time and a limit of
+Run `3_start_time_and_player_limit.sql` to give tournaments a start time and a limit of
 6 to 20 players per team.
 
 ## Rules
 
-Run `SUPABASE_RULES.sql` after `SUPABASE_SCHEMA.sql`. Each tournament then has a points limit (such as 21), an optional
-win-by-2 rule and a list of house rules, set from the dashboard's Tournaments tab.
+Run `4_scoring_and_rules.sql`. Each tournament then has a points limit (such as 21), an optional
+win-by-2 rule and a list of house rules, set in the form that creates or edits it.
+
+## Game day
+
+Run `8_team_checkin.sql` and `9_announcements.sql`. In the dashboard:
+
+- **Teams** lists approved teams with rosters, marks arrivals, and prints team lists and score sheets.
+- **Announcements** puts a message at the top of every public page until you remove it.
+
+The QR code on a ticket opens the team's status page. When a signed-in organizer scans it, that page also shows
+**Check in this team**. The code holds the address the team registered on, so it only works from phones once the
+site is online.
 
 ## Shuffle Game
 
 Players check in on the public page. Admins mark attendance, draw teams and save scores in the dashboard's
-Shuffle Game tab. Run `SUPABASE_SHUFFLE.sql` after `SUPABASE_SCHEMA.sql` so players can see the teams and only
-admins can change attendance. Run it again whenever you rerun the schema.
+Shuffle Game tab. Run `2_shuffle_draw.sql` so players can see the teams and only
+admins can change attendance. `5_tournament_type.sql`,
+`6_optional_skill.sql` and `7_shuffle_checkin.sql` make the skill tier optional and open check-in only while a
+Shuffle Game tournament is OPEN.
 
 ## Who can do what
 
@@ -62,7 +80,7 @@ admins can change attendance. Run it again whenever you rerun the schema.
 | --- | --- | --- |
 | Tournaments, matches, shuffle players | View | Edit |
 | Teams | View name and division of approved teams | Everything |
-| Phone numbers, payment references, rosters, screenshots | No access | View |
+| Phone numbers, payment references, rosters, arrivals, screenshots | No access | View |
 | Register a team | Through the form | |
 | Look up a status | With the tracking code | |
 | Shuffle check-in | Yes | Yes |
