@@ -9,6 +9,7 @@ import PullToRefresh from './components/PullToRefresh.jsx'
 import Footer from './components/Footer.jsx'
 import { SkeletonCards } from './components/Skeleton.jsx'
 import HomePage from './pages/HomePage.jsx'
+import AboutPage from './pages/AboutPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import StatusPage from './pages/StatusPage.jsx'
@@ -100,6 +101,7 @@ export default function App () {
         <ErrorBoundary key={pathname}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/status" element={<StatusPage isAdmin={isAdmin} />} />
             <Route path="/team" element={<MyTeamPage isAdmin={isAdmin} />} />

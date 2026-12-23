@@ -45,6 +45,11 @@ earns money.
 Run `1_awards.sql` to give individual awards.
 Champion, runner-up and third place come from the bracket and work without it.
 
+## About page
+
+`/about` introduces the club. Fill in the story and the members in `src/about/club.js`; anything left `null` shows as "Coming soon".
+The 3D scenes are in `src/about/scene.js` and load only on that page.
+
 ## Start time and player limit
 
 Run `3_start_time_and_player_limit.sql` to give tournaments a start time and a limit of

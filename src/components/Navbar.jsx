@@ -11,7 +11,8 @@ const LINKS = [
   { to: '/shuffle', label: 'Shuffle Game' },
   { to: '/awards', label: 'Awards' },
   { to: '/status', label: 'Check Status' },
-  { to: '/demo', label: 'Demo' }
+  { to: '/demo', label: 'Demo' },
+  { to: '/about', label: 'About' }
 ]
 
 /** The public site's header. Signed-in admins get AdminNavbar on the dashboard instead. */
