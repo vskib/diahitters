@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { copyTournament, tournamentRow } from '../src/utils/tournament.js'
+import { copyTournament, tournamentRow, withType } from '../src/utils/tournament.js'
 import { championCard, matchCard } from '../src/utils/resultCard.js'
 
 const old = {
@@ -27,6 +27,15 @@ test('saving a copy sends every copied limit and rule', () => {
 test('editing leaves out an unchanged player limit, as before', () => {
   assert.equal('max_players_per_team' in tournamentRow(formOf(old), old), false)
   assert.equal(tournamentRow({ ...formOf(old), max_players_per_team: '10' }, old).max_players_per_team, 10)
+})
+
+test('a new ODL starts at 25 points, win by 2, without replacing a chosen limit', () => {
+  const form = { type: 'REGULAR', points_to_win: '', win_by_two: false }
+  const odl = withType(form, 'ODL', false)
+  assert.deepEqual(odl, { type: 'ODL', points_to_win: '25', win_by_two: true })
+  assert.equal(withType(odl, 'REGULAR', false).points_to_win, '')
+  assert.deepEqual(withType({ ...form, points_to_win: '21' }, 'ODL', false), { type: 'ODL', points_to_win: '21', win_by_two: false })
+  assert.equal(withType(form, 'ODL', true).points_to_win, '')
 })
 
 test('result pictures put the winner first and turn set scores around', () => {

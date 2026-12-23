@@ -3,7 +3,7 @@ import { Loader2, Save } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { DIVISIONS, divisionLabel, MAX_PLAYERS, MIN_PLAYERS, TOURNAMENT_TYPES } from '../utils/format.js'
-import { tournamentRow } from '../utils/tournament.js'
+import { tournamentRow, withType } from '../utils/tournament.js'
 import RulesFields, { newRule } from './RulesFields.jsx'
 import { ChoiceButton, ErrorNote, Modal } from './ui.jsx'
 
@@ -83,7 +83,7 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
           <span className="dh-label">Type</span>
           <div className="grid sm:grid-cols-3 gap-[7px] sm:gap-3">
             {TOURNAMENT_TYPES.map(t => (
-              <ChoiceButton key={t.value} check selected={form.type === t.value} onClick={() => setForm(f => ({ ...f, type: t.value }))}>{t.label}</ChoiceButton>
+              <ChoiceButton key={t.value} check selected={form.type === t.value} onClick={() => setForm(f => withType(f, t.value, editing))}>{t.label}</ChoiceButton>
             ))}
           </div>
           <p className="mt-2 text-[13px] leading-[18px] text-muted">{TOURNAMENT_TYPES.find(t => t.value === form.type).help}</p>

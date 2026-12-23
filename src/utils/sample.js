@@ -3,20 +3,26 @@ import { manilaToday } from './format.js'
 import { podium } from './podium.js'
 import { bookings } from './schedule.js'
 
-/** A made-up tournament for showing the site. Nothing here is read from or saved to the database. */
+/** Made-up tournaments for showing the site. Nothing here is read from or saved to the database. */
 export const SAMPLE = {
   id: 'sample', name: 'Demo Tournament', type: 'REGULAR', status: 'COMPLETED',
   date: manilaToday(), start_time: '08:00', venue: 'Demo Covered Court',
   divisions: ['Womens'], max_teams_per_division: 10, registration_fee: 1500,
-  format: 'Round Robin + Knockout', points_to_win: 21, win_by_two: true, best_of: 1, third_set_points: 15,
+  format: 'Round Robin + Knockout', points_to_win: 25, win_by_two: true, best_of: 1, third_set_points: 15,
   rules: ['Be at your court 15 minutes before your match.', 'The top two teams of each pool reach the semifinals.']
 }
 
-/** Goes on shared pictures, where the page's own notice can't be seen. */
-export const SAMPLE_RESULT = { ...SAMPLE, name: 'Demo only, not a real result' }
+/** The same teams in a One Day League. */
+export const SAMPLE_ODL = {
+  ...SAMPLE, id: 'sample-odl', name: 'Demo ODL', type: 'ODL', format: 'Single Elimination',
+  rules: ['Be at your court 15 minutes before your match.', 'A team that loses a match is out.']
+}
+
+/** For shared pictures, where the page's own notice can't be seen. */
+export const asDemoResult = tournament => ({ ...tournament, name: 'Demo only, not a real result' })
 
 // The clubs of the 2026 PVL All-Filipino Conference, credited in TEAM_CREDITS in src/lib/site.js. The first
-// team is the champion and the rest are alphabetical. The better seed wins, apart from one upset.
+// team is the champion and the rest are alphabetical. The better seed wins, apart from one upset in pool play.
 const TEAMS = [
   'Creamline Cool Smashers', 'Akari Chargers', 'Capital1 Solar Spikers', 'Choco Mucho Flying Titans', 'Cignal Super Spikers',
   'Farm Fresh Foxies', 'Galeries Tower Highrisers', 'Nxled Chameleons', 'PLDT High Speed Hitters', 'Zus Coffee Thunderbelles'
@@ -24,7 +30,7 @@ const TEAMS = [
 const UPSET = '8>1'
 // The loser's points in the first seed's pool matches. It ends level on wins with the fourth seed, with a worse
 // point difference, and still leads the pool because it won their match.
-const LOSER_POINTS = { '1>4': 19, '1>5': 19, '1>9': 19, [UPSET]: 11 }
+const LOSER_POINTS = { '1>4': 23, '1>5': 23, '1>9': 23, [UPSET]: 15 }
 
 // [jersey number, team's seed, total]. Numbers only, so no real player is given a made-up record.
 const LEADERS = {
@@ -38,37 +44,57 @@ const playerName = number => `Player No. ${number}`
 const teamName = id => TEAMS[id - 1]
 const named = id => ({ id, team_name: teamName(id) })
 
-function finish (m, i) {
+/** Finishes a match. The better seed wins unless aWins says otherwise, and the winner is always 2 ahead. */
+function play (m, lost, aWins = Number(m.team_a_id) < Number(m.team_b_id)) {
   const { team_a_id: a, team_b_id: b } = m
-  const aWins = UPSET === `${a}>${b}` || (Number(a) < Number(b) && UPSET !== `${b}>${a}`)
-  const lost = LOSER_POINTS[aWins ? `${a}>${b}` : `${b}>${a}`] ?? 11 + (i * 5) % 9 // 11 to 19
+  const won = Math.max(SAMPLE.points_to_win, lost + 2)
   return {
     ...m, division: 'Womens', status: 'FINISHED', set_scores: [], team_a: named(a), team_b: named(b),
-    score_a: aWins ? 21 : lost, score_b: aWins ? lost : 21, winner_id: aWins ? a : b
+    score_a: aWins ? won : lost, score_b: aWins ? lost : won, winner_id: aWins ? a : b
   }
 }
 
-/** Every match of the demo, from pool play to the final. */
-export function sampleMatches () {
-  const timing = { start: `${SAMPLE.date}T08:00:00+08:00`, courts: 3, minutes: 40 }
-  const rows = createBracket(SAMPLE.format, TEAMS.map((_, i) => String(i + 1)), timing)
-  const start = new Date(Math.max(...bookings(rows).map(b => b.end))).toISOString()
-  const pools = rows.map(finish)
+const variedPoints = i => 15 + (i * 5) % 9 // 15 to 23
 
-  const [first, second, final] = createKnockoutFromPools(pools, { ...timing, start })
-  const semis = [finish(first, 7), finish(second, 3)]
-  for (const m of semis) final[m.next_slot === 'A' ? 'team_a_id' : 'team_b_id'] = m.winner_id
-  return [...pools, ...semis, finish(final, 5)]
+function playPools (rows) {
+  return rows.map((m, i) => {
+    const [ab, ba] = [`${m.team_a_id}>${m.team_b_id}`, `${m.team_b_id}>${m.team_a_id}`]
+    const aWins = ab === UPSET || (Number(m.team_a_id) < Number(m.team_b_id) && ba !== UPSET)
+    return play(m, LOSER_POINTS[aWins ? ab : ba] ?? variedPoints(i), aWins)
+  })
 }
 
-/** What the Awards page shows for the demo. */
-export function sampleAwards (matches) {
+/** Plays every round in order, sending each winner to its next match. The final goes past 25, to 27–25. */
+function playKnockout (rows) {
+  const played = []
+  for (const [i, m] of [...rows].sort((x, y) => x.round_order - y.round_order).entries()) {
+    const done = play(m, m.next_match_id ? variedPoints(i + 4) : 25)
+    const next = rows.find(r => r.id === m.next_match_id)
+    if (next) next[m.next_slot === 'A' ? 'team_a_id' : 'team_b_id'] = done.winner_id
+    played.push(done)
+  }
+  return played
+}
+
+/** Every match of a demo: SAMPLE or SAMPLE_ODL. */
+export function sampleMatches (tournament) {
+  const timing = { start: `${tournament.date}T08:00:00+08:00`, courts: 3, minutes: 40 }
+  const rows = createBracket(tournament.format, TEAMS.map((_, i) => String(i + 1)), timing)
+  if (tournament.format !== 'Round Robin + Knockout') return playKnockout(rows)
+  const start = new Date(Math.max(...bookings(rows).map(b => b.end))).toISOString()
+  const pools = playPools(rows)
+  return [...pools, ...playKnockout(createKnockoutFromPools(pools, { ...timing, start }))]
+}
+
+/** What the Awards page shows for a demo. */
+export function sampleAwards (tournament, matches) {
   const award = (title, number, seed) => ({ id: title, title, player_name: playerName(number), team_name: teamName(seed) })
+  const share = tournament.type === 'ODL' ? 0.5 : 1 // teams play about half as many matches
   return {
     division: 'Womens',
     places: podium(matches),
     awards: [award('Most Valuable Player', 10, 1), award('Best Setter', 3, 2), award('Best Libero', 1, 1)],
-    leaders: Object.entries(LEADERS).flatMap(([kind, list]) =>
-      list.map(([number, seed, total], i) => ({ kind, place: i + 1, player_name: playerName(number), team_name: teamName(seed), total })))
+    leaders: Object.entries(LEADERS).flatMap(([kind, list]) => list.map(([number, seed, total], i) =>
+      ({ kind, place: i + 1, player_name: playerName(number), team_name: teamName(seed), total: Math.ceil(total * share) })))
   }
 }

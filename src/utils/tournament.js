@@ -8,6 +8,18 @@ export function copyTournament ({ id, created_at: _created, ...t }) {
   return { ...t, name: t.name.slice(0, NAME_LIMIT - mark.length) + mark, date: null, end_date: null, registration_closes: null, status: 'OPEN' }
 }
 
+const ODL_POINTS = '25'
+
+/** The form after choosing a type. A new ODL starts with first to 25, win by 2, unless a limit is already set. */
+export function withType (form, type, editing) {
+  const next = { ...form, type }
+  if (editing || type === form.type) return next
+  if (type === 'ODL' && !form.points_to_win) return { ...next, points_to_win: ODL_POINTS, win_by_two: true }
+  // Leaving ODL takes its limit away again.
+  if (form.type === 'ODL' && form.points_to_win === ODL_POINTS) return { ...next, points_to_win: '' }
+  return next
+}
+
 /** The row to save from the form. source is the tournament being edited (it has an id) or copied, if any. */
 export function tournamentRow (form, source) {
   const row = {

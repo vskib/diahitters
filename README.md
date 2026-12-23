@@ -53,7 +53,7 @@ Run `3_start_time_and_player_limit.sql` to give tournaments a start time and a l
 ## Rules
 
 Run `4_scoring_and_rules.sql`. Each tournament then has a points limit (such as 21), an optional
-win-by-2 rule and a list of house rules, set in the form that creates or edits it.
+win-by-2 rule and a list of house rules, set in the form that creates or edits it. A new ODL starts with first to 25, win by 2.
 
 ## Game day
 
@@ -104,7 +104,7 @@ and points scored.
 
 ## Demo tournament
 
-**Demo** in the menu (`/demo`) shows a made-up tournament, so you can demonstrate the site before the first real one. It uses the names of the real
+**Demo** in the menu shows a made-up tournament (`/demo`) and ODL (`/demo?type=odl`), so you can demonstrate the site before the first real one. It uses the names of the real
 PVL clubs with invented results, credited on `/credits` (`TEAM_CREDITS` in `src/lib/site.js`). The data is in
 `src/utils/sample.js` and never touches the database.
 

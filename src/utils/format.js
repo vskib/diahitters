@@ -6,7 +6,7 @@ export const playerLimit = t => t.max_players_per_team ?? MAX_PLAYERS
 export const POSITIONS = ['Setter', 'Outside', 'Middle', 'Opposite', 'Libero']
 export const TOURNAMENT_TYPES = [
   { value: 'REGULAR', label: 'Regular Tournament', help: 'Teams register and play a bracket, over one or more days.' },
-  { value: 'ODL', label: 'ODL', help: 'One Day League: teams register and play everything in a single day.' },
+  { value: 'ODL', label: 'ODL', help: 'One Day League: teams register and play everything in a single day. New ones start with first to 25, win by 2; you can change it under Rules.' },
   { value: 'SHUFFLE', label: 'Shuffle Game', help: 'No teams or bracket. Players can check in on the Shuffle Game page while the status is OPEN.' }
 ]
 export const typeLabel = t => TOURNAMENT_TYPES.find(x => x.value === (t.type || 'REGULAR')).label
