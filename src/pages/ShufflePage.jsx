@@ -44,7 +44,7 @@ export default function ShufflePage ({ isAdmin }) {
           </> : (
             <div className="dh-card flex flex-col items-center gap-2 px-5 py-10 text-center">
               <Lock size={26} className="text-royal" />
-              <h2 className="text-lg font-bold">Check-in is closed</h2>
+              <h2 className="dh-h3">Check-in is closed</h2>
               <p className="max-w-md text-sm leading-[22px] text-muted">There's no open shuffle game right now. You can check in here as soon as the organizers open one.</p>
             </div>
           )}
@@ -64,7 +64,7 @@ function EventDetails ({ event }) {
   return (
     <>
       <section className="dh-card px-4 py-[18px] sm:p-6">
-        <h2 className="text-xl font-bold break-words">{event.name}</h2>
+        <h2 className="dh-h2 break-words">{event.name}</h2>
         <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm leading-[22px] font-medium text-muted">
           <span className="flex items-center gap-2"><Calendar size={18} className="shrink-0 text-royal" /> {formatWhen(event)}</span>
           <span className="flex items-center gap-2"><MapPin size={18} className="shrink-0 text-royal" /> {event.venue || 'Venue to be announced'}</span>

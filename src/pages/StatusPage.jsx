@@ -82,7 +82,7 @@ export default function StatusPage ({ isAdmin }) {
           <section className={`${CARD} mt-[18px] sm:mt-6 px-[19px] py-5 sm:px-9 sm:py-[30px] space-y-4 sm:space-y-[22px]`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-[21px] leading-7 sm:text-2xl font-bold break-words">{team.team_name}</h2>
+                <h2 className="dh-h2 break-words">{team.team_name}</h2>
                 <p className="mt-1 text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">{team.tournament_name}</p>
               </div>
               <StatusBadge status={team.payment_status}>
@@ -127,4 +127,4 @@ export default function StatusPage ({ isAdmin }) {
   )
 }
 
-const CARD = 'dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden'
+const CARD = 'dh-card !rounded-[14px] sm:!rounded-[18px] overflow-hidden'

@@ -36,7 +36,7 @@ export default function TournamentsTab ({ tournaments, loading, reload, onEdit }
                 <div className="flex-1 p-4 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="text-lg leading-6 font-bold break-words">{t.name}</h3>
+                      <h3 className="dh-h3 break-words">{t.name}</h3>
                       <p className="mt-0.5 text-sm font-medium text-muted">{t.venue || 'Venue to be announced'}</p>
                     </div>
                     <select aria-label={`Status of ${t.name}`} value={t.status} className="dh-input !w-40 !min-h-[44px] !text-sm !font-semibold"

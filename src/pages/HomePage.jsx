@@ -84,7 +84,7 @@ export default function HomePage () {
 
 function HeroSkeleton () {
   return (
-    <Loading className="bg-[#00265D]">
+    <Loading className="bg-arena">
       <div className="dh-page !px-5 sm:!px-6 pt-[164px] md:pt-[60px] pb-[26px] md:pb-[70px] space-y-5 [&_span]:!bg-white/15">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-12 md:h-[72px] w-4/5 md:w-[520px]" />
@@ -95,7 +95,7 @@ function HeroSkeleton () {
   )
 }
 
-const HEADING = 'dh-heading text-[28px] leading-[37px] sm:text-[38px] sm:leading-[50px]'
+const HEADING = 'dh-heading text-[30px] leading-[36px] sm:text-[42px] sm:leading-[48px]'
 const GRID = 'grid md:grid-cols-2 xl:grid-cols-3 gap-[14px] md:gap-[22px]'
 
 function DivisionCard ({ division, tournament: t, count, spots, showEvent }) {

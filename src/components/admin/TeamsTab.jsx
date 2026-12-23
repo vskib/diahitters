@@ -136,7 +136,7 @@ function TeamCard ({ team: t, open, elsewhere, disabled, onArrived, onWithdrawn 
     <li className={`dh-card min-w-0 p-4 sm:p-6 space-y-4 ${t.arrived_at ? '!border-[#7CCBA5]' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-lg leading-6 font-bold break-words">{t.team_name}</h3>
+          <h3 className="dh-h3 break-words">{t.team_name}</h3>
           <p className="mt-0.5 text-sm font-medium text-muted">{divisionLabel(t.division)} · {t.tracking_code}</p>
         </div>
         {approved

@@ -3,8 +3,6 @@
 @tailwind utilities;
 
 /* Fonts are served from public/fonts, so they load even where Google Fonts is blocked. -ext holds the peso sign. */
-@font-face { font-family: 'Barlow Semi Condensed'; font-style: italic; font-weight: 800; font-display: swap; src: url('/fonts/barlow-800-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Barlow Semi Condensed'; font-style: italic; font-weight: 800; font-display: swap; src: url('/fonts/barlow-800.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Barlow Semi Condensed'; font-style: italic; font-weight: 900; font-display: swap; src: url('/fonts/barlow-900-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Barlow Semi Condensed'; font-style: italic; font-weight: 900; font-display: swap; src: url('/fonts/barlow-900.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('/fonts/inter-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -26,17 +24,18 @@
   .dh-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 
   /* Type */
-  .dh-heading { @apply font-display italic font-extrabold uppercase; line-height: 1.15; letter-spacing: 0.02em; }
+  .dh-heading { @apply font-display italic font-black uppercase; line-height: 1.1; letter-spacing: 0.01em; }
   .dh-h1 { @apply dh-heading text-[32px] leading-[40px] sm:text-[46px] sm:leading-[56px]; }
-  .dh-h2 { @apply text-xl leading-[26px] font-bold sm:text-[23px] sm:leading-[30px]; }
+  .dh-h2 { @apply dh-heading text-[24px] leading-[28px] sm:text-[28px] sm:leading-[32px]; }
+  .dh-h3 { @apply dh-heading text-[20px] leading-[24px] sm:text-[22px] sm:leading-[26px]; }
   .dh-eyebrow { @apply flex items-center gap-2.5 text-[11px] leading-[18px] font-bold uppercase sm:text-[13px] sm:leading-5; letter-spacing: 0.1em; }
 
   /* Surfaces */
-  .dh-card { @apply bg-white border border-line rounded-[13px] sm:rounded-[14px]; box-shadow: 0 3px 10px -3px rgba(17, 45, 88, .04); }
-  .dh-banner { @apply relative isolate overflow-hidden text-white; background-color: #00265D; }
+  .dh-card { @apply bg-white border border-line rounded-[14px]; box-shadow: 0 3px 10px -3px rgba(17, 45, 88, .04); }
+  .dh-banner { @apply relative isolate overflow-hidden text-white bg-arena; }
 
   /* Forms. 16px text on phones stops iOS from zooming into fields. */
-  .dh-input { @apply w-full min-w-0 min-h-[48px] bg-white border border-field rounded-[9px] px-3.5 py-2 text-base leading-[22px] font-medium text-ink sm:text-[15px] placeholder:font-normal placeholder:text-slate-500 focus:outline-none focus:border-royal focus:ring-2 focus:ring-royal/20 disabled:bg-slate-100; }
+  .dh-input { @apply w-full min-w-0 min-h-[48px] bg-white border border-field rounded-[10px] px-3.5 py-2 text-base leading-[22px] font-medium text-ink sm:text-[15px] placeholder:font-normal placeholder:text-slate-500 focus:outline-none focus:border-royal focus:ring-2 focus:ring-royal/20 disabled:bg-slate-100; }
   /* iPhones otherwise make date and time fields wider than the form. */
   input.dh-input:is([type=date], [type=time], [type=datetime-local]) { -webkit-appearance: none; appearance: none; }
   .dh-input::-webkit-date-and-time-value { text-align: left; }
@@ -48,15 +47,17 @@
   .dh-label { @apply block mb-[7px] sm:mb-2 text-sm leading-5 font-semibold text-ink; }
 
   /* Buttons */
-  .dh-btn { @apply inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2 rounded-[9px] text-[15px] leading-[22px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .dh-btn { @apply inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2 rounded-[10px] text-[15px] leading-[22px] font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
   .dh-btn-primary { @apply dh-btn bg-royal text-white hover:bg-navy; }
   .dh-btn-gold { @apply dh-btn bg-gold text-ink hover:bg-yellow-300; }
   .dh-btn-outline { @apply dh-btn bg-white text-royal border border-[#C1D0E3] hover:border-royal; }
+  /* On the dark arena background. */
+  .dh-btn-ghost { @apply dh-btn border border-white/60 bg-white/10 text-white hover:bg-white hover:text-ink; }
   .dh-btn-soft { @apply dh-btn bg-mist text-royal hover:bg-blue-100; }
   .dh-btn-red { @apply dh-btn bg-[#C82D39] text-white hover:bg-[#A8222D]; }
   .dh-btn-green { @apply dh-btn bg-[#087A4F] text-white hover:bg-[#06613F]; }
-  .dh-btn-sm { @apply gap-2 min-h-[44px] sm:min-h-[40px] px-4 rounded-lg text-sm leading-5; }
-  .dh-icon-btn { @apply inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-lg text-muted hover:text-royal hover:bg-mist disabled:opacity-40; }
+  .dh-btn-sm { @apply gap-2 min-h-[44px] sm:min-h-[40px] px-4 text-sm leading-5; }
+  .dh-icon-btn { @apply inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-[10px] text-muted hover:text-royal hover:bg-mist disabled:opacity-40; }
   .dh-link { @apply inline-flex items-center gap-1.5 font-semibold text-royal hover:underline; }
 
   /* Badges and tables */
@@ -65,10 +66,10 @@
   .dh-th { @apply px-5 py-3 text-left text-[13px] leading-5 font-semibold text-muted whitespace-nowrap; }
   .dh-td { @apply px-5 py-3 text-sm leading-[22px] align-middle; }
 
-  /* Home hero: photo on top on phones, on the right from tablets up. */
-  .dh-hero-shade { background: linear-gradient(180deg, rgba(0,25,53,.03) 0%, rgba(0,27,67,.07) 15%, rgba(0,28,75,.35) 24.5%, rgba(0,31,79,.84) 34.3%, rgb(0,36,91) 48.5%, rgb(0,40,98) 100%); }
+  /* Home hero: the arena on top on phones, on the right from tablets up. The same shading as the About page. */
+  .dh-hero-shade { background: linear-gradient(transparent 30%, #020f28d9 58%, #020f28 100%); }
   @media (min-width: 768px) {
-    .dh-hero-shade { background: linear-gradient(90deg, rgb(0,31,78) 0%, rgb(0,40,99) 30%, rgb(0,42,101) 43.2%, rgba(0,42,101,.86) 47%, rgba(0,41,99,.26) 53%, rgba(0,54,144,.08) 62%, rgba(0,29,69,.06) 100%); }
+    .dh-hero-shade { background: linear-gradient(90deg, #020f28e6, #020f2880 45%, transparent 64%); }
   }
 }
 

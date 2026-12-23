@@ -19,7 +19,7 @@ export default function SamplePage () {
 
   return (
     <div className="dh-page pt-[22px] pb-10 sm:pt-10 sm:pb-14">
-      <p className="mb-5 sm:mb-7 rounded-[9px] bg-gold px-4 py-3 text-sm leading-[21px] font-semibold text-ink">
+      <p className="mb-5 sm:mb-7 rounded-[10px] bg-gold px-4 py-3 text-sm leading-[21px] font-semibold text-ink">
         This is a demo. The teams are real PVL clubs, but these matches, scores and awards are made up. The clubs aren't connected with Diamond Hitters. <Link to="/credits" className="underline">Credits</Link>
       </p>
       <PageTitle aside={

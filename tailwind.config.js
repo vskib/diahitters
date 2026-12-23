@@ -7,6 +7,7 @@ export default {
         royal: '#0047AB',
         navy: '#002E6E',
         midnight: '#001A40',
+        arena: '#020F28',
         gold: '#FFD700',
         ink: '#0F172A',
         muted: '#475569',

@@ -93,7 +93,7 @@ function TeamRecord ({ group, teams, tournaments, onBack }) {
     <div className="space-y-6 sm:space-y-8">
       <div>
         <button type="button" onClick={onBack} className="dh-link min-h-[44px]"><ArrowLeft size={18} /> All teams</button>
-        <h1 className="dh-h1 break-words">{r.name}</h1>
+        <PageTitle>{r.name}</PageTitle>
         <p className="text-sm font-medium text-muted">{divisionLabel(r.events[0].team.division)}</p>
       </div>
       <ErrorNote>{state.error}</ErrorNote>

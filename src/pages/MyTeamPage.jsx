@@ -90,7 +90,7 @@ function AddTeam ({ onAdd, onCancel }) {
   }
   return (
     <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[86px] sm:pb-[60px]">
-      <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
+      <div className="dh-card !rounded-[14px] sm:!rounded-[18px] overflow-hidden">
         <PhotoBanner className="flex flex-col gap-3 sm:gap-2.5 px-[19px] py-[22px] sm:px-9 sm:py-8">
           <p className="dh-eyebrow"><Ticket size={21} className="text-gold" /> For captains and players</p>
           <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">My team</h1>
@@ -131,7 +131,7 @@ function Team ({ team, isAdmin, reload }) {
         <section className="dh-card p-[18px] sm:p-6 space-y-4">
           <div className="flex max-[359px]:flex-col items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-[23px] leading-[29px] sm:text-[26px] sm:leading-8 font-bold break-words">{team.team_name}</h2>
+              <h2 className="dh-h2 break-words">{team.team_name}</h2>
               <p className="mt-1 text-sm leading-[21px] text-muted">{tournament?.name} · {divisionLabel(team.division)}</p>
               {tournament && <p className="text-sm leading-[21px] text-muted">{formatWhen(tournament)} · {tournament.venue || 'Venue to be announced'}</p>}
             </div>
@@ -158,7 +158,7 @@ function Team ({ team, isAdmin, reload }) {
               : <EmptyState><NoMatch road={road} matches={matches} /></EmptyState>}
           {(road.later.length > 0 || road.path.length > 0) && (
             <section className="dh-card">
-              <h2 className="px-[18px] sm:px-6 py-4 text-lg font-bold">{road.path.length ? 'Road to the final' : 'Then'}</h2>
+              <h2 className="px-[18px] sm:px-6 py-4 dh-h3">{road.path.length ? 'Road to the final' : 'Then'}</h2>
               <ol>
                 {road.later.map(m => <Step key={m.id} match={m} text={`Against ${sideName(m, opponentSlot(m, team.team_id), matches)}`} />)}
                 {road.path.map(({ match, slot }) => (
@@ -173,7 +173,7 @@ function Team ({ team, isAdmin, reload }) {
       )}
       {road.played.length > 0 && (
         <section className="dh-card min-w-0">
-          <h2 className="px-[18px] sm:px-6 py-4 text-lg font-bold">Results</h2>
+          <h2 className="px-[18px] sm:px-6 py-4 dh-h3">Results</h2>
           <ul>{[...road.played].reverse().map(m => <Result key={m.id} match={m} teamId={team.team_id} />)}</ul>
         </section>
       )}
@@ -209,7 +209,7 @@ function NextMatch ({ match: m, team, matches }) {
   const [a, b] = slot === 'B' ? [m.score_a, m.score_b] : [m.score_b, m.score_a]
   const soon = startsIn(m.scheduled_at)
   return (
-    <section className="dh-banner rounded-[13px] sm:rounded-[14px] p-[18px] sm:p-6">
+    <section className="dh-banner rounded-[14px] sm:rounded-[14px] p-[18px] sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold">{live ? 'You are playing now' : soon ? `You play ${soon}` : 'Your next match'}</p>
         {live && <StatusBadge status="LIVE" />}
@@ -229,7 +229,7 @@ function NextMatch ({ match: m, team, matches }) {
 function Step ({ match: m, text }) {
   return (
     <li className="flex items-center gap-3 px-[18px] sm:px-6 py-3.5 border-t border-rule">
-      <span className="grid place-items-center w-10 h-10 shrink-0 rounded-[9px] bg-mist text-royal">
+      <span className="grid place-items-center w-10 h-10 shrink-0 rounded-[10px] bg-mist text-royal">
         {m.round_name === 'Final' ? <Trophy size={20} /> : <Columns3 size={20} />}
       </span>
       <div className="min-w-0">

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { CalendarClock, Columns3, Flag, Loader2, Maximize, Minus, Monitor, Play, Plus, RotateCcw, Shuffle, Trophy, Undo2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
-import { photoUrl, SHOW_ATHLETE_PHOTOS } from '../../lib/site.js'
 import { useMatches } from '../../lib/useMatches.js'
 import { createBracket, createKnockoutFromPools, matchCode, seedMap, waitingFor } from '../../utils/bracket.js'
 import { divisionLabel, formatDates, formatTime } from '../../utils/format.js'
@@ -75,7 +74,7 @@ export default function BracketTab ({ tournaments, loading }) {
             <select aria-label="Tournament" className="dh-input !w-auto max-w-full !text-lg !font-bold" value={activeId} onChange={e => setTournamentId(e.target.value)}>
               {tournaments.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
-          ) : <h2 className="text-xl leading-[26px] sm:text-2xl sm:leading-[31px] font-bold">{tournament.name}</h2>}
+          ) : <h2 className="dh-h2">{tournament.name}</h2>}
           <p className="mt-[5px] text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">{tournament.format} · {formatDates(tournament)}{tournament.venue && ` · ${tournament.venue}`}</p>
         </div>
         <Segmented label="Division" value={division} onChange={setPickedDivision}
@@ -141,13 +140,11 @@ function SeedPanel ({ eyebrow, title, detail, label, disabled, onClick }) {
   return (
     <div className="dh-card flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-[15px] sm:gap-6 p-4 sm:px-6 sm:py-[22px]">
       <div className="flex flex-col sm:flex-row sm:items-center gap-[15px] sm:gap-6 min-w-0">
-        {SHOW_ATHLETE_PHOTOS && (
-          <span aria-hidden="true" className="block w-full h-[125px] sm:w-[164px] sm:h-[100px] shrink-0 rounded-[9px] bg-navy bg-no-repeat"
-            style={{ backgroundImage: photoUrl('team'), backgroundSize: 'max(100%, 187px) auto', backgroundPosition: '75% 6%' }} />
-        )}
+        <span aria-hidden="true" className="block w-full h-[125px] sm:w-[164px] sm:h-[100px] shrink-0 rounded-[10px] bg-arena bg-no-repeat"
+          style={{ backgroundImage: 'url(/images/arena-banner.webp)', backgroundSize: 'auto 150%', backgroundPosition: '88% 45%' }} />
         <div className="min-w-0">
           <p className="text-[11px] leading-4 font-bold uppercase tracking-[0.1em] text-royal">{eyebrow}</p>
-          <h3 className="mt-[5px] text-xl leading-[26px] sm:text-[22px] sm:leading-[30px] font-bold break-words">{title}</h3>
+          <h3 className="mt-[5px] dh-h3 break-words">{title}</h3>
           <p className="mt-[5px] text-sm leading-[21px] font-medium text-muted">{detail}</p>
         </div>
       </div>
@@ -302,7 +299,7 @@ function SeedModal ({ tournament, division, teams, matches, withdrawn, booked, f
             </label>
             <ol aria-label="Seeds" className="grid sm:grid-cols-2 gap-2 max-h-[240px] overflow-y-auto">
               {seeded.map((t, i) => (
-                <li key={t.id} className="flex items-center gap-[7px] min-w-0 h-11 px-[9px] rounded-[9px] border border-line bg-paper text-sm font-semibold">
+                <li key={t.id} className="flex items-center gap-[7px] min-w-0 h-11 px-[9px] rounded-[10px] border border-line bg-paper text-sm font-semibold">
                   <span className="grid place-items-center min-w-[24px] h-6 shrink-0 rounded-md bg-mist text-xs font-bold text-royal">{i + 1}</span>
                   <span className="truncate">{t.team_name}</span>
                 </li>

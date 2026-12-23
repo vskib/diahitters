@@ -17,7 +17,7 @@ import PaymentFields from '../components/PaymentFields.jsx'
 import ShareButton from '../components/ShareButton.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
-import { ChoiceButton, EmptyState, ErrorNote, IconInput, PhotoBanner, StatusBadge } from '../components/ui.jsx'
+import { ChoiceButton, EmptyState, ErrorNote, IconInput, PageTitle, PhotoBanner, StatusBadge } from '../components/ui.jsx'
 
 const newPlayer = (position = 'Outside') =>
   ({ key: Math.random(), player_name: '', jersey_number: '', position })
@@ -124,7 +124,7 @@ export default function RegisterPage () {
   return (
     <div className="w-full max-w-[1232px] mx-auto px-4 sm:px-6 pt-1 pb-[30px] sm:pt-6 sm:pb-[60px]">
       <Link to="/" className="dh-link min-h-[44px] gap-2 text-sm"><ArrowLeft size={16} /> Back to tournaments</Link>
-      <h1 className="dh-heading text-[30px] leading-[40px] sm:text-[46px] sm:leading-[56px] mb-[17px] sm:mt-1 sm:mb-7">Team registration</h1>
+      <PageTitle>Team registration</PageTitle>
 
       {!tournament ? (
         loadError ? <ErrorNote>{loadError}</ErrorNote>
@@ -194,7 +194,7 @@ function StepTitle ({ title, children, aside }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div>
-        <h2 className="text-[21px] leading-[27px] sm:text-2xl font-bold">{title}</h2>
+        <h2 className="dh-h2">{title}</h2>
         <p className="mt-[5px] sm:mt-1.5 text-sm leading-5 sm:leading-[22px] text-muted">{children}</p>
       </div>
       {aside}
@@ -385,7 +385,7 @@ function Submitted ({ code, waitlist, team, tournament, division, players }) {
   const [showTicket, setShowTicket] = useState(!waitlist)
   return (
     <div className="max-w-[744px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[70px] sm:pb-16">
-      <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
+      <div className="dh-card !rounded-[14px] sm:!rounded-[18px] overflow-hidden">
         <PhotoBanner className="flex flex-col gap-3 px-[19px] py-[22px] sm:px-9 sm:py-8">
           <p className="dh-eyebrow">
             <CheckCircle size={21} className="text-gold" /> {waitlist ? "You're on the waitlist" : 'Registration submitted'}
@@ -395,7 +395,7 @@ function Submitted ({ code, waitlist, team, tournament, division, players }) {
         <div className="px-[19px] py-[23px] sm:px-9 sm:py-8 space-y-5 sm:space-y-[26px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-[23px] leading-[29px] sm:text-2xl font-bold break-words">{team}</h2>
+              <h2 className="dh-h2 break-words">{team}</h2>
               <p className="mt-[5px] text-sm leading-[22px] text-muted">{divisionLabel(division)} division · {players} players</p>
             </div>
             {waitlist ? <StatusBadge status="WAITLISTED" /> : <StatusBadge status="PENDING"><Clock size={14} /> Pending verification</StatusBadge>}

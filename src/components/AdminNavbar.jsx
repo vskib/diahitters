@@ -6,7 +6,7 @@ import Logo from './Logo.jsx'
 export default function AdminNavbar ({ isAdmin, email, onSignOut }) {
   // As wide as the page below it: the dashboard has a side menu.
   const wide = useLocation().pathname === '/admin' ? '!max-w-[1560px]' : ''
-  const action = 'inline-flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] px-3 sm:px-4 rounded-[9px] text-sm font-semibold whitespace-nowrap hover:bg-white/10'
+  const action = 'inline-flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] px-3 sm:px-4 rounded-[10px] text-sm font-semibold whitespace-nowrap hover:bg-white/10'
   return (
     <header className="sticky top-0 z-40 bg-midnight text-white border-b-4 border-gold dh-safe-top">
       <div className={`dh-page ${wide} h-16 flex items-center justify-between gap-3`}>

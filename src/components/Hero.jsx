@@ -5,8 +5,7 @@ import { formatWhen, isAcceptingTeams, splitTitle } from "../utils/format.js";
 import Logo from "./Logo.jsx";
 import ShareButton from "./ShareButton.jsx";
 
-const BUTTON =
-  "dh-btn rounded-[10px] !font-bold px-4 min-h-[50px] md:px-6 md:min-h-[56px] md:text-base";
+const BUTTON = "min-h-[50px] md:px-6 md:min-h-[54px] md:text-base";
 
 export default function Hero({ tournament: t, shuffleOpen }) {
   const [first, second] = splitTitle(
@@ -14,8 +13,17 @@ export default function Hero({ tournament: t, shuffleOpen }) {
   );
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#00265D] text-white">
-      {SHOW_ATHLETE_PHOTOS && (
+    <section className="relative isolate overflow-hidden bg-arena text-white md:min-h-[520px] md:flex md:items-center">
+      {!SHOW_ATHLETE_PHOTOS ? (
+        <picture>
+          <source media="(min-width: 768px)" srcSet="/images/arena.webp" />
+          <img
+            src="/images/arena-phone.webp"
+            alt=""
+            className="absolute -z-10 inset-x-0 top-0 w-full h-auto md:h-full md:object-cover md:object-[70%_50%]"
+          />
+        </picture>
+      ) : (
         <img
           src="/images/hero.jpg"
           alt=""
@@ -28,7 +36,7 @@ export default function Hero({ tournament: t, shuffleOpen }) {
       />
 
       <div
-        className={`dh-page !px-5 sm:!px-6 pb-[26px] md:pt-[38px] md:pb-[52px] ${SHOW_ATHLETE_PHOTOS ? "pt-[164px]" : "pt-10"}`}
+        className={`dh-page !px-5 sm:!px-6 pb-[26px] md:pt-[38px] md:pb-[52px] ${SHOW_ATHLETE_PHOTOS ? "pt-[164px]" : "pt-[62vw] sm:pt-[340px]"}`}
       >
         <div className="flex items-center gap-[9px] md:gap-3 text-[11px] leading-4 md:text-[13px] md:leading-5 font-bold uppercase tracking-[0.15em]">
           <Logo size={36} className="w-[27px] h-[27px] md:w-9 md:h-9" />
@@ -38,7 +46,7 @@ export default function Hero({ tournament: t, shuffleOpen }) {
               ? "Happening now"
               : "Upcoming tournament"}
         </div>
-        <h1 className="dh-heading !font-black mt-2.5 md:mt-4 text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(46vw,640px)] break-words">
+        <h1 className="dh-heading mt-2.5 md:mt-4 text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(46vw,640px)] break-words">
           {first}
           <br />
           <span className="text-gold">{second}</span>
@@ -63,14 +71,14 @@ export default function Hero({ tournament: t, shuffleOpen }) {
           {t && !isAcceptingTeams(t) ? (
             <Link
               to={`/brackets?tournament=${t.id}`}
-              className={`${BUTTON} bg-gold text-ink hover:bg-yellow-300 md:gap-[22px]`}
+              className={`dh-btn-gold ${BUTTON}`}
             >
               View Live Brackets <ArrowRight size={21} />
             </Link>
           ) : (
             <Link
               to={t ? `/register?tournament=${t.id}` : "/register"}
-              className={`${BUTTON} bg-gold text-ink hover:bg-yellow-300 md:gap-[22px]`}
+              className={`dh-btn-gold ${BUTTON}`}
             >
               Register Your Team <ArrowRight size={21} />
             </Link>
@@ -80,13 +88,13 @@ export default function Hero({ tournament: t, shuffleOpen }) {
               title={t.name}
               text={`${t.name}, ${formatWhen(t)}`}
               path={`/${isAcceptingTeams(t) ? "register" : "brackets"}?tournament=${t.id}`}
-              className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
+              className={`dh-btn-ghost ${BUTTON}`}
             />
           )}
           {shuffleOpen && (
             <Link
               to="/shuffle"
-              className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
+              className={`dh-btn-ghost ${BUTTON}`}
             >
               <Shuffle size={21} /> Join Shuffle Game
             </Link>

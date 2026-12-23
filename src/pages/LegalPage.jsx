@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/ui.jsx'
 import { ORGANIZER_CONTACT, PHOTO_CREDITS, SHOW_ATHLETE_PHOTOS, TEAM_CREDITS } from '../lib/site.js'
 
 const CONTACT = ORGANIZER_CONTACT
@@ -67,12 +68,12 @@ export default function LegalPage ({ page }) {
   const { title, intro, sections } = PAGES[page]
   return (
     <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pt-10 sm:pb-16">
-      <h1 className="dh-h1">{title}</h1>
+      <PageTitle>{title}</PageTitle>
       <p className="mt-3 text-[15px] leading-6 text-muted">{intro}</p>
       <div className="dh-card mt-6 p-5 sm:p-8 space-y-7">
         {sections.map(([heading, body]) => (
           <section key={heading}>
-            <h2 className="text-lg font-bold">{heading}</h2>
+            <h2 className="dh-h3">{heading}</h2>
             <div className="mt-2 space-y-2.5 text-[15px] leading-6 text-muted">{typeof body === 'string' ? <p>{body}</p> : body}</div>
           </section>
         ))}

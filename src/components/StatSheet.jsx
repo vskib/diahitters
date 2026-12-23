@@ -65,7 +65,7 @@ export default function StatSheet ({ match: m, onClose }) {
           {players.map(p => (
             <li key={p.id}>
               <button type="button" aria-pressed={p.id === playerId} onClick={() => setPlayerId(p.id)}
-                className={`w-full h-full min-h-[84px] rounded-[11px] border p-3 text-left ${p.id === playerId ? 'border-royal bg-royal text-white' : 'border-field bg-white hover:border-royal'}`}>
+                className={`w-full h-full min-h-[84px] rounded-[10px] border p-3 text-left ${p.id === playerId ? 'border-royal bg-royal text-white' : 'border-field bg-white hover:border-royal'}`}>
                 <span className="block text-[22px] leading-7 font-bold tabular-nums">{p.number ?? '–'}</span>
                 <span className="block font-semibold leading-5 break-words">{p.name}</span>
                 <span className="mt-1 block text-[13px] leading-5 tabular-nums">{STATS.map(s => `${s.short} ${count(p, s.kind)}`).join(' · ')}</span>

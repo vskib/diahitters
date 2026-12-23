@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowDown, ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from '../components/icons.js'
 import { DUTIES, MEMBERS, STORY } from '../about/club.js'
 import '../about/about.css'
 
@@ -103,7 +104,6 @@ export default function AboutPage () {
   }, [playing, seen, dragging, at])
 
   const member = MEMBERS[at]
-  const ghost = 'dh-btn border border-white/50 bg-white/10 hover:bg-white hover:text-ink'
 
   return (
     <div className={`about ${calm || no3d ? 'about-flat' : ''} ${no3d ? 'about-no3d' : ''}`}>
@@ -112,21 +112,21 @@ export default function AboutPage () {
         <div className="about-over">
           <section ref={hero} className="about-hero">
             <div className="dh-page relative pb-7 md:pb-12">
-              <h1 ref={title} className={`dh-heading !font-black about-title ${waiting ? 'waiting' : ''}`}>
-                <span>Diamond</span><span>Hitters</span>
+              <h1 ref={title} className={`dh-heading about-title ${waiting ? 'waiting' : ''}`}>
+                <span>Diamond</span><span className="text-gold">Hitters</span>
               </h1>
               <p className="mt-4 md:mt-6 text-lg md:text-xl max-w-[32ch]">Meet the team behind the tournaments, and how it all started.</p>
               <div className="mt-5 md:mt-7 flex flex-col sm:flex-row gap-3">
-                <Link to="/register" className="dh-btn-gold !font-bold">Register Your Team</Link>
-                <button type="button" className={`${ghost} !font-bold`}
+                <Link to="/register" className="dh-btn-gold md:px-6 md:min-h-[54px] md:text-base">Register Your Team <ArrowRight size={21} /></Link>
+                <button type="button" className="dh-btn-ghost md:px-6 md:min-h-[54px] md:text-base"
                   onClick={() => members.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })}>
-                  Meet the members
+                  Meet the members <ArrowDown size={20} />
                 </button>
               </div>
               {!calm && !no3d && (
                 <button type="button" onClick={replay}
-                  className="hidden md:inline-flex items-center absolute right-6 bottom-12 min-h-[44px] font-semibold underline underline-offset-4">
-                  Replay
+                  className="hidden md:inline-flex items-center absolute right-6 bottom-12 gap-2 min-h-[44px] font-semibold hover:text-gold">
+                  <RotateCcw size={19} /> Replay
                 </button>
               )}
             </div>
@@ -134,11 +134,11 @@ export default function AboutPage () {
 
           <section ref={story} className="about-story">
             <div className="about-pin">
-              <div className="dh-page"><h2 className="dh-heading !font-black">How we started</h2></div>
+              <div className="dh-page"><h2 className="dh-heading">How we started</h2></div>
               <ol className="dh-page about-steps">
                 {STORY.map((s, i) => (
                   <li key={s.touch} className={i === step ? 'on' : ''}>
-                    <h3 className="dh-heading !font-black text-gold text-[clamp(48px,8vw,104px)] !leading-none">{s.year || s.touch}</h3>
+                    <h3 className="dh-heading text-gold text-[clamp(48px,8vw,104px)] !leading-none">{s.year || s.touch}</h3>
                     <p className="mt-3 text-lg md:text-xl font-bold">{s.about}</p>
                     <p className="mt-1 text-base md:text-lg max-w-[52ch]">{s.text || SOON}</p>
                   </li>
@@ -152,7 +152,7 @@ export default function AboutPage () {
       <section ref={members} className="about-members scroll-mt-16 xl:scroll-mt-20 py-12 md:py-14">
         <div className="dh-page">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-            <h2 className="dh-heading !font-black">The members</h2>
+            <h2 className="dh-heading">The members</h2>
             <p className="about-hint">Drag the jersey to turn it around.</p>
           </div>
 
@@ -160,17 +160,17 @@ export default function AboutPage () {
             <div ref={jerseyBox} className="about-jersey about-fade" aria-hidden="true" />
             <div>
               {member.number != null && (
-                <p className="about-fade dh-heading !font-black text-gold text-[clamp(88px,12vw,160px)] !leading-[.85]" style={{ '--wait': '.15s' }}>{member.number}</p>
+                <p className="about-fade dh-heading text-gold text-[clamp(88px,12vw,160px)] !leading-[.85]" style={{ '--wait': '.15s' }}>{member.number}</p>
               )}
-              <h3 className="about-fade dh-heading !font-black text-[clamp(40px,5.4vw,72px)] !leading-none break-words" style={{ '--wait': '.3s' }}>{member.name || SOON}</h3>
+              <h3 className="about-fade dh-heading text-[clamp(40px,5.4vw,72px)] !leading-none break-words" style={{ '--wait': '.3s' }}>{member.name || SOON}</h3>
               <p className="about-fade mt-2.5 text-[22px] md:text-[26px] leading-8 font-bold text-gold" style={{ '--wait': '.65s' }}>{member.role}</p>
               <p className="about-fade mt-3 md:text-lg max-w-[42ch] min-h-[3.2em]" style={{ '--wait': '.95s' }}>
                 {DUTIES[member.role]}{member.since && ` Member since ${member.since}.`}
               </p>
               <div className="mt-4 flex flex-wrap gap-2.5">
-                <button type="button" className={ghost} onClick={() => pick(at - 1)}>Previous</button>
-                <button type="button" className={ghost} onClick={() => pick(at + 1)}>Next</button>
-                <button type="button" className={ghost} onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play all'}</button>
+                <button type="button" className="dh-btn-ghost max-sm:px-3.5 max-sm:gap-1.5" onClick={() => pick(at - 1)}><ArrowLeft size={19} /> Previous</button>
+                <button type="button" className="dh-btn-ghost max-sm:px-3.5 max-sm:gap-1.5" onClick={() => pick(at + 1)}>Next <ArrowRight size={19} /></button>
+                <button type="button" className="dh-btn-ghost max-sm:px-3.5 max-sm:gap-1.5" onClick={() => setPlaying(!playing)}>{playing ? <><Pause size={18} /> Pause</> : <><Play size={18} /> Play all</>}</button>
               </div>
             </div>
           </div>
@@ -189,10 +189,10 @@ export default function AboutPage () {
 
       <section className="bg-gold text-ink py-14 md:py-20">
         <div className="dh-page flex flex-wrap items-center justify-between gap-7">
-          <h2 className="dh-heading !font-black">Play with us</h2>
+          <h2 className="dh-heading">Play with us</h2>
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <Link to="/register" className="dh-btn-primary !font-bold">Register Your Team</Link>
-            <Link to="/" className="dh-btn !font-bold border border-ink hover:bg-ink hover:text-white">View tournaments</Link>
+            <Link to="/register" className="dh-btn-primary">Register Your Team <ArrowRight size={20} /></Link>
+            <Link to="/" className="dh-btn border border-ink hover:bg-ink hover:text-white">View tournaments <ArrowRight size={20} /></Link>
           </div>
         </div>
       </section>

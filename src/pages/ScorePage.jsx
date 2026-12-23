@@ -47,7 +47,7 @@ export default function ScorePage () {
   ]
   return (
     <div className="dh-page pt-[19px] pb-10 sm:pt-10 sm:pb-14">
-      <PageTitle aside={tournaments.length > 1 && (
+      <PageTitle plain aside={tournaments.length > 1 && (
         <select aria-label="Tournament" className="dh-input !w-full sm:!w-auto max-w-full" value={tournament.id} onChange={e => setParams({ tournament: e.target.value })}>
           {tournaments.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
@@ -148,7 +148,7 @@ function TapScore ({ match: m, tournament, reload, onClose }) {
   return (
     <div data-no-pull className="fixed inset-0 z-50 flex flex-col bg-midnight text-white dh-safe-top dh-safe-bottom pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <header className="flex items-center gap-3 px-3 sm:px-5 py-2.5">
-        <button type="button" onClick={onClose} aria-label="Back to matches" className="grid place-items-center w-11 h-11 shrink-0 rounded-[9px] bg-white/10 hover:bg-white/20"><ArrowLeft size={21} /></button>
+        <button type="button" onClick={onClose} aria-label="Back to matches" className="grid place-items-center w-11 h-11 shrink-0 rounded-[10px] bg-white/10 hover:bg-white/20"><ArrowLeft size={21} /></button>
         <div className="flex-1 min-w-0">
           <h1 className="truncate text-[17px] leading-6 font-bold">Court {m.court_number || 'TBA'} · {divisionLabel(m.division)} {matchCode(m)}</h1>
           <p className="truncate text-[13px] leading-[18px] text-slate-300">{best3 && !finished ? `Set ${setNumber}. ` : ''}{(finished ? resultText(m) : setsText(m)) || scoringText(tournament) || 'No point limit'}</p>
@@ -163,14 +163,14 @@ function TapScore ({ match: m, tournament, reload, onClose }) {
             <button type="button" disabled={finished} onClick={() => tap(s.slot)} aria-label={`Add a point to ${s.name}. Score ${s.score}`}
               className="w-full h-full flex flex-col items-center justify-center gap-1 px-4 touch-manipulation select-none focus-visible:!outline-offset-[-6px]">
               <span className="max-w-full truncate px-11 text-[22px] leading-7 sm:text-[30px] sm:leading-9 font-bold">{s.name}</span>
-              <span className="dh-heading !font-black !leading-none text-[clamp(96px,24vh,260px)] tabular-nums">{s.score}</span>
+              <span className="dh-heading !leading-none text-[clamp(96px,24vh,260px)] tabular-nums">{s.score}</span>
               <span className="flex items-center gap-2 text-sm font-semibold">
                 {finished ? (m.winner_id === s.id && <><Trophy size={18} /> Winner</>) : 'Tap to add a point'}
               </span>
             </button>
             {!finished && (
               <button type="button" disabled={!s.score} onClick={() => { change(s.slot, -1); setTaps([]) }} aria-label={`Take a point from ${s.name}`}
-                className="absolute right-3 top-3 grid place-items-center w-11 h-11 rounded-[9px] border-[1.5px] border-current disabled:opacity-40"><Minus size={21} /></button>
+                className="absolute right-3 top-3 grid place-items-center w-11 h-11 rounded-[10px] border-[1.5px] border-current disabled:opacity-40"><Minus size={21} /></button>
             )}
           </div>
         ))}

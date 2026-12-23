@@ -58,7 +58,7 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
               <li key={a.id + b.id} className="dh-card min-w-0 p-4 sm:p-6 space-y-4">
                 <div className="grid sm:grid-cols-2 gap-3">
                   {[a, b].map(t => (
-                    <div key={t.id} className="min-w-0 rounded-[9px] bg-paper px-3.5 py-3">
+                    <div key={t.id} className="min-w-0 rounded-[10px] bg-paper px-3.5 py-3">
                       <p className="font-bold break-words">{t.team_name}</p>
                       <p className="text-sm text-muted break-words">{event(t)}</p>
                       <p className="text-sm text-muted break-words">Captain: {t.captain_name}</p>

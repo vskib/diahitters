@@ -9,7 +9,7 @@ import { SkeletonBracket } from '../components/Skeleton.jsx'
 import SampleLink from '../components/SampleLink.jsx'
 import ShareButton from '../components/ShareButton.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
-import { EmptyState, ErrorNote, Segmented } from '../components/ui.jsx'
+import { EmptyState, ErrorNote, PageTitle, Segmented } from '../components/ui.jsx'
 
 export default function BracketsPage () {
   const [params, setParams] = useSearchParams()
@@ -26,9 +26,9 @@ export default function BracketsPage () {
 
   return (
     <div className="dh-page pt-[22px] pb-8 sm:pt-10 sm:pb-12">
+      <PageTitle>Live brackets</PageTitle>
       {/* On phones the division picker sits under the event details, as in the design. */}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-[13px] mb-4 sm:mb-7">
-        <h1 className="dh-h1">Live brackets</h1>
         <span className="sm:hidden text-xs font-medium text-muted">All times in PHT</span>
         {tournament && (
           <div className="order-last sm:order-none w-full sm:w-auto">

@@ -31,11 +31,11 @@ export default function Navbar ({ session, onSignOut }) {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:flex h-full gap-6">
+        <nav aria-label="Main" className="hidden xl:flex h-full gap-[18px] 2xl:gap-6">
           {LINKS.map(l => (
             <NavLink
               key={l.to} to={l.to} end
-              className={({ isActive }) => `flex items-center h-full pt-1 border-b-4 text-[15px] whitespace-nowrap ${
+              className={({ isActive }) => `flex items-center h-full pt-1 border-b-4 text-[14px] 2xl:text-[15px] whitespace-nowrap ${
                 isActive ? 'border-gold text-gold font-bold' : 'border-transparent font-semibold hover:text-gold'}`}
             >
               {l.label}
@@ -46,14 +46,14 @@ export default function Navbar ({ session, onSignOut }) {
         <div className="hidden xl:flex items-center gap-1">
           <NavLink
             to="/admin"
-            className={({ isActive }) => `inline-flex items-center gap-2 min-h-[44px] px-[18px] rounded-[9px] border text-[15px] leading-5 font-semibold ${
+            className={({ isActive }) => `inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] border text-[15px] leading-5 font-bold ${
               isActive ? 'bg-gold border-gold text-ink' : 'border-white/60 hover:bg-navy'}`}
           >
             <ShieldCheck size={20} /> Admin
           </NavLink>
           {session && (
             <button type="button" onClick={signOut} aria-label="Sign out" title="Sign out"
-              className="grid place-items-center w-11 h-11 rounded-[9px] hover:bg-navy">
+              className="grid place-items-center w-11 h-11 rounded-[10px] hover:bg-navy">
               <LogOut size={19} />
             </button>
           )}
@@ -61,7 +61,7 @@ export default function Navbar ({ session, onSignOut }) {
 
         <div className="flex xl:hidden items-center gap-2">
           <Link to="/brackets" onClick={close} aria-label="Live brackets" className="flex items-center min-h-[44px]">
-            <span className="flex items-center justify-center gap-1.5 w-[72px] h-[34px] rounded-lg bg-gold text-xs font-bold tracking-[0.3px] text-ink">
+            <span className="flex items-center justify-center gap-1.5 w-[72px] h-9 rounded-[10px] bg-gold text-xs font-bold tracking-[0.3px] text-ink">
               <Radio size={17} /> LIVE
             </span>
           </Link>
@@ -77,14 +77,14 @@ export default function Navbar ({ session, onSignOut }) {
           {[...LINKS, { to: '/history', label: 'Team History' }, { to: '/admin', label: 'Admin', icon: ShieldCheck }].map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to} to={to} end onClick={close}
-              className={({ isActive }) => `flex items-center gap-2.5 h-12 px-3.5 rounded-[9px] text-[15px] ${
+              className={({ isActive }) => `flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] ${
                 isActive ? 'bg-navy text-gold font-bold' : 'font-semibold hover:bg-navy'}`}
             >
               {Icon && <Icon size={20} />} <span className="flex-1">{label}</span> <ArrowRight size={17} />
             </NavLink>
           ))}
           {session && (
-            <button type="button" onClick={signOut} className="flex items-center gap-2.5 h-12 px-3.5 rounded-[9px] text-[15px] font-semibold hover:bg-navy">
+            <button type="button" onClick={signOut} className="flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] font-semibold hover:bg-navy">
               <LogOut size={20} /> Sign out
             </button>
           )}

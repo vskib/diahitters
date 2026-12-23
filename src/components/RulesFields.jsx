@@ -16,7 +16,7 @@ export default function RulesFields ({ points, byTwo, bestOf, thirdSet, rules, o
   return (
     <>
       <div role="group" aria-label="Points to win" className="sm:col-span-6 pt-5 border-t border-line">
-        <h3 className="mb-4 text-lg font-bold">Rules</h3>
+        <h3 className="mb-4 dh-h3">Rules</h3>
         <div role="group" aria-label="Sets" className="mb-5">
           <span className="dh-label">Sets per match</span>
           <div className="grid grid-cols-2 gap-2 sm:gap-3">

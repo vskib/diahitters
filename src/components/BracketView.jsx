@@ -56,7 +56,7 @@ function Rounds ({ matches, all, tournament }) {
 
   return (
     <>
-      <div className="md:hidden flex rounded-[11px] overflow-x-auto bg-navy mb-3.5">
+      <div className="md:hidden flex rounded-[10px] overflow-x-auto bg-navy mb-3.5">
         {rounds.map((r, i) => (
           <button key={r.name} type="button" aria-pressed={i === current} onClick={() => setPicked(i)}
             className={`flex-1 flex flex-col items-center gap-px px-1.5 pt-2 pb-[5px] text-white whitespace-nowrap border-b-[3px] ${
@@ -75,7 +75,7 @@ function Rounds ({ matches, all, tournament }) {
           {rounds.map((r, i) => (
             <div key={r.name} className={`${i === current ? 'flex' : 'hidden'} md:flex flex-col md:w-[380px] ${
               i < rounds.length - 1 ? 'md:mr-[62px]' : ''}`}>
-              <h3 className={`hidden md:flex items-center justify-between rounded-[9px] px-[18px] py-[11px] text-white ${
+              <h3 className={`hidden md:flex items-center justify-between rounded-[10px] px-[18px] py-[11px] text-white ${
                 r.name === 'Final' ? 'bg-navy' : 'bg-royal'}`}>
                 <span className="dh-heading !font-bold flex items-center gap-2 text-[22px] leading-7">
                   {r.name === 'Final' && <Trophy size={21} className="text-gold" />}
