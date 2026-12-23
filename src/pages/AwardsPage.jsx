@@ -1,11 +1,16 @@
-import { useSearchParams } from 'react-router-dom'
-import { Award } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Award } from 'lucide-react'
+import { publicClient } from '../lib/supabaseClient.js'
 import { useAwards } from '../lib/useAwards.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { divisionLabel, formatDates, hasTeams } from '../utils/format.js'
 import { podium } from '../utils/podium.js'
+import { championCard } from '../utils/resultCard.js'
+import ResultCardButton from '../components/ResultCardButton.jsx'
 import Podium from '../components/Podium.jsx'
+import StatLeaders from '../components/StatLeaders.jsx'
 import { SkeletonCards } from '../components/Skeleton.jsx'
 import { EmptyState, ErrorNote, PageTitle } from '../components/ui.jsx'
 
@@ -19,13 +24,23 @@ export default function AwardsPage () {
   const { matches, loading: loadingMatches, error: matchError } = useMatches(tournament?.id)
   const { awards, loading: loadingAwards, error: awardError } = useAwards(tournament?.id)
 
+  const [leaders, setLeaders] = useState([]) // empty until 19_player_stats.sql has been run
+  const tournamentId = tournament?.id
+  useEffect(() => {
+    let current = true
+    setLeaders([])
+    if (tournamentId) publicClient.rpc('stat_leaders', { p_tournament: tournamentId }).then(({ data }) => { if (current) setLeaders(data || []) })
+    return () => { current = false }
+  }, [tournamentId])
+
   const error = tournamentError || matchError || awardError
   const loading = loadingTournaments || (Boolean(tournament) && (loadingMatches || loadingAwards))
   const divisions = (tournament?.divisions || []).map(division => ({
     division,
     places: podium(matches.filter(m => m.division === division)),
-    awards: awards.filter(a => a.division === division)
-  })).filter(d => d.places || d.awards.length)
+    awards: awards.filter(a => a.division === division),
+    leaders: leaders.filter(l => l.division === division)
+  })).filter(d => d.places || d.awards.length || d.leaders.length)
 
   return (
     <div className="dh-page pt-[22px] pb-10 sm:pt-10 sm:pb-14">
@@ -43,7 +58,10 @@ export default function AwardsPage () {
       <div className="space-y-10">
         {divisions.map(d => (
           <section key={d.division} className="space-y-4">
-            <h2 className="dh-heading text-[26px] sm:text-[34px]">{divisionLabel(d.division)} division</h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-6">
+              <h2 className="dh-heading text-[26px] sm:text-[34px]">{divisionLabel(d.division)} division</h2>
+              {d.places?.[0]?.place === 1 && <ResultCardButton card={championCard(d.places[0].teams[0].name, d.division, tournament)}>Share champion</ResultCardButton>}
+            </div>
             {d.places && <Podium places={d.places} />}
             {d.awards.length > 0 && (
               <ul aria-label="Individual awards" className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
@@ -59,6 +77,7 @@ export default function AwardsPage () {
                 ))}
               </ul>
             )}
+            {d.leaders.length > 0 && <StatLeaders leaders={d.leaders} />}
           </section>
         ))}
       </div>
@@ -68,6 +87,7 @@ export default function AwardsPage () {
           {tournament ? 'No awards yet. Champions appear here as soon as a final is finished.' : 'No tournaments yet.'}
         </EmptyState>
       )}
+      <Link to="/history" className="dh-link min-h-[44px] mt-6">Team history <ArrowRight size={18} /></Link>
     </div>
   )
 }

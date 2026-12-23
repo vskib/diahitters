@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarClock, Columns3, Loader2, Maximize, Minus, Monitor, Play, Plus, RotateCcw, Shuffle, Trophy, Undo2 } from 'lucide-react'
+import { CalendarClock, Columns3, Flag, Loader2, Maximize, Minus, Monitor, Play, Plus, RotateCcw, Shuffle, Trophy, Undo2 } from 'lucide-react'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { photoUrl, SHOW_ATHLETE_PHOTOS } from '../../lib/site.js'
 import { useMatches } from '../../lib/useMatches.js'
 import { createBracket, createKnockoutFromPools, matchCode, seedMap, waitingFor } from '../../utils/bracket.js'
 import { divisionLabel, formatDates, formatTime } from '../../utils/format.js'
 import { bookings, findClashes } from '../../utils/schedule.js'
-import { isWon, mainScore, scoringText, setsText } from '../../utils/scoring.js'
+import { isWon, mainScore, resultText, scoringText } from '../../utils/scoring.js'
+import ForfeitModal from '../ForfeitModal.jsx'
 import { SkeletonCards } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, Modal, Segmented, StatusBadge } from '../ui.jsx'
 import { daysToPlay, MoveMatchModal, RunningLateModal } from './ScheduleModals.jsx'
@@ -18,6 +19,7 @@ export default function BracketTab ({ tournaments, loading }) {
   const [approved, setApproved] = useState([])
   const [seeding, setSeeding] = useState('')
   const [moving, setMoving] = useState(null) // a match, or 'late' for the whole day
+  const [forfeiting, setForfeiting] = useState(null)
   const [error, setError] = useState('')
 
   const tournament = tournaments.find(t => t.id === tournamentId) ||
@@ -27,7 +29,7 @@ export default function BracketTab ({ tournaments, loading }) {
 
   const loadTeams = useCallback(async () => {
     if (!activeId) return
-    const { data, error } = await supabase.from('teams').select('id, team_name, division')
+    const { data, error } = await supabase.from('teams').select('*')
       .eq('tournament_id', activeId).eq('payment_status', 'APPROVED').order('created_at')
     if (error) setError(error.message)
     else setApproved(data)
@@ -43,7 +45,8 @@ export default function BracketTab ({ tournaments, loading }) {
   if (!tournament) return <EmptyState>Create a tournament first.</EmptyState>
 
   const division = tournament.divisions.includes(pickedDivision) ? pickedDivision : tournament.divisions[0]
-  const teams = approved.filter(t => t.division === division)
+  const teams = approved.filter(t => t.division === division && !t.withdrawn_at)
+  const withdrawn = approved.filter(t => t.withdrawn_at).map(t => t.id)
   const matches = allMatches.filter(m => m.division === division)
   const pools = matches.filter(m => m.round_name.startsWith('Pool '))
   const poolsDone = pools.length > 0 && pools.every(m => m.status === 'FINISHED')
@@ -99,7 +102,7 @@ export default function BracketTab ({ tournaments, loading }) {
         <section key={title}>
           <h3 className="mb-3 text-base font-bold">{title}</h3>
           <div className="grid lg:grid-cols-2 gap-[15px] sm:gap-6 items-start">
-            {list.map(m => <ScoreCard key={m.id} match={m} tournament={tournament} matches={matches} ready={isReady(m)} run={run} onMove={() => setMoving(m)} />)}
+            {list.map(m => <ScoreCard key={m.id} match={m} tournament={tournament} matches={matches} ready={isReady(m)} run={run} onMove={() => setMoving(m)} onForfeit={() => setForfeiting(m)} />)}
           </div>
         </section>
       ))}
@@ -122,9 +125,10 @@ export default function BracketTab ({ tournaments, loading }) {
       {moving?.id && (
         <MoveMatchModal match={moving} onClose={() => setMoving(null)} onSaved={() => { setMoving(null); reload() }} />
       )}
+      {forfeiting && <ForfeitModal match={forfeiting} onClose={() => setForfeiting(null)} onSaved={() => { setForfeiting(null); setError(''); reload() }} />}
       {seeding && (
         <SeedModal
-          {...{ tournament, division, teams, matches }} booked={bookings(allMatches.filter(m => m.division !== division))} fromPools={seeding === 'knockout'}
+          {...{ tournament, division, teams, matches, withdrawn }} booked={bookings(allMatches.filter(m => m.division !== division))} fromPools={seeding === 'knockout'}
           onClose={() => setSeeding('')} onSeeded={() => { setSeeding(''); setError(''); reload() }}
         />
       )}
@@ -151,7 +155,7 @@ function SeedPanel ({ eyebrow, title, detail, label, disabled, onClick }) {
   )
 }
 
-function ScoreCard ({ match: m, tournament, matches, ready, run, onMove }) {
+function ScoreCard ({ match: m, tournament, matches, ready, run, onMove, onForfeit }) {
   const seeds = seedMap(matches.filter(x => x.round_name.startsWith('Pool ') === m.round_name.startsWith('Pool ')))
   const live = m.status === 'LIVE'
   const bump = (slot, delta) => run(supabase.rpc('bump_score', { p_match: m.id, p_slot: slot, p_delta: delta }))
@@ -160,7 +164,7 @@ function ScoreCard ({ match: m, tournament, matches, ready, run, onMove }) {
   const [scoreA, scoreB] = mainScore(m)
   const finish = () => {
     const early = tournament.points_to_win && !over
-    if (early && !window.confirm(`The rule is "${scoringText(tournament)}", and this score hasn't reached it. End the ${best3 ? 'set' : 'match'} anyway, for example for a forfeit?`)) return
+    if (early && !window.confirm(`The rule is "${scoringText(tournament)}", and this score hasn't reached it. End the ${best3 ? 'set' : 'match'} anyway? If a team didn't show up, use Forfeit instead.`)) return
     run(supabase.rpc('finish_match', { p_match: m.id }))
   }
   const setStatus = status => run(supabase.from('matches').update({ status }).eq('id', m.id))
@@ -201,7 +205,7 @@ function ScoreCard ({ match: m, tournament, matches, ready, run, onMove }) {
           )
         })}
       </div>
-      {setsText(m) && <p className="px-4 py-[13px] sm:px-6 border-t border-line text-sm font-medium tabular-nums">{setsText(m)}</p>}
+      {resultText(m) && <p className="px-4 py-[13px] sm:px-6 border-t border-line text-sm font-medium tabular-nums">{resultText(m)}</p>}
       {winner && (
         <p className="px-4 py-[13px] sm:px-6 border-t border-line text-sm leading-[21px] font-semibold text-[#087248]">
           {m.next_match_id ? `${winner} advances.` : `${winner} wins.`}
@@ -226,9 +230,12 @@ function ScoreCard ({ match: m, tournament, matches, ready, run, onMove }) {
           {m.status !== 'FINISHED' && (
             <button type="button" onClick={onMove} className="dh-btn-outline px-3.5"><CalendarClock size={18} /> Change time</button>
           )}
+          {m.status !== 'FINISHED' && ready && (
+            <button type="button" onClick={onForfeit} className="dh-btn-outline px-3.5"><Flag size={18} /> Forfeit</button>
+          )}
           {m.status === 'FINISHED' && (
             <button type="button" onClick={() => run(supabase.rpc('reopen_match', { p_match: m.id }))} className="dh-btn-outline flex-1">
-              <RotateCcw size={18} /> Reopen to fix the score
+              <RotateCcw size={18} /> {m.by_forfeit ? 'Undo forfeit' : 'Reopen to fix the score'}
             </button>
           )}
         </div>
@@ -237,7 +244,7 @@ function ScoreCard ({ match: m, tournament, matches, ready, run, onMove }) {
   )
 }
 
-function SeedModal ({ tournament, division, teams, matches, booked, fromPools, onClose, onSeeded }) {
+function SeedModal ({ tournament, division, teams, matches, withdrawn, booked, fromPools, onClose, onSeeded }) {
   const [start, setStart] = useState(`${(fromPools && tournament.end_date) || tournament.date || new Date().toLocaleDateString('en-CA')}T${fromPools ? '13:00' : tournament.start_time?.slice(0, 5) || '08:00'}`)
   const [courts, setCourts] = useState(2)
   const [minutes, setMinutes] = useState(90)
@@ -255,8 +262,12 @@ function SeedModal ({ tournament, division, teams, matches, booked, fromPools, o
     setSaving(true)
     const timing = { start: `${start}:00+08:00`, courts: Number(courts), minutes: Number(minutes), booked }
     const rows = fromPools
-      ? createKnockoutFromPools(matches.filter(m => m.round_name.startsWith('Pool ')), timing)
+      ? createKnockoutFromPools(matches.filter(m => m.round_name.startsWith('Pool ')), timing, withdrawn)
       : createBracket(tournament.format, seeded.map(t => t.id), timing)
+    if (!rows.length) {
+      setSaving(false)
+      return setError('At least 2 teams that haven\'t withdrawn are needed.')
+    }
     const { error } = await supabase.rpc('replace_matches', {
       p_tournament_id: tournament.id, p_division: division, p_matches: rows, p_keep_pools: fromPools
     })
@@ -316,7 +327,7 @@ function SeedModal ({ tournament, division, teams, matches, booked, fromPools, o
           </label>
         </div>
         {booked.length > 0 && <p className="text-sm leading-[22px] text-muted">Matches go around the courts other divisions already have, so some may start later.</p>}
-        {replacing && <ErrorNote>This deletes this division's current {fromPools ? 'knockout matches' : 'matches'} and their scores.</ErrorNote>}
+        {replacing && <ErrorNote>This deletes this division's current {fromPools ? 'knockout matches' : 'matches'}, with their scores and player stats.</ErrorNote>}
         <ErrorNote>{error}</ErrorNote>
       </form>
     </Modal>

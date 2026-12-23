@@ -60,7 +60,7 @@ export default function BracketsPage () {
 
       {tournament && <TournamentRules tournament={tournament} className="mb-5 sm:mb-7" />}
       <ErrorNote>{tournamentError || error}</ErrorNote>
-      {tournament && shown.length > 0 && <BracketView key={tournament.id + division} matches={shown} />}
+      {tournament && shown.length > 0 && <BracketView key={tournament.id + division} matches={shown} tournament={tournament} />}
       {!tournamentError && !error && busy && <SkeletonBracket />}
       {!tournamentError && !error && !busy && !shown.length && (
         <EmptyState>

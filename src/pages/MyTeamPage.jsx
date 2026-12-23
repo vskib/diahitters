@@ -8,7 +8,7 @@ import { useTournaments } from '../lib/useTournaments.js'
 import { matchCode, waitingFor } from '../utils/bracket.js'
 import { divisionLabel, formatDateTime, formatWhen } from '../utils/format.js'
 import { opponentSlot, startsIn, teamRoad } from '../utils/road.js'
-import { mainScore, setsText } from '../utils/scoring.js'
+import { mainScore, scoreText, setsText } from '../utils/scoring.js'
 import { SkeletonCards } from '../components/Skeleton.jsx'
 import TeamStatusNote from '../components/TeamStatusNote.jsx'
 import TicketModal from '../components/TicketModal.jsx'
@@ -166,7 +166,8 @@ function Team ({ team, isAdmin, reload }) {
               </ol>
             </section>
           )}
-          <Link to={`/brackets?tournament=${team.tournament_id}&division=${team.division}`} className="dh-link min-h-[44px]">See the full bracket <ArrowRight size={18} /></Link>
+          <Link to={`/brackets?tournament=${team.tournament_id}&division=${team.division}`} className="dh-link min-h-[44px] mr-6">See the full bracket <ArrowRight size={18} /></Link>
+          <Link to={`/history?team=${team.team_id}`} className="dh-link min-h-[44px]">Team history <ArrowRight size={18} /></Link>
         </div>
       )}
       {road.played.length > 0 && (
@@ -245,10 +246,10 @@ function Result ({ match: m, teamId }) {
   return (
     <li className="flex items-center justify-between gap-3 px-[18px] sm:px-6 py-3.5 border-t border-rule">
       <div className="min-w-0">
-        <p className="font-semibold break-words">{won ? 'Won' : 'Lost'} against {(slot === 'A' ? m.team_a : m.team_b)?.team_name || 'another team'}</p>
+        <p className="font-semibold break-words">{won ? 'Won' : 'Lost'} {m.by_forfeit && 'by forfeit '}against {(slot === 'A' ? m.team_a : m.team_b)?.team_name || 'another team'}</p>
         <p className="text-sm text-muted">{matchCode(m)}{setsText(m) && ` · ${setsText(m)}`}</p>
       </div>
-      <span className={`shrink-0 rounded-[7px] px-2.5 py-1 font-bold tabular-nums ${won ? 'bg-royal text-white' : 'bg-[#EAF0F8] text-navy'}`}>{slot === 'B' ? `${a}–${b}` : `${b}–${a}`}</span>
+      <span className={`shrink-0 rounded-[7px] px-2.5 py-1 font-bold tabular-nums ${won ? 'bg-royal text-white' : 'bg-[#EAF0F8] text-navy'}`}>{a === '–' ? scoreText(m) : slot === 'B' ? `${a}–${b}` : `${b}–${a}`}</span>
     </li>
   )
 }

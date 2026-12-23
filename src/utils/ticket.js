@@ -3,18 +3,18 @@ import qrcode from 'qrcode-generator'
 const W = 1280
 const H = 680
 const TEAR = 904 // where the blue part ends and the gold stub begins
-const NAME_FONT = '"Barlow Semi Condensed", Impact, sans-serif'
+export const NAME_FONT = '"Barlow Semi Condensed", Impact, sans-serif'
 const CODE_FONT = 'Inter, system-ui, sans-serif'
 
 // A missing logo shouldn't cost the team their ticket, so a failed image is just left out.
-const loadImage = src => new Promise(resolve => {
+export const loadImage = src => new Promise(resolve => {
   const img = new Image()
   img.onload = () => resolve(img)
   img.onerror = () => resolve(null)
   img.src = src
 })
 
-function wrap (ctx, text, width, splitWords) {
+export function wrap (ctx, text, width, splitWords) {
   const lines = []
   let line = ''
   for (const word of text.split(/\s+/)) {
@@ -144,7 +144,7 @@ export async function drawTicket ({ team, code }) {
 }
 
 const toBlob = (canvas, type, quality) => new Promise((resolve, reject) =>
-  canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('The ticket could not be created.'))), type, quality))
+  canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('The picture could not be created.'))), type, quality))
 
 export const ticketPng = canvas => toBlob(canvas, 'image/png')
 

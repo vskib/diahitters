@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Clock, Eye } from 'lucide-react'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatDateTime, peso } from '../../utils/format.js'
+import { feePaid } from '../../utils/money.js'
 import ReviewPaymentModal from '../ReviewPaymentModal.jsx'
 import { Skeleton, SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, StatusBadge } from '../ui.jsx'
@@ -37,7 +38,7 @@ export default function PaymentsTab ({ tournaments }) {
     ['To review', pending.length],
     ['Approved teams', approved.length],
     ['Rejected', decided.length - approved.length],
-    ['Approved fees', peso(approved.reduce((sum, t) => sum + Number(t.tournament?.registration_fee || 0), 0))]
+    ['Approved fees', peso(approved.reduce((sum, t) => sum + feePaid(t, t.tournament), 0))]
   ]
 
   return (

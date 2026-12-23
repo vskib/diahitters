@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle, ChevronDown, Phone, Printer, Search, Undo2 } from 'lucide-react'
-import { supabase, watchTable } from '../../lib/supabaseClient.js'
+import { CheckCircle, ChevronDown, Flag, Phone, Printer, Search, Undo2 } from 'lucide-react'
+import { isMissingFunction, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
 import { useMatches } from '../../lib/useMatches.js'
 import { divisionLabel, formatDate, formatDateTime, manilaToday } from '../../utils/format.js'
 import { SkeletonCards } from '../Skeleton.jsx'
@@ -49,6 +49,15 @@ export default function TeamsTab ({ tournaments, loading: loadingTournaments }) 
     if (error) setError(error.message)
   }
 
+  const setWithdrawn = async (team, withdrawn) => {
+    if (withdrawn && !window.confirm(`Withdraw ${team.team_name}? Every match they still have to play becomes a win by forfeit for the opponent. Finished results stay.`)) return
+    setSaving(team.id)
+    const { error } = await supabase.rpc('set_withdrawn', { p_team: team.id, p_withdrawn: withdrawn })
+    await load()
+    setSaving('')
+    setError(error ? (isMissingFunction(error) ? setupStep('16_forfeits.sql') : error.message) : '')
+  }
+
   if (loading || loadingTournaments) return <SkeletonCards count={4} className={GRID} />
   if (!tournament) return <EmptyState>Create a tournament first.</EmptyState>
 
@@ -94,7 +103,7 @@ export default function TeamsTab ({ tournaments, loading: loadingTournaments }) 
       {shown.length ? (
         <ul className={GRID}>
           {shown.map(t => (
-            <TeamCard key={t.id} team={t} open={byCode.length > 0} disabled={needsSetup || saving === t.id} onArrived={setArrived}
+            <TeamCard key={t.id} team={t} open={byCode.length > 0} disabled={needsSetup || saving === t.id} onArrived={setArrived} onWithdrawn={setWithdrawn}
               elsewhere={t.tournament_id !== tournament.id && (tournaments.find(x => x.id === t.tournament_id)?.name || 'another tournament')} />
           ))}
         </ul>
@@ -120,7 +129,7 @@ const NOT_IN = {
   OFFERED: 'This team was offered a spot but has not paid yet.'
 }
 
-function TeamCard ({ team: t, open, elsewhere, disabled, onArrived }) {
+function TeamCard ({ team: t, open, elsewhere, disabled, onArrived, onWithdrawn }) {
   const approved = t.payment_status === 'APPROVED'
   return (
     <li className={`dh-card min-w-0 p-4 sm:p-6 space-y-4 ${t.arrived_at ? '!border-[#7CCBA5]' : ''}`}>
@@ -130,7 +139,7 @@ function TeamCard ({ team: t, open, elsewhere, disabled, onArrived }) {
           <p className="mt-0.5 text-sm font-medium text-muted">{divisionLabel(t.division)} · {t.tracking_code}</p>
         </div>
         {approved
-          ? <StatusBadge status={t.arrived_at ? 'APPROVED' : 'CLOSED'}>{t.arrived_at ? 'Arrived' : 'Not here yet'}</StatusBadge>
+          ? <StatusBadge status={t.withdrawn_at ? 'REJECTED' : t.arrived_at ? 'APPROVED' : 'CLOSED'}>{t.withdrawn_at ? 'Withdrawn' : t.arrived_at ? 'Arrived' : 'Not here yet'}</StatusBadge>
           : <StatusBadge status={t.payment_status} />}
       </div>
       {elsewhere && <ErrorNote>This ticket is for a different tournament: {elsewhere}.</ErrorNote>}
@@ -139,7 +148,7 @@ function TeamCard ({ team: t, open, elsewhere, disabled, onArrived }) {
         <span>Captain: <b className="font-semibold">{t.captain_name}</b></span>
         <a href={`tel:${t.contact_number.replace(/[^\d+]/g, '')}`} className="dh-link min-h-[44px]"><Phone size={16} /> {t.contact_number}</a>
       </p>
-      {approved && (t.arrived_at ? (
+      {approved && !t.withdrawn_at && (t.arrived_at ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-sm font-semibold text-[#006444]"><CheckCircle size={18} /> Arrived {formatDateTime(t.arrived_at)}</p>
           <button type="button" disabled={disabled} onClick={() => onArrived(t, false)} className="dh-btn-outline dh-btn-sm"><Undo2 size={17} /> Undo</button>
@@ -161,6 +170,14 @@ function TeamCard ({ team: t, open, elsewhere, disabled, onArrived }) {
           ))}
         </ul>
       </details>
+      {approved && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-rule pt-1 -mb-2">
+          {t.withdrawn_at
+            ? <><p className="text-sm text-muted">Withdrew {formatDateTime(t.withdrawn_at)}. After undoing this, reopen their forfeits in Bracket, latest match first.</p>
+              <button type="button" disabled={disabled} onClick={() => onWithdrawn(t, false)} className="dh-link min-h-[44px] text-sm"><Undo2 size={16} /> Undo withdrawal</button></>
+            : <button type="button" disabled={disabled} onClick={() => onWithdrawn(t, true)} className="dh-link min-h-[44px] text-sm !text-[#B52D2A]"><Flag size={16} /> Withdraw team</button>}
+        </div>
+      )}
     </li>
   )
 }

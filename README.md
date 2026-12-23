@@ -92,6 +92,27 @@ Run `15_waitlist.sql`. When a division is full, teams can join its waitlist with
 in **Pending Payments** and call or text the captain, who then pays from the My Team page. An offer that isn't paid in
 time frees the spot. New teams can't take a free spot while others are waiting.
 
+## Forfeits
+
+Run `16_forfeits.sql`. **Forfeit** on a match sends the opponent through without a made-up score. **Withdraw team** in
+**Teams** forfeits every match a team still has to play. It doesn't free the team's spot in the division.
+
+## Money report
+
+Run `17_money.sql`. **Money Report** adds up fees, refunds and expenses, and downloads as a CSV file for Excel. A team's fee is
+saved when you approve it. Teams approved before you run the file count at their tournament's current fee.
+Shuffle Game fees aren't included.
+
+## Team history
+
+Run `18_team_history.sql`. `/history` shows each team's results, titles and head-to-head records. In **Team History**, confirm which
+registrations from different tournaments are the same team.
+
+## Player stats
+
+Run `19_player_stats.sql`. **Stats** on `/score` records aces, kills and blocks. The Awards page shows the top five of each
+per division, and **Awards** in the dashboard suggests an MVP. Seeding a bracket again deletes its matches' stats.
+
 ## TV scoreboard
 
 Open **TV scoreboard** in **Bracket & Scorekeeper** on the venue's screen. It shows live courts, the next matches and
@@ -120,7 +141,9 @@ Shuffle Game tournament is OPEN.
 | Match scores | View | Edit, and so can scorekeepers |
 | Tournaments, match schedule, shuffle players | View | Edit |
 | Teams | View name and division of approved teams | Everything |
-| Phone numbers, payment references, rosters, screenshots | No access | View |
+| Phone numbers, payment references, screenshots | No access | View |
+| Rosters | Award winners and top five in each stat | View. Scorekeepers see names and jersey numbers when recording stats |
+| Refunds and expenses | No access | Everything |
 | Arrivals, waitlist position | Own team, with its tracking code | View |
 | Register a team | Through the form | |
 | Look up a status | With the tracking code | |

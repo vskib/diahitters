@@ -18,12 +18,21 @@ export function scoringText (t) {
 export const isWon = (a, b, t, m) => Boolean(t.points_to_win) &&
   Math.max(a, b) >= pointLimit(t, m) && (t.win_by_two ? Math.abs(a - b) >= 2 : a !== b)
 
-/** The two big numbers to show: sets won once a best-of-3 match is over, otherwise points. */
-export const mainScore = m => (m.status === 'FINISHED' && hasSets(m) ? [m.sets_a, m.sets_b] : [m.score_a, m.score_b])
+/** A match nobody played because one team didn't show up. */
+const isUnplayed = m => Boolean(m.by_forfeit) && !hasSets(m) && !m.score_a && !m.score_b
+
+/** The two big numbers to show: sets won once a best-of-3 match is over, otherwise points. Dashes when nobody played. */
+export const mainScore = m => (isUnplayed(m) ? ['–', '–'] : m.status === 'FINISHED' && hasSets(m) ? [m.sets_a, m.sets_b] : [m.score_a, m.score_b])
 
 /** "Sets 1–1 · 25–20, 18–25", or '' for a single-set match or before the first set ends. */
 export const setsText = m => (hasSets(m)
   ? `Sets ${m.sets_a}–${m.sets_b} · ${m.set_scores.map(([a, b]) => `${a}–${b}`).join(', ')}` : '')
+
+/** "21–18", or "Forfeit" when nobody played. */
+export const scoreText = m => (isUnplayed(m) ? 'Forfeit' : mainScore(m).join('–'))
+
+/** setsText(), and how the match ended when it wasn't played out. */
+export const resultText = m => [setsText(m), m.by_forfeit && 'Won by forfeit'].filter(Boolean).join(' · ')
 
 /** Every point each side scored, over all sets. */
 export const totalPoints = m => (m.set_scores || []).reduce(([a, b], set) => [a + set[0], b + set[1]], [m.score_a, m.score_b])

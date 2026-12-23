@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Columns3, Trophy } from 'lucide-react'
 import { formatTime } from '../utils/format.js'
-import { mainScore, setsText } from '../utils/scoring.js'
+import { mainScore, resultText } from '../utils/scoring.js'
 import { matchCode, poolStandings, seedMap, waitingFor } from '../utils/bracket.js'
+import { matchCard } from '../utils/resultCard.js'
+import ResultCardButton from './ResultCardButton.jsx'
 import { StatusBadge } from './ui.jsx'
 
 /** Knockout columns joined by lines, plus pool tables and a lower bracket when the format has them. */
-export default function BracketView ({ matches }) {
+export default function BracketView ({ matches, tournament }) {
   const pools = matches.filter(m => m.round_name.startsWith('Pool '))
   const knockout = matches.filter(m => !m.round_name.startsWith('Pool '))
   const lower = knockout.filter(m => m.round_name.startsWith('Lower '))
@@ -14,14 +16,14 @@ export default function BracketView ({ matches }) {
 
   return (
     <div className="space-y-10">
-      {main.length > 0 && <Rounds matches={main} all={knockout} />}
+      {main.length > 0 && <Rounds matches={main} all={knockout} tournament={tournament} />}
       {lower.length > 0 && (
         <section>
           <h2 className="dh-heading text-[32px] mb-4">Lower bracket</h2>
-          <Rounds matches={lower} all={knockout} />
+          <Rounds matches={lower} all={knockout} tournament={tournament} />
         </section>
       )}
-      {pools.length > 0 && <Pools matches={pools} />}
+      {pools.length > 0 && <Pools matches={pools} tournament={tournament} />}
     </div>
   )
 }
@@ -36,7 +38,7 @@ function roundPlaces (name, roundsAfter) {
   return { Quarterfinal: 4, Semifinal: 2 }[name] || 1
 }
 
-function Rounds ({ matches, all }) {
+function Rounds ({ matches, all, tournament }) {
   const [picked, setPicked] = useState(0)
   const seeds = seedMap(all)
   const orders = [...new Set(matches.map(m => m.round_order))].sort((a, b) => a - b)
@@ -89,7 +91,7 @@ function Rounds ({ matches, all }) {
                         <Connectors match={m} matches={matches}
                           narrowsIn={i > 0 && rounds[i - 1].places.length > r.places.length}
                           narrowsOut={i < rounds.length - 1 && rounds[i + 1].places.length < r.places.length} />
-                        <MatchCard match={m} all={all} seeds={seeds} />
+                        <MatchCard match={m} all={all} seeds={seeds} tournament={tournament} />
                       </>
                     )}
                   </div>
@@ -120,7 +122,7 @@ function Connectors ({ match: m, matches, narrowsIn, narrowsOut }) {
   )
 }
 
-function Pools ({ matches }) {
+function Pools ({ matches, tournament }) {
   const bySets = matches.some(m => m.set_scores?.length)
   const seeds = seedMap(matches)
   return (
@@ -153,7 +155,7 @@ function Pools ({ matches }) {
             <div className="grid sm:grid-cols-2 gap-3">
               {matches.filter(m => m.round_name === pool.name)
                 .sort((a, b) => a.slot_index - b.slot_index)
-                .map(m => <MatchCard key={m.id} match={m} all={matches} seeds={seeds} />)}
+                .map(m => <MatchCard key={m.id} match={m} all={matches} seeds={seeds} tournament={tournament} />)}
             </div>
           </div>
         ))}
@@ -162,7 +164,7 @@ function Pools ({ matches }) {
   )
 }
 
-function MatchCard ({ match: m, all, seeds }) {
+function MatchCard ({ match: m, all, seeds, tournament }) {
   const [scoreA, scoreB] = mainScore(m)
   return (
     <div className="w-full bg-white border border-[#D5DFED] rounded-xl px-3.5 py-3 md:px-[17px] md:py-[13px] shadow-[0_2px_3px_rgba(16,47,89,.05)]">
@@ -173,6 +175,7 @@ function MatchCard ({ match: m, all, seeds }) {
           <span className="font-semibold">{m.court_number ? `Court ${m.court_number}` : 'Court TBA'}</span> · {formatTime(m.scheduled_at)}
         </span>
         <StatusBadge status={m.status}>{m.status === 'FINISHED' ? 'Final' : m.status}</StatusBadge>
+        {m.status === 'FINISHED' && m.winner_id && <ResultCardButton card={matchCard(m, tournament)} label="Share result" className="grid place-items-center w-11 h-11 -my-3 -mr-3 shrink-0 text-royal hover:text-navy">{null}</ResultCardButton>}
       </div>
       <div className="space-y-[5px]">
         {[['A', m.team_a, m.team_a_id, scoreA], ['B', m.team_b, m.team_b_id, scoreB]].map(([slot, team, id, score]) => {
@@ -193,7 +196,7 @@ function MatchCard ({ match: m, all, seeds }) {
           )
         })}
       </div>
-      {setsText(m) && <p className="mt-2 pt-2 border-t border-[#E6EBF3] text-[13px] leading-[18px] font-medium text-muted tabular-nums">{setsText(m)}</p>}
+      {resultText(m) && <p className="mt-2 pt-2 border-t border-[#E6EBF3] text-[13px] leading-[18px] font-medium text-muted tabular-nums">{resultText(m)}</p>}
     </div>
   )
 }

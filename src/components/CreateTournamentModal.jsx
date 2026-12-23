@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { Loader2, Save } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient.js'
 import { DIVISIONS, divisionLabel, MAX_PLAYERS, MIN_PLAYERS, TOURNAMENT_TYPES } from '../utils/format.js'
+import { tournamentRow } from '../utils/tournament.js'
 import RulesFields, { newRule } from './RulesFields.jsx'
 import { ChoiceButton, ErrorNote, Modal } from './ui.jsx'
 
 export const FORMATS = ['Single Elimination', 'Double Elimination', 'Round Robin + Knockout']
 export const STATUSES = ['OPEN', 'CLOSED', 'ONGOING', 'COMPLETED']
 
-/** Creates a tournament, or edits the one passed in. */
+/** Creates a tournament, or edits the one passed in. One without an id, from copyTournament(), only fills in the form. */
 export default function CreateTournamentModal ({ tournament, onClose, onSaved }) {
+  const editing = Boolean(tournament?.id)
   const [form, setForm] = useState({
     type: tournament?.type || 'REGULAR',
     name: tournament?.name || '',
@@ -51,36 +53,8 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
     if (!isOneDay && form.end_date && form.end_date < form.date) return setError('The last day is before the first day.')
     setError('')
     setSaving(true)
-    const row = {
-      ...form,
-      name: form.name.trim(),
-      venue: form.venue.trim() || null,
-      date: form.date || null,
-      end_date: (!isOneDay && form.end_date) || null,
-      registration_closes: form.registration_closes || null,
-      max_teams_per_division: Number(form.max_teams_per_division),
-      registration_fee: Number(form.registration_fee),
-      start_time: form.start_time || null,
-      max_players_per_team: Number(form.max_players_per_team),
-      points_to_win: form.points_to_win ? Number(form.points_to_win) : null,
-      third_set_points: Number(form.third_set_points) || 15,
-      rules: form.rules.map(r => r.text.trim()).filter(Boolean)
-    }
-    // These columns come from files 3 to 5 and 13 in supabase-updates. Leave them out while they are unused,
-    // so tournaments can still be saved before that file has been run.
-    if (tournament?.type === undefined && row.type === 'REGULAR') delete row.type
-    if (tournament?.rules === undefined && !row.points_to_win && !row.rules.length) {
-      delete row.points_to_win
-      delete row.win_by_two
-      delete row.rules
-    }
-    if (tournament?.best_of === undefined && row.best_of === 1) {
-      delete row.best_of
-      delete row.third_set_points
-    }
-    if (!row.start_time && !tournament?.start_time) delete row.start_time
-    if (row.max_players_per_team === (tournament?.max_players_per_team ?? MAX_PLAYERS)) delete row.max_players_per_team
-    const { error } = tournament
+    const row = tournamentRow(form, tournament)
+    const { error } = editing
       ? await supabase.from('tournaments').update(row).eq('id', tournament.id)
       : await supabase.from('tournaments').insert(row)
     setSaving(false)
@@ -93,16 +67,17 @@ export default function CreateTournamentModal ({ tournament, onClose, onSaved })
 
   return (
     <Modal
-      title={tournament ? 'Edit tournament' : 'Create tournament'} onClose={onClose}
+      title={editing ? 'Edit tournament' : tournament ? 'Copy tournament' : 'Create tournament'} onClose={onClose}
       footer={<>
         <button type="button" onClick={onClose} className="dh-btn-outline !text-ink">Cancel</button>
         <button type="submit" form="tournament-form" disabled={saving} className="dh-btn-primary">
           {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-          {tournament ? 'Save changes' : 'Create tournament'}
+          {editing ? 'Save changes' : 'Create tournament'}
         </button>
       </>}
     >
       <form id="tournament-form" onSubmit={save} className="grid sm:grid-cols-6 gap-[17px] sm:gap-5">
+        {tournament && !editing && <p className="sm:col-span-6 text-sm leading-[22px] text-muted">The settings and rules are filled in from the old tournament. Give this one a name and dates. No teams or matches are copied.</p>}
         <div role="group" aria-label="Type" className="sm:col-span-6">
           <span className="dh-label">Type</span>
           <div className="grid sm:grid-cols-3 gap-[7px] sm:gap-3">

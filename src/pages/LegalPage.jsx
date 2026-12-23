@@ -10,15 +10,16 @@ const PAGES = {
     intro: 'What Diamond Hitters collects through this site, why, and who can see it. It is written with the Philippine Data Privacy Act of 2012 (RA 10173) in mind.',
     sections: [
       ['What is collected', <>
-        <p><b>Team registration:</b> team name, division, captain name and contact number, each player's name, jersey number and position, when the team arrived on game day, the payment method and reference number, and your payment screenshot.</p>
+        <p><b>Team registration:</b> team name, division, captain name and contact number, each player's name, jersey number and position, when the team arrived on game day, the payment method and reference number, and your payment screenshot. Organizers also record refunds.</p>
+        <p><b>Matches:</b> results, and each player's aces, kills and blocks when someone records them.</p>
         <p><b>Shuffle game:</b> the name, position and skill tier you enter, whether you are present, and your game results.</p>
         <p><b>Organizers only:</b> the email address used to sign in.</p>
       </>],
-      ['Why it is used', 'To register teams, verify payments, contact captains about their registration, check teams in on game day, run brackets and shuffle games, and show schedules and results. It is not sold or used for advertising.'],
+      ['Why it is used', 'To register teams, verify payments, contact captains about their registration, check teams in on game day, run brackets and shuffle games, keep event accounts, and show schedules, results, team records and player stats. It is not sold or used for advertising.'],
       ['Who can see it', <>
-        <p>Anyone can see approved team names and divisions, brackets and scores, and the names, positions, tiers and results of shuffle players. Players who win an award are shown with their name and team.</p>
+        <p>Anyone can see approved team names and divisions, brackets and scores, and the names, positions, tiers and results of shuffle players. Players who win an award are shown with their name and team, and so are the five players with the most aces, kills or blocks in each division. Results of the same team in different tournaments may be shown together. Organizers use the captain's number to find them, but it is never shown.</p>
         <p>Anyone with your tracking code can see your team name, tournament, division, player count and registration status, including the reason if it was rejected, your place on a waitlist, and whether the team has checked in.</p>
-        <p>Apart from award winners, only signed-in organizers can see captain names, contact numbers, rosters, reference numbers and payment screenshots. Scorekeepers can't see these.</p>
+        <p>Scorekeepers can see the names and jersey numbers of the players in a match, to record stats. Apart from that, award winners and stat leaders, only signed-in organizers can see rosters. Only organizers can see captain names, contact numbers, reference numbers, refunds and payment screenshots.</p>
       </>],
       ['Services involved', 'The data is stored with Supabase, which hosts the database. The site sets no advertising or tracking cookies. Signing in as an organizer stores a session in that browser. The My Team page stores your tracking code on your device until you remove it.'],
       ['Players under 18', "Register a minor, or check one in to a shuffle game, only with the consent of their parent or guardian."],

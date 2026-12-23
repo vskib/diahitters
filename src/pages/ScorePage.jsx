@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowLeftRight, Minus, Play, RotateCcw, Trophy, Undo2 } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ChartColumn, Flag, Minus, Play, RotateCcw, Trophy, Undo2 } from 'lucide-react'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { matchCode } from '../utils/bracket.js'
 import { divisionLabel, formatDateTime, hasTeams } from '../utils/format.js'
-import { isWon, mainScore, scoringText, setsText } from '../utils/scoring.js'
+import { isWon, mainScore, resultText, scoreText, scoringText, setsText } from '../utils/scoring.js'
+import ForfeitModal from '../components/ForfeitModal.jsx'
+import StatSheet from '../components/StatSheet.jsx'
 import { SkeletonRows } from '../components/Skeleton.jsx'
 import { EmptyState, ErrorNote, PageTitle, StatusBadge } from '../components/ui.jsx'
 
@@ -16,6 +18,7 @@ const message = error => (isMissingFunction(error) ? setupStep('13_sets.sql') : 
 export default function ScorePage () {
   const [params, setParams] = useSearchParams()
   const [error, setError] = useState('')
+  const [forfeiting, setForfeiting] = useState(null)
   const { tournaments: all, loading: loadingTournaments, error: tournamentError } = useTournaments()
   const tournaments = all.filter(hasTeams)
   const tournament = tournaments.find(t => t.id === params.get('tournament')) ||
@@ -32,6 +35,7 @@ export default function ScorePage () {
     open(m.id)
   }
 
+  if (match && match.status !== 'SCHEDULED' && params.get('view') === 'stats') return <StatSheet key={match.id} match={match} onClose={() => open()} />
   if (match && match.status !== 'SCHEDULED') return <TapScore key={match.id} {...{ match, tournament, reload }} onClose={() => open()} />
 
   const byTime = [...matches].sort((a, b) => String(a.scheduled_at).localeCompare(String(b.scheduled_at)))
@@ -60,11 +64,18 @@ export default function ScorePage () {
                   <li key={m.id} className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
                     <div className="min-w-0">
                       <p className="font-semibold break-words">{m.team_a?.team_name} vs {m.team_b?.team_name}</p>
-                      <p className="text-[13px] leading-[19px] text-muted">Court {m.court_number || 'TBA'} · {divisionLabel(m.division)} {matchCode(m)} · {m.status === 'SCHEDULED' ? (m.scheduled_at ? formatDateTime(m.scheduled_at) : 'Time TBA') : mainScore(m).join('–')}</p>
+                      <p className="text-[13px] leading-[19px] text-muted">Court {m.court_number || 'TBA'} · {divisionLabel(m.division)} {matchCode(m)} · {m.status === 'SCHEDULED' ? (m.scheduled_at ? formatDateTime(m.scheduled_at) : 'Time TBA') : scoreText(m)}{m.by_forfeit && scoreText(m) !== 'Forfeit' && ' · Won by forfeit'}</p>
                     </div>
                     {m.status === 'SCHEDULED'
-                      ? <button type="button" onClick={() => start(m)} className="dh-btn-primary dh-btn-sm w-full sm:w-auto whitespace-nowrap"><Play size={17} /> Start match</button>
-                      : <button type="button" onClick={() => open(m.id)} className={`${m.status === 'LIVE' ? 'dh-btn-primary' : 'dh-btn-outline'} dh-btn-sm w-full sm:w-auto whitespace-nowrap`}>{m.status === 'LIVE' ? 'Keep score' : 'View'}</button>}
+                      ? <div className="flex gap-2.5 w-full sm:w-auto">
+                        <button type="button" onClick={() => setForfeiting(m)} className="dh-btn-outline dh-btn-sm flex-1 whitespace-nowrap"><Flag size={17} /> Forfeit</button>
+                        <button type="button" onClick={() => start(m)} className="dh-btn-primary dh-btn-sm flex-1 whitespace-nowrap"><Play size={17} /> Start match</button>
+                      </div>
+                      : <div className="flex flex-wrap sm:flex-nowrap gap-2.5 w-full sm:w-auto">
+                        {m.status === 'LIVE' && <button type="button" onClick={() => setForfeiting(m)} className="dh-btn-outline dh-btn-sm flex-1 whitespace-nowrap"><Flag size={17} /> Forfeit</button>}
+                        {scoreText(m) !== 'Forfeit' && <button type="button" onClick={() => setParams({ tournament: tournament.id, match: m.id, view: 'stats' })} className="dh-btn-outline dh-btn-sm flex-1 whitespace-nowrap"><ChartColumn size={17} /> Stats</button>}
+                        <button type="button" onClick={() => open(m.id)} className={`${m.status === 'LIVE' ? 'dh-btn-primary' : 'dh-btn-outline'} dh-btn-sm flex-1 whitespace-nowrap`}>{m.status === 'LIVE' ? 'Keep score' : 'View'}</button>
+                      </div>}
                   </li>
                 ))}
               </ul>
@@ -73,6 +84,7 @@ export default function ScorePage () {
           {!groups.some(([, list]) => list.length) && <EmptyState>No matches are ready to score yet.</EmptyState>}
         </div>
       )}
+      {forfeiting && <ForfeitModal match={forfeiting} onClose={() => setForfeiting(null)} onSaved={() => { setForfeiting(null); setError(''); reload() }} />}
     </div>
   )
 }
@@ -138,7 +150,7 @@ function TapScore ({ match: m, tournament, reload, onClose }) {
         <button type="button" onClick={onClose} aria-label="Back to matches" className="grid place-items-center w-11 h-11 shrink-0 rounded-[9px] bg-white/10 hover:bg-white/20"><ArrowLeft size={21} /></button>
         <div className="flex-1 min-w-0">
           <h1 className="truncate text-[17px] leading-6 font-bold">Court {m.court_number || 'TBA'} · {divisionLabel(m.division)} {matchCode(m)}</h1>
-          <p className="truncate text-[13px] leading-[18px] text-slate-300">{best3 && !finished ? `Set ${setNumber}. ` : ''}{setsText(m) || scoringText(tournament) || 'No point limit'}</p>
+          <p className="truncate text-[13px] leading-[18px] text-slate-300">{best3 && !finished ? `Set ${setNumber}. ` : ''}{(finished ? resultText(m) : setsText(m)) || scoringText(tournament) || 'No point limit'}</p>
         </div>
         <StatusBadge status={m.status} />
       </header>

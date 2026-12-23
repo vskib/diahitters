@@ -9,6 +9,7 @@ import PullToRefresh from './components/PullToRefresh.jsx'
 import Footer from './components/Footer.jsx'
 import { SkeletonCards } from './components/Skeleton.jsx'
 import HomePage from './pages/HomePage.jsx'
+import HistoryPage from './pages/HistoryPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import StatusPage from './pages/StatusPage.jsx'
 import BracketsPage from './pages/BracketsPage.jsx'
@@ -104,6 +105,7 @@ export default function App () {
             <Route path="/brackets" element={<BracketsPage />} />
             <Route path="/shuffle" element={<ShufflePage isAdmin={isAdmin} />} />
             <Route path="/awards" element={<AwardsPage />} />
+            <Route path="/history" element={<HistoryPage />} />
             <Route path="/login" element={session ? <Navigate to="/admin" replace /> : <LoginPage />} />
             <Route path="/admin" element={adminPage} />
             <Route path="/score" element={scorePage} />

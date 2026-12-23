@@ -33,6 +33,17 @@ export const setupStep = file => `One setup step is left: open supabase-updates/
 /** True when an optional table's SQL file hasn't been run yet. */
 export const isMissingTable = error => ['42P01', 'PGRST205'].includes(error?.code)
 
+/** Reads every row, a page at a time, because the database sends 1000 at most. makeQuery must sort by something unique. */
+export async function readAll (makeQuery) {
+  const rows = []
+  while (true) {
+    const { data, error } = await makeQuery().range(rows.length, rows.length + 999)
+    if (error) return { data: null, error }
+    rows.push(...data)
+    if (data.length < 1000) return { data: rows, error: null }
+  }
+}
+
 const BUCKET = 'payment-screenshots'
 
 export async function uploadScreenshot (file) {

@@ -207,11 +207,12 @@ export function poolStandings (matches) {
     }))
 }
 
-/** Top two of each pool, seeded so pool-mates can't meet in the first round. */
-export function createKnockoutFromPools (matches, timing) {
-  const standings = poolStandings(matches)
+/** Top two of each pool, seeded so pool-mates can't meet in the first round. Empty when fewer than two teams are left. */
+export function createKnockoutFromPools (matches, timing, withdrawn = []) {
+  const standings = poolStandings(matches).map(p => ({ ...p, rows: p.rows.filter(r => !withdrawn.includes(r.id)) }))
   const ids = [...standings.map(p => p.rows[0]), ...standings.map(p => p.rows[1])]
     .filter(Boolean).map(r => r.id)
+  if (ids.length < 2) return []
   const lastPoolRound = Math.max(...matches.map(m => m.round_order))
   return placeMatches(linkMatches(buildSingle(ids, lastPoolRound + 1)), timing)
 }

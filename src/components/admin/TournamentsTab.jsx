@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatWhen, hasTeams, peso, playerLimit, typeLabel } from '../../utils/format.js'
 import { scoringText } from '../../utils/scoring.js'
+import { copyTournament } from '../../utils/tournament.js'
 import { SkeletonCards } from '../Skeleton.jsx'
 import { STATUSES } from '../CreateTournamentModal.jsx'
 import { EmptyState, ErrorNote } from '../ui.jsx'
@@ -16,7 +17,7 @@ export default function TournamentsTab ({ tournaments, loading, reload, onEdit }
     reload()
   }
   const remove = t => {
-    if (window.confirm(`Delete ${t.name}? This also deletes its teams, rosters and matches, and can't be undone.`)) {
+    if (window.confirm(`Delete ${t.name}? This also deletes its teams, rosters, matches, player stats and money records, and can't be undone.`)) {
       run(supabase.from('tournaments').delete().eq('id', t.id))
     }
   }
@@ -61,6 +62,7 @@ export default function TournamentsTab ({ tournaments, loading, reload, onEdit }
                 </div>
                 <div className="flex flex-wrap gap-2.5 px-4 sm:px-6 py-3.5 border-t border-line">
                   <button type="button" onClick={() => onEdit(t)} aria-label={`Edit ${t.name}`} className="dh-btn-outline dh-btn-sm flex-1"><Pencil size={17} /> Edit</button>
+                  <button type="button" onClick={() => onEdit(copyTournament(t))} aria-label={`Copy ${t.name}`} className="dh-btn-outline dh-btn-sm flex-1"><Copy size={17} /> Copy</button>
                   <button type="button" onClick={() => remove(t)} aria-label={`Delete ${t.name}`} className="dh-btn-outline dh-btn-sm flex-1 !text-[#B52D2A] hover:!border-[#B52D2A]"><Trash2 size={17} /> Delete</button>
                 </div>
               </li>

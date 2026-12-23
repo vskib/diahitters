@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award, ClipboardPen, CreditCard, GitMerge, Megaphone, Menu, Plus, Shuffle, Trophy, Users, X } from 'lucide-react'
+import { ArrowRight, Award, ClipboardPen, CreditCard, GitMerge, History, Megaphone, Menu, Plus, Shuffle, Trophy, Users, Wallet, X } from 'lucide-react'
 import { useTournaments } from '../lib/useTournaments.js'
 import { hasTeams } from '../utils/format.js'
 import AnnouncementsTab from '../components/admin/AnnouncementsTab.jsx'
 import AwardsTab from '../components/admin/AwardsTab.jsx'
 import BracketTab from '../components/admin/BracketTab.jsx'
+import HistoryTab from '../components/admin/HistoryTab.jsx'
+import MoneyTab from '../components/admin/MoneyTab.jsx'
 import PaymentsTab from '../components/admin/PaymentsTab.jsx'
 import ScorekeepersTab from '../components/admin/ScorekeepersTab.jsx'
 import ShuffleTab from '../components/admin/ShuffleTab.jsx'
@@ -18,7 +20,9 @@ const GROUPS = [
   ['Registration', [
     { value: 'payments', label: 'Pending Payments', icon: CreditCard },
     { value: 'teams', label: 'Teams', icon: Users },
-    { value: 'tournaments', label: 'Tournaments', icon: Trophy }
+    { value: 'tournaments', label: 'Tournaments', icon: Trophy },
+    { value: 'money', label: 'Money Report', icon: Wallet },
+    { value: 'history', label: 'Team History', icon: History }
   ]],
   ['Game day', [
     { value: 'bracket', label: 'Bracket & Scorekeeper', icon: GitMerge },
@@ -60,6 +64,8 @@ export default function AdminDashboard () {
         {tab === 'payments' && <PaymentsTab tournaments={tournaments.filter(hasTeams)} />}
         {tab === 'teams' && <TeamsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />}
         {tab === 'bracket' && <BracketTab tournaments={tournaments.filter(hasTeams)} loading={loading} />}
+        {tab === 'money' && <MoneyTab tournaments={tournaments.filter(hasTeams)} loading={loading} />}
+        {tab === 'history' && <HistoryTab tournaments={tournaments} loading={loading} />}
         {tab === 'scorekeepers' && <ScorekeepersTab />}
         {tab === 'shuffle' && <ShuffleTab tournaments={tournaments} loadingEvents={loading} />}
         {tab === 'awards' && <AwardsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />}

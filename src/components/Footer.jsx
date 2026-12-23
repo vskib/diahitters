@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 
-const LEGAL = [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Photo credits']]
+const LINKS = [['/history', 'Team history'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Photo credits']]
 
 export default function Footer () {
   return (
@@ -9,8 +9,8 @@ export default function Footer () {
       <div className="dh-page py-[22px] sm:py-4 flex flex-col-reverse sm:flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm leading-[22px] text-muted">
         <div className="flex flex-col sm:flex-row items-center sm:gap-6">
           <span className="text-xs sm:text-sm">© {new Date().getFullYear()} Diamond Hitters</span>
-          <nav aria-label="Legal" className="flex gap-5 text-xs sm:text-sm">
-            {LEGAL.map(([to, label]) => (
+          <nav aria-label="More" className="flex flex-wrap justify-center gap-x-5 text-xs sm:text-sm">
+            {LINKS.map(([to, label]) => (
               <Link key={to} to={to} className="inline-flex items-center min-h-[44px] hover:text-royal hover:underline">{label}</Link>
             ))}
           </nav>

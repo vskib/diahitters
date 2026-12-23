@@ -66,6 +66,7 @@ export default function AwardsTab ({ tournaments, loading }) {
           <EmptyState>One setup step is left: open supabase-updates/1_awards.sql, paste it into the Supabase SQL Editor and run it. Then reload this page.</EmptyState>
         ) : (
           <>
+            <MvpSuggestion key={'mvp' + tournament.id + division} tournamentId={tournament.id} division={division} />
             <AwardForm key={tournament.id + division} {...{ tournament, division, given }} onSaved={reload} />
             {given.length > 0 && (
               <ul className="dh-card divide-y divide-rule">
@@ -85,6 +86,23 @@ export default function AwardsTab ({ tournaments, loading }) {
         )}
       </section>
     </div>
+  )
+}
+
+/** Nothing shows until stats have been recorded. The admin still gives the award in the form below. */
+function MvpSuggestion ({ tournamentId, division }) {
+  const [top, setTop] = useState([])
+  useEffect(() => {
+    let current = true
+    supabase.rpc('mvp_suggestion', { p_tournament: tournamentId, p_division: division })
+      .then(({ data }) => { if (current) setTop(data || []) })
+    return () => { current = false }
+  }, [tournamentId, division])
+  if (!top.length) return null
+  return (
+    <p className="rounded-[9px] bg-mist px-3.5 py-3 text-sm leading-[21px]">
+      <b>MVP suggestion:</b> {top.slice(0, 3).map(p => `${p.player_name} (${p.team_name})`).join(', ')}{top.length > 3 && ` and ${top.length - 3} more`}, with {top[0].total} aces, kills and blocks in total{top.length > 1 && ' each'}.
+    </p>
   )
 }
 

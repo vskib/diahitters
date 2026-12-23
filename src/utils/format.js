@@ -20,7 +20,8 @@ export const DIVISIONS = ['Mens', 'Womens', 'Mixed']
 
 export const divisionLabel = d => ({ Mens: "Men's", Womens: "Women's" }[d] || d)
 
-export const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH')
+/** "₱1,500", or "₱1,500.50" when there are centavos. */
+export const peso = n => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: Number(n || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 })
 
 // A bare date is parsed as UTC, which can show the day before; pin it to local time.
 const parseDay = d => new Date(d + 'T00:00')

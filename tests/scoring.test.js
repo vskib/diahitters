@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { poolStandings } from '../src/utils/bracket.js'
-import { isWon, mainScore, scoringText, setsText, totalPoints } from '../src/utils/scoring.js'
+import { createKnockoutFromPools, poolStandings } from '../src/utils/bracket.js'
+import { isWon, mainScore, resultText, scoreText, scoringText, setsText, totalPoints } from '../src/utils/scoring.js'
 import { startsIn, teamRoad } from '../src/utils/road.js'
 
 const t1 = { points_to_win: 21, win_by_two: true, best_of: 1, third_set_points: 15 }
@@ -63,4 +63,23 @@ test('time until a match', () => {
   const at = m => new Date(now + m * 60000).toISOString()
   assert.deepEqual([1, 25, 60, 95, 0, 2000].map(m => startsIn(at(m), now)),
     ['in 1 minute', 'in 25 minutes', 'in 1 hour', 'in 1 hour 35 min', 'about to start', ''])
+})
+
+test('forfeits show no invented score, and keep points that were played', () => {
+  const noShow = { status: 'FINISHED', by_forfeit: true, score_a: 0, score_b: 0, set_scores: [] }
+  assert.deepEqual([mainScore(noShow), scoreText(noShow), resultText(noShow), totalPoints(noShow)], [['–', '–'], 'Forfeit', 'Won by forfeit', [0, 0]])
+  const partial = { ...noShow, score_a: 7, score_b: 9 }
+  assert.deepEqual([scoreText(partial), resultText(partial)], ['7–9', 'Won by forfeit'])
+  const sets = { ...partial, sets_a: 1, sets_b: 0, set_scores: [[25, 20]] }
+  assert.equal(resultText(sets), 'Sets 1–0 · 25–20 · Won by forfeit')
+})
+
+test('the knockout skips withdrawn teams and never hangs with too few', () => {
+  const pool = [['a', 'b'], ['a', 'c'], ['b', 'c']].map(([a, b], i) => ({
+    round_name: 'Pool A', round_order: i + 1, slot_index: i, team_a_id: a, team_b_id: b, winner_id: a, status: 'FINISHED', score_a: 25, score_b: 10
+  }))
+  const timing = { start: '2027-01-01T08:00:00+08:00', courts: 1, minutes: 60, booked: [] }
+  const [final] = createKnockoutFromPools(pool, timing, ['a'])
+  assert.deepEqual([final.round_name, final.team_a_id, final.team_b_id], ['Final', 'b', 'c'])
+  assert.deepEqual(createKnockoutFromPools(pool, timing, ['a', 'b']), [])
 })

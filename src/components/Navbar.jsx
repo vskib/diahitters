@@ -72,7 +72,7 @@ export default function Navbar ({ session, onSignOut }) {
 
       {open && (
         <nav aria-label="Mobile" className="xl:hidden flex flex-col gap-1 dh-safe-x pt-0.5 pb-4 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto [&>*]:shrink-0">
-          {[...LINKS, { to: '/admin', label: 'Admin', icon: ShieldCheck }].map(({ to, label, icon: Icon }) => (
+          {[...LINKS, { to: '/history', label: 'Team History' }, { to: '/admin', label: 'Admin', icon: ShieldCheck }].map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to} to={to} end onClick={close}
               className={({ isActive }) => `flex items-center gap-2.5 h-12 px-3.5 rounded-[9px] text-[15px] ${
