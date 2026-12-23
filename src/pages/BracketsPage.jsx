@@ -6,6 +6,7 @@ import { useTournaments } from '../lib/useTournaments.js'
 import { divisionLabel, formatWhen, hasTeams } from '../utils/format.js'
 import BracketView from '../components/BracketView.jsx'
 import { SkeletonBracket } from '../components/Skeleton.jsx'
+import SampleLink from '../components/SampleLink.jsx'
 import ShareButton from '../components/ShareButton.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
 import { EmptyState, ErrorNote, Segmented } from '../components/ui.jsx'
@@ -64,7 +65,7 @@ export default function BracketsPage () {
       {!tournamentError && !error && busy && <SkeletonBracket />}
       {!tournamentError && !error && !busy && !shown.length && (
         <EmptyState>
-          {tournament ? `The ${divisionLabel(division)} bracket hasn't been drawn yet.` : 'No tournaments yet.'}
+          {tournament ? `The ${divisionLabel(division)} bracket hasn't been drawn yet.` : <>No tournaments yet. <SampleLink /></>}
         </EmptyState>
       )}
     </div>

@@ -177,7 +177,29 @@ export function createBracket (format, teamIds, timing) {
   return placeMatches(linkMatches(build(teamIds)), timing)
 }
 
-/** Pool tables from finished matches: wins, then set difference, point difference and points. */
+const byDifference = (a, b) => b.setDiff - a.setDiff || (b.pf - b.pa) - (a.pf - a.pa) || b.pf - a.pf
+
+/**
+ * Orders teams with the same number of wins by the matches between them. Three teams that beat
+ * each other in a circle can't be split that way, so set and point differences decide.
+ */
+function breakTie (rows, finished) {
+  if (rows.length < 2) return rows
+  const ids = new Set(rows.map(r => r.id))
+  const between = finished.filter(m => ids.has(m.team_a_id) && ids.has(m.team_b_id))
+  const groups = groupBy(rows, r => between.filter(m => m.winner_id === r.id).length)
+  if (groups.length === 1) return [...rows].sort(byDifference)
+  return groups.flatMap(g => breakTie(g, finished))
+}
+
+/** Splits rows into groups with the same count, highest first. */
+function groupBy (rows, count) {
+  const groups = new Map()
+  for (const r of rows) groups.set(count(r), [...(groups.get(count(r)) || []), r])
+  return [...groups].sort(([a], [b]) => b - a).map(([, g]) => g)
+}
+
+/** Pool tables from finished matches: wins, then results between the tied teams, set difference, point difference and points. */
 export function poolStandings (matches) {
   const pools = {}
   for (const m of matches.filter(m => m.round_name.startsWith('Pool '))) {
@@ -202,9 +224,20 @@ export function poolStandings (matches) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([name, table]) => ({
       name,
-      rows: Object.values(table).sort((a, b) =>
-        b.wins - a.wins || b.setDiff - a.setDiff || (b.pf - b.pa) - (a.pf - a.pa) || b.pf - a.pf)
+      rows: groupBy(Object.values(table), r => r.wins)
+        .flatMap(g => breakTie(g, matches.filter(m => m.round_name === name && m.status === 'FINISHED')))
     }))
+}
+
+/** Says in plain words why teams with the same number of wins are in this order. */
+export function tieNotes (pool, matches) {
+  return groupBy(pool.rows.filter(r => r.played), r => r.wins).filter(g => g.length > 1).map(g => {
+    const wins = `${g[0].wins} ${g[0].wins === 1 ? 'win' : 'wins'}`
+    if (g.length > 2) return `${g.length} teams have ${wins}. They are ranked by the matches between them, then by who has the better score difference.`
+    const [a, b] = g
+    const won = matches.some(m => m.round_name === pool.name && m.status === 'FINISHED' && m.winner_id === a.id && [m.team_a_id, m.team_b_id].includes(b.id))
+    return `${a.name} and ${b.name} both have ${wins}. ${a.name} ${won ? 'is ahead because it won the match between them.' : 'is ahead on score difference.'}`
+  })
 }
 
 /** Top two of each pool, seeded so pool-mates can't meet in the first round. Empty when fewer than two teams are left. */

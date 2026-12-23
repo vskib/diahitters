@@ -6,6 +6,7 @@ import { useTournaments } from '../lib/useTournaments.js'
 import { divisionLabel, formatDate, formatWhen, hasTeams, isAcceptingTeams, openShuffle } from '../utils/format.js'
 import DivisionPhoto from '../components/DivisionPhoto.jsx'
 import Hero from '../components/Hero.jsx'
+import SampleLink from '../components/SampleLink.jsx'
 import TournamentCard from '../components/TournamentCard.jsx'
 import { Loading, Skeleton, SkeletonCards } from '../components/Skeleton.jsx'
 import { EmptyState, ErrorNote } from '../components/ui.jsx'
@@ -74,7 +75,7 @@ export default function HomePage () {
         )}
 
         {!loading && !error && !tournaments.length && (
-          <EmptyState>No tournaments yet. New ones will appear here as soon as they're announced.</EmptyState>
+          <EmptyState>No tournaments yet. New ones will appear here as soon as they're announced. <SampleLink /></EmptyState>
         )}
       </div>
     </>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from './icons.js'
 
-const LINKS = [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Photo credits']]
+const LINKS = [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Credits']]
 
 export default function Footer () {
   return (

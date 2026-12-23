@@ -10,7 +10,8 @@ const LINKS = [
   { to: '/brackets', label: 'Live Brackets' },
   { to: '/shuffle', label: 'Shuffle Game' },
   { to: '/awards', label: 'Awards' },
-  { to: '/status', label: 'Check Status' }
+  { to: '/status', label: 'Check Status' },
+  { to: '/demo', label: 'Demo' }
 ]
 
 /** The public site's header. Signed-in admins get AdminNavbar on the dashboard instead. */

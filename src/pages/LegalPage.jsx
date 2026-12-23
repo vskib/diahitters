@@ -1,4 +1,4 @@
-import { ORGANIZER_CONTACT, PHOTO_CREDITS, SHOW_ATHLETE_PHOTOS } from '../lib/site.js'
+import { ORGANIZER_CONTACT, PHOTO_CREDITS, SHOW_ATHLETE_PHOTOS, TEAM_CREDITS } from '../lib/site.js'
 
 const CONTACT = ORGANIZER_CONTACT
   ? <>Contact the organizers at <b className="text-ink">{ORGANIZER_CONTACT}</b>.</>
@@ -39,8 +39,8 @@ const PAGES = {
     ]
   },
   credits: {
-    title: 'Photo credits',
-    intro: 'The people, teams and leagues pictured on this site are not affiliated with Diamond Hitters and do not sponsor or endorse it or its events. All names, logos and trademarks belong to their owners.',
+    title: 'Credits',
+    intro: 'The people, teams and leagues pictured or named on this site are not affiliated with Diamond Hitters and do not sponsor or endorse it or its events. All names, logos and trademarks belong to their owners.',
     sections: [
       ...(SHOW_ATHLETE_PHOTOS ? [['Photos', <>
         <ul className="divide-y divide-rule">
@@ -50,7 +50,15 @@ const PAGES = {
         </ul>
         <p>Photos are cropped, and some are tinted, to fit the layout.</p>
       </>]] : []),
-      ['Ask for a removal', <>If you own a photo or appear in one and want it removed, tell us and it will be taken down. {CONTACT}</>]
+      ['Teams in the demo tournament', <>
+        <ul className="divide-y divide-rule">
+          {TEAM_CREDITS.map(({ league, teams, url }) => (
+            <li key={league} className="py-3"><b className="block text-ink">{league}</b> {teams} · <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-royal underline">Team list</a></li>
+          ))}
+        </ul>
+        <p>The names belong to the clubs and their owners. They are used only as an example. The matches, scores, player numbers and awards in the demo are made up.</p>
+      </>],
+      ['Ask for a removal', <>If you own a photo or a team name, or appear in a photo, and want it removed, tell us and it will be taken down. {CONTACT}</>]
     ]
   }
 }

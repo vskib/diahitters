@@ -15,6 +15,7 @@ import StatusPage from './pages/StatusPage.jsx'
 import BracketsPage from './pages/BracketsPage.jsx'
 import ShufflePage from './pages/ShufflePage.jsx'
 import AwardsPage from './pages/AwardsPage.jsx'
+import SamplePage from './pages/SamplePage.jsx'
 import LegalPage from './pages/LegalPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
@@ -105,6 +106,7 @@ export default function App () {
             <Route path="/brackets" element={<BracketsPage />} />
             <Route path="/shuffle" element={<ShufflePage isAdmin={isAdmin} />} />
             <Route path="/awards" element={<AwardsPage />} />
+            <Route path="/demo" element={<SamplePage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/login" element={session ? <Navigate to="/admin" replace /> : <LoginPage />} />
             <Route path="/admin" element={adminPage} />

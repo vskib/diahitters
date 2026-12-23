@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Columns3, Trophy } from './icons.js'
+import { ChevronDown, Columns3, Trophy } from './icons.js'
 import { formatTime } from '../utils/format.js'
 import { mainScore, resultText } from '../utils/scoring.js'
-import { matchCode, poolStandings, seedMap, waitingFor } from '../utils/bracket.js'
+import { matchCode, poolStandings, seedMap, tieNotes, waitingFor } from '../utils/bracket.js'
 import { matchCard } from '../utils/resultCard.js'
 import ResultCardButton from './ResultCardButton.jsx'
 import { StatusBadge } from './ui.jsx'
@@ -23,7 +23,7 @@ export default function BracketView ({ matches, tournament }) {
           <Rounds matches={lower} all={knockout} tournament={tournament} />
         </section>
       )}
-      {pools.length > 0 && <Pools matches={pools} tournament={tournament} />}
+      {pools.length > 0 && <Pools matches={pools} knockout={knockout} tournament={tournament} />}
     </div>
   )
 }
@@ -122,45 +122,89 @@ function Connectors ({ match: m, matches, narrowsIn, narrowsOut }) {
   )
 }
 
-function Pools ({ matches, tournament }) {
+const signed = n => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0')
+
+/** Pool tables with the teams that move on marked, a reason for each tie, and the matches underneath. */
+function Pools ({ matches, knockout, tournament }) {
   const bySets = matches.some(m => m.set_scores?.length)
   const seeds = seedMap(matches)
+  const pools = poolStandings(matches)
+  // Once the knockout is drawn it says who moved on; until then the top two are only in front.
+  const drawn = new Set(knockout.flatMap(m => [m.team_a_id, m.team_b_id]).filter(Boolean))
+  const next = { 1: 'final', 2: 'semifinals', 4: 'quarterfinals' }[pools.length] || 'knockout rounds'
   return (
     <section>
-      <h2 className="dh-heading text-[32px] mb-4">Pool play</h2>
+      <h2 className="dh-heading text-[32px]">Pool play</h2>
+      <p className="mt-1 mb-4 text-[15px] leading-6 text-muted">
+        The first round. Every team plays each of the others in its pool once, and the <b className="font-semibold text-ink">top two of each pool go to the {next}</b>.
+      </p>
       <div className="grid lg:grid-cols-2 gap-6">
-        {poolStandings(matches).map(pool => (
-          <div key={pool.name} className="space-y-4">
-            <div className="dh-card overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-thead">
-                  <tr>
-                    <th className="dh-th">{pool.name}</th>
-                    <th className="dh-th">Played</th><th className="dh-th">Wins</th>{bySets && <th className="dh-th">Set diff.</th>}<th className="dh-th">Point diff.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pool.rows.map(r => (
-                    <tr key={r.id} className="border-t border-rule">
-                      <td className="dh-td font-semibold">{r.name}</td>
-                      <td className="dh-td tabular-nums">{r.played}</td>
-                      <td className="dh-td tabular-nums">{r.wins}</td>
-                      {bySets && <td className="dh-td tabular-nums">{r.setDiff}</td>}
-                      <td className="dh-td tabular-nums">{r.pf - r.pa}</td>
+        {pools.map(pool => {
+          const games = matches.filter(m => m.round_name === pool.name).sort((a, b) => a.slot_index - b.slot_index)
+          const notes = tieNotes(pool, matches)
+          return (
+            <div key={pool.name} className="min-w-0 space-y-3">
+              <div className="dh-card overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-thead">
+                    <tr>
+                      <th className="dh-th">{pool.name}</th>
+                      <th className={NUMBER_HEAD}>Won</th><th className={NUMBER_HEAD}>Lost</th>
+                      {bySets && <th className={NUMBER_HEAD}>Sets +/−</th>}<th className={NUMBER_HEAD}>Points +/−</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {pool.rows.map((r, i) => {
+                      const through = drawn.has(r.id)
+                      const ahead = through || (!drawn.size && i < 2 && r.played > 0)
+                      return (
+                        <tr key={r.id} className={`border-t border-rule ${ahead ? 'bg-[#EAF7F0]' : ''}`}>
+                          <td className="dh-td font-semibold">
+                            <span className="flex items-center gap-2.5">
+                              <span className={`grid place-items-center shrink-0 w-6 h-6 rounded-full text-[13px] font-bold ${ahead ? 'bg-[#006444] text-white' : 'bg-[#EEF2F7] text-muted'}`}>{i + 1}</span>
+                              <span className="min-w-0">
+                                {r.name}
+                                {through && <span className="block text-xs leading-4 font-semibold text-[#006444]">Moved on</span>}
+                              </span>
+                            </span>
+                          </td>
+                          <td className={`${NUMBER} font-bold`}>{r.wins}</td>
+                          <td className={NUMBER}>{r.played - r.wins}</td>
+                          {bySets && <td className={NUMBER}>{signed(r.setDiff)}</td>}
+                          <td className={NUMBER}>{signed(r.pf - r.pa)}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {notes.map(note => <p key={note} className="px-1 text-[13px] leading-5 text-muted">{note}</p>)}
+              <PoolMatches name={pool.name} matches={games}>
+                {games.map(m => <MatchCard key={m.id} match={m} all={matches} seeds={seeds} tournament={tournament} />)}
+              </PoolMatches>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {matches.filter(m => m.round_name === pool.name)
-                .sort((a, b) => a.slot_index - b.slot_index)
-                .map(m => <MatchCard key={m.id} match={m} all={matches} seeds={seeds} tournament={tournament} />)}
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
+      <p className="mt-4 text-[13px] leading-5 text-muted">Points +/− is points scored minus points given up.</p>
     </section>
+  )
+}
+
+const NUMBER_HEAD = 'dh-th !px-2 sm:!px-4 !text-center whitespace-nowrap'
+const NUMBER = 'dh-td !px-2 sm:!px-4 text-center tabular-nums'
+
+/** Starts open while the pool is being played, and folded away once it is over. */
+function PoolMatches ({ name, matches, children }) {
+  const [open, setOpen] = useState(() => matches.some(m => m.status !== 'FINISHED'))
+  return (
+    <div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="dh-link gap-1.5 min-h-[44px] px-1 text-sm">
+        {open ? 'Hide' : 'Show'} the {countLabel(matches.length)} of {name}
+        <ChevronDown size={17} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <div className="grid sm:grid-cols-2 gap-3 mt-1">{children}</div>}
+    </div>
   )
 }
 

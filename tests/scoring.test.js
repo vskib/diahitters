@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createKnockoutFromPools, poolStandings } from '../src/utils/bracket.js'
+import { createKnockoutFromPools, poolStandings, tieNotes } from '../src/utils/bracket.js'
 import { isWon, mainScore, resultText, scoreText, scoringText, setsText, totalPoints } from '../src/utils/scoring.js'
 import { startsIn, teamRoad } from '../src/utils/road.js'
 
@@ -43,6 +43,28 @@ test('pool order: wins, then sets, then points', () => {
   assert.deepEqual(rows.map(r => [r.id, r.wins, r.setDiff]), [['x', 1, 1], ['z', 1, 0], ['y', 1, -1]])
   const [single] = poolStandings([pool('p', 'q', { score_a: 21, score_b: 10, winner_id: 'p' })])
   assert.deepEqual(single.rows.map(r => [r.id, r.setDiff, r.pf - r.pa]), [['p', 0, 11], ['q', 0, -11]])
+})
+
+test('teams level on wins are ranked by the matches between them', () => {
+  const won = (a, b, loserPoints) => pool(a, b, { score_a: 21, score_b: loserPoints, winner_id: a })
+  const order = matches => poolStandings(matches)[0].rows.map(r => r.id)
+  // p and q both win two. q has the better difference, but p beat q.
+  assert.deepEqual(order([won('q', 'r', 5), won('q', 's', 5), won('p', 'q', 19), won('p', 'r', 19), won('s', 'p', 10), won('r', 's', 19)]).slice(0, 2), ['p', 'q'])
+  // A circle of three falls back to point difference.
+  assert.deepEqual(order([won('x', 'y', 5), won('y', 'z', 18), won('z', 'x', 19)]), ['x', 'z', 'y'])
+  // Two teams level before they have met: the difference decides for now.
+  const later = { ...pool('a', 'b'), status: 'LIVE', score_a: 9 }
+  assert.deepEqual(order([won('a', 'c', 19), won('b', 'd', 5), later]).slice(0, 2), ['b', 'a'])
+})
+
+test('ties are explained in plain words', () => {
+  const won = (a, b, loserPoints) => pool(a, b, { team_a: { team_name: a.toUpperCase() }, team_b: { team_name: b.toUpperCase() }, score_a: 21, score_b: loserPoints, winner_id: a })
+  const notes = matches => tieNotes(poolStandings(matches)[0], matches)
+  assert.deepEqual(notes([won('p', 'q', 19), won('q', 'r', 5), won('s', 'p', 5), won('s', 'r', 5), won('s', 'q', 5)]),
+    ['P and Q both have 1 win. P is ahead because it won the match between them.'])
+  assert.deepEqual(notes([won('a', 'c', 19), won('b', 'c', 5)]), ['B and A both have 1 win. B is ahead on score difference.'])
+  assert.match(notes([won('x', 'y', 5), won('y', 'z', 18), won('z', 'x', 19)])[0], /^3 teams have 1 win\./)
+  assert.deepEqual(notes([{ ...won('a', 'b', 0), status: 'SCHEDULED' }]), [])
 })
 
 const sf = { id: 'sf', round_name: 'Semifinal', team_a_id: 'me', team_b_id: 'you', next_match_id: 'f', next_slot: 'A', status: 'SCHEDULED', scheduled_at: '2027-02-20T02:00Z' }

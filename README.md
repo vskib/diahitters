@@ -97,6 +97,17 @@ time frees the spot. New teams can't take a free spot while others are waiting.
 Run `16_forfeits.sql`. **Forfeit** on a match sends the opponent through without a made-up score. **Withdraw team** in
 **Teams** forfeits every match a team still has to play. It doesn't free the team's spot in the division.
 
+## Pool standings
+
+Teams are ranked by wins. Teams with equal wins are ranked by the matches between them, then set difference, point difference
+and points scored.
+
+## Demo tournament
+
+**Demo** in the menu (`/demo`) shows a made-up tournament, so you can demonstrate the site before the first real one. It uses the names of the real
+PVL clubs with invented results, credited on `/credits` (`TEAM_CREDITS` in `src/lib/site.js`). The data is in
+`src/utils/sample.js` and never touches the database.
+
 ## Money report
 
 Run `17_money.sql`. **Money Report** adds up fees, refunds and expenses, and downloads as a CSV file for Excel. A team's fee is
