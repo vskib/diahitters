@@ -67,9 +67,9 @@ export function ScoreSheets ({ tournament, matches, teams }) {
           <p>Jersey numbers: {jerseys(team?.id) || line + line}</p>
           {sets.map(set => (
             <div key={set}>
-              {set > 0 && <p><b>Set {set}</b></p>}
-              <div className="dh-points">{Array.from({ length: set === 3 ? thirdPoints : points }, (_, i) => <span key={i}>{i + 1}</span>)}</div>
-              <p>Time-outs: ☐ ☐ &nbsp;&nbsp; {set ? 'Set' : 'Final'} score: ________</p>
+              {set > 0 && <p><b>Set {set}</b> &nbsp;&nbsp; Time-outs: ☐ ☐ &nbsp;&nbsp; Set score: ________</p>}
+              <div className={`dh-points ${set ? 'dh-points-set' : ''}`}>{Array.from({ length: set === 3 ? thirdPoints : points }, (_, i) => <span key={i}>{i + 1}</span>)}</div>
+              {!set && <p>Time-outs: ☐ ☐ &nbsp;&nbsp; Final score: ________</p>}
             </div>
           ))}
         </div>

@@ -82,6 +82,7 @@
   .dh-print table { width: 100%; margin-top: 2mm; border-collapse: collapse; }
   .dh-print th, .dh-print td { border: 1px solid #555; padding: 1mm 2mm; text-align: left; }
   .dh-points { display: grid; grid-template-columns: repeat(10, 1fr); margin: 2mm 0; border: 1px solid #555; }
+  .dh-points-set { grid-template-columns: repeat(20, 1fr); } /* Three sets for both teams fit one page. */
   .dh-points span { border: 1px solid #999; padding: 1mm 0; text-align: center; }
   .dh-sign { margin-top: 6mm; }
 }

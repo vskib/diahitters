@@ -120,7 +120,8 @@ Shuffle Game tournament is OPEN.
 | Match scores | View | Edit, and so can scorekeepers |
 | Tournaments, match schedule, shuffle players | View | Edit |
 | Teams | View name and division of approved teams | Everything |
-| Phone numbers, payment references, rosters, arrivals, screenshots | No access | View |
+| Phone numbers, payment references, rosters, screenshots | No access | View |
+| Arrivals, waitlist position | Own team, with its tracking code | View |
 | Register a team | Through the form | |
 | Look up a status | With the tracking code | |
 | Fix a rejected payment | With the tracking code and the captain's number | |

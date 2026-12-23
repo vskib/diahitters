@@ -41,7 +41,7 @@ export default function AdminDashboard () {
   const { tournaments, loading, error, reload } = useTournaments()
 
   return (
-    <div className="dh-page !max-w-[1560px] pt-[19px] pb-10 sm:pt-8 sm:pb-14 lg:grid lg:grid-cols-[262px_minmax(0,1fr)] gap-8 xl:gap-10 items-start">
+    <div className="dh-page !max-w-[1560px] pt-[19px] pb-10 sm:pt-8 sm:pb-14 xl:grid xl:grid-cols-[262px_minmax(0,1fr)] gap-8 items-start">
       <SideMenu tab={tab} onChange={setTab} />
       <div className="min-w-0">
         <PageTitle aside={
@@ -52,7 +52,7 @@ export default function AdminDashboard () {
         }>
           {label}
         </PageTitle>
-        <label className="lg:hidden block mb-5">
+        <label className="xl:hidden block mb-5">
           <span className="dh-label">Section</span>
           <select className="dh-input !font-semibold" value={tab} onChange={e => setTab(e.target.value)}>
             {GROUPS.map(([title, tabs]) => (
@@ -83,10 +83,10 @@ export default function AdminDashboard () {
   )
 }
 
-/** Every section at once on laptops. Phones and tablets get a menu above the page instead. */
+/** Every section at once on laptops. Smaller screens get a menu above the page instead. */
 function SideMenu ({ tab, onChange }) {
   return (
-    <nav aria-label="Dashboard" className="hidden lg:block sticky top-[100px] dh-card p-3 space-y-4">
+    <nav aria-label="Dashboard" className="hidden xl:block sticky top-[100px] dh-card p-3 space-y-4">
       {GROUPS.map(([title, tabs]) => (
         <div key={title}>
           <p className="px-3 pb-1 text-[13px] leading-5 font-semibold text-muted">{title}</p>

@@ -33,7 +33,7 @@ export default async function handler (req, res) {
     : 'Register your team, follow live brackets and see when you play next.'
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, s-maxage=300')
+  res.setHeader('Cache-Control', 'no-store') // People open the same address and must get the site.
   res.status(200).send(`<!doctype html>
 <html lang="en">
 <head>

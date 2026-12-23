@@ -63,9 +63,9 @@ export default function ShuffleTab ({ tournaments, loadingEvents }) {
       <ErrorNote>{error}</ErrorNote>
 
       {view === 'players' && (
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_398px] lg:grid-rows-[auto_1fr] gap-4 sm:gap-x-6 sm:gap-y-5 items-start">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_398px] lg:grid-rows-[auto_1fr] gap-4 sm:gap-x-6 sm:gap-y-5 items-start">
           <CheckIn run={run} />
-          <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 xl:col-auto xl:row-auto 2xl:col-start-2 2xl:row-start-1 2xl:row-span-2">
             <DrawSettings {...{ size, setSize, mode, setMode, present, generate }} />
           </div>
           <PlayerPool players={players} present={present} run={run} isAdmin loading={loadingPlayers} />
