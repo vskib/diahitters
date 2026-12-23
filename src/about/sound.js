@@ -1,7 +1,5 @@
 // The About page's sound effects. They are made here with Web Audio, so there are no files to load.
 
-const MURMUR = 0.12
-const CHEER = 0.5
 const FADE = 0.25 // Seconds to fade in or out, so switching never clicks.
 
 function makeNoise (ctx) {
@@ -46,24 +44,6 @@ export function createEffects (ctx, output) {
     n.stop(at + length)
   }
 
-  // The crowd never stops. It only gets louder and quieter.
-  const crowd = ctx.createGain()
-  crowd.gain.value = MURMUR
-  const murmur = ctx.createBufferSource()
-  murmur.buffer = noise
-  murmur.loop = true
-  const voices = ctx.createBiquadFilter()
-  voices.type = 'bandpass'
-  voices.frequency.value = 550
-  voices.Q.value = 0.6
-  murmur.connect(voices).connect(crowd).connect(output)
-  murmur.start()
-  const cheer = at => {
-    crowd.gain.cancelScheduledValues(at)
-    crowd.gain.setTargetAtTime(CHEER, at + 0.05, 0.15)
-    crowd.gain.setTargetAtTime(MURMUR, at + 0.8, 0.7)
-  }
-
   return {
     whoosh: at => air(at, 250, 1900, 0.5, 0.9, 1.4, 1.4),
     smash: at => {
@@ -71,7 +51,6 @@ export function createEffects (ctx, output) {
       tone(at, 520, 180, 0.5, 0.14)
       air(at, 1100, 500, 0.9, 0.002, 0.1)
       for (const [pitch, gain, length] of [[1320, 0.12, 1.8], [2093, 0.07, 1.4], [3270, 0.04, 1]]) tone(at, pitch, pitch, gain, length)
-      cheer(at)
     },
     title: at => air(at, 2600, 500, 0.45, 0.06, 0.4),
     pass: at => {
@@ -86,7 +65,6 @@ export function createEffects (ctx, output) {
       tone(at, 230, 60, 0.9, 0.3)
       tone(at, 700, 220, 0.6, 0.12)
       air(at, 1500, 600, 1, 0.002, 0.12)
-      cheer(at)
     }
   }
 }

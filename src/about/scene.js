@@ -81,7 +81,7 @@ export function createArena(box,parts,{still,onStep,onCue}){let t0=performance.n
   cam.position.set(mix(-11.5,fx,b),mix(1.75,3,b),mix(0,dist,b)+Math.sin(b*Math.PI)*2);look.set(mix(-6.5,fx,b),mix(tall?1.75:1.85,tall?1.35:1.5,b),0);cam.lookAt(look);
   if(!still){for(const cue of[...(b<.5?passed(OPENING,lastT,t):[]),...passed(RALLY,lastQ,q)])onCue(cue);lastT=t;lastQ=q}
   const n=q<.4?0:q<.74?1:2;if(n!==step){step=n;onStep(n)}
-  r.render(s,cam)};return{frame,replay:()=>{t0=performance.now();lastT=0},dispose:close}}
+  r.render(s,cam)};return{frame,replay:()=>{t0=performance.now();lastT=0;onCue('whoosh')},dispose:close}}
 
 /** A jersey shaped as if worn. `wear` prints a member on it, and dragging turns it. */
 export function createJersey(box,{still,onDrag}){let spin=0,vel=0,enter=0,drag=false,px=0;
