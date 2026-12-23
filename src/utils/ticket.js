@@ -4,7 +4,7 @@ const W = 1280
 const H = 680
 const TEAR = 904 // where the blue part ends and the gold stub begins
 export const NAME_FONT = '"Barlow Semi Condensed", Impact, sans-serif'
-const CODE_FONT = 'Barlow, system-ui, sans-serif'
+const CODE_FONT = 'Inter, system-ui, sans-serif'
 
 // A missing logo shouldn't cost the team their ticket, so a failed image is just left out.
 export const loadImage = src => new Promise(resolve => {

@@ -1,8 +1,9 @@
 /**
- * The home page and banners show the club's own 3D arena, to match the About page. Set this to true to
- * show the photos of national team athletes (hero.jpg and team.jpg) and their credits instead.
+ * Photos of real athletes. Set this to false to stop showing them all at once (plain navy is
+ * shown instead), for example if permission to use them is refused. Files in public/images stay
+ * reachable by URL, so delete hero, team, mens, womens and mixed.jpg there as well.
  */
-export const SHOW_ATHLETE_PHOTOS = false
+export const SHOW_ATHLETE_PHOTOS = true
 
 /** Shown on the legal pages, e.g. 'hello@example.com'. Leave empty until there is one. */
 export const ORGANIZER_CONTACT = ''
@@ -18,4 +19,4 @@ export const TEAM_CREDITS = [
   { league: 'Premier Volleyball League (PVL)', teams: '2026 All-Filipino Conference', url: 'https://en.wikipedia.org/wiki/2026_Premier_Volleyball_League_All-Filipino_Conference' }
 ]
 
-export const photoUrl = name => `url(/images/${name}.jpg)`
+export const photoUrl = name => (SHOW_ATHLETE_PHOTOS ? `url(/images/${name}.jpg)` : 'none')

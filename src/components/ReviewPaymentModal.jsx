@@ -62,11 +62,11 @@ export default function ReviewPaymentModal ({ team, onClose, onDecided }) {
       <div className="grid md:grid-cols-[minmax(0,1fr)_360px] gap-[13px] md:gap-9">
         <div className="min-w-0 space-y-2.5 md:space-y-5">
           <div>
-            <h3 className="dh-h2 break-words">{team.team_name}</h3>
+            <h3 className="text-[19px] leading-[25px] sm:text-[23px] sm:leading-[30px] font-bold break-words">{team.team_name}</h3>
             <p className="mt-0.5 text-[13px] leading-[18px] sm:text-sm sm:leading-[22px] font-medium text-muted">{team.tournament?.name}</p>
           </div>
           {team.payment_status === 'PENDING' && team.rejection_reason && (
-            <p className="rounded-[10px] bg-[#FFF8D8] px-3.5 py-3 text-sm leading-[21px] text-[#635113]">
+            <p className="rounded-[9px] bg-[#FFF8D8] px-3.5 py-3 text-sm leading-[21px] text-[#635113]">
               <b>New payment details.</b> You rejected this before: {team.rejection_reason}
             </p>
           )}
@@ -79,7 +79,7 @@ export default function ReviewPaymentModal ({ team, onClose, onDecided }) {
           </dl>
           <div className="pt-2.5 md:pt-[22px] border-t border-slate-200">
             <p className="dh-label">Reference Number</p>
-            <div className="flex items-center justify-between rounded-[10px] bg-[#EFF6FF] pl-3 sm:pl-3.5 pr-1 min-h-[44px]">
+            <div className="flex items-center justify-between rounded-[9px] bg-[#EFF6FF] pl-3 sm:pl-3.5 pr-1 min-h-[44px]">
               <span className="text-base sm:text-[17px] leading-6 font-bold text-navy break-all">{team.payment_ref_no}</span>
               <button type="button" onClick={() => copy(team.payment_ref_no)} aria-label={copied ? 'Copied' : 'Copy reference number'} title="Copy" className="dh-icon-btn text-royal">
                 {copied ? <Check size={18} /> : <Copy size={18} />}

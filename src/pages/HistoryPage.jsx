@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Search, Trophy } from '../components/icons.js'
+import { ArrowLeft, ArrowRight, Search, Trophy } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { MATCH_SELECT, publicClient, readAll } from '../lib/supabaseClient.js'
 import { useTournaments } from '../lib/useTournaments.js'
@@ -61,6 +61,7 @@ export default function HistoryPage () {
                             <span className="block font-bold break-words">{events[0].team.team_name}</span>
                             <span className="block text-sm text-muted">{divisionLabel(events[0].team.division)} · {events.length} {events.length === 1 ? 'tournament' : 'tournaments'}</span>
                           </span>
+                          <ArrowRight size={18} className="shrink-0 text-royal" />
                         </Link>
                       </li>
                     ))}
@@ -92,7 +93,7 @@ function TeamRecord ({ group, teams, tournaments, onBack }) {
     <div className="space-y-6 sm:space-y-8">
       <div>
         <button type="button" onClick={onBack} className="dh-link min-h-[44px]"><ArrowLeft size={18} /> All teams</button>
-        <PageTitle>{r.name}</PageTitle>
+        <h1 className="dh-h1 break-words">{r.name}</h1>
         <p className="text-sm font-medium text-muted">{divisionLabel(r.events[0].team.division)}</p>
       </div>
       <ErrorNote>{state.error}</ErrorNote>

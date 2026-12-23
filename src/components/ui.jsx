@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { AlertCircle, Check, X, filled } from './icons.js'
-import { photoUrl, SHOW_ATHLETE_PHOTOS } from '../lib/site.js'
+import { photoUrl } from '../lib/site.js'
 
 const BADGES = {
   PENDING: 'bg-gold text-ink',
@@ -41,18 +41,7 @@ export function TierBadge ({ tier, large }) {
   )
 }
 
-/** A page's title in the arena banner, with any controls below it. `plain` is for the organizer area. */
-export function PageTitle ({ children, aside, plain }) {
-  if (!plain) {
-    return (
-      <div className="mb-4 sm:mb-7">
-        <PhotoBanner className="flex items-center min-h-[104px] sm:min-h-[136px] px-5 sm:px-9 py-5 rounded-[14px]">
-          <h1 className="dh-h1 min-w-0 max-w-[70%] break-words">{children}</h1>
-        </PhotoBanner>
-        {aside && <div className="mt-4 flex sm:justify-end">{aside}</div>}
-      </div>
-    )
-  }
+export function PageTitle ({ children, aside }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-3 sm:mb-6">
       <h1 className="dh-h1">{children}</h1>
@@ -64,14 +53,14 @@ export function PageTitle ({ children, aside, plain }) {
 export function ErrorNote ({ children }) {
   if (!children) return null
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-[21px] text-red-800">
+    <div role="alert" className="flex items-start gap-2 rounded-[9px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-[21px] text-red-800">
       <AlertCircle size={17} className="mt-0.5 shrink-0" /> <span>{children}</span>
     </div>
   )
 }
 
 export function EmptyState ({ children }) {
-  return <div className="py-5 border-t border-line text-[15px] leading-6 text-muted">{children}</div>
+  return <div className="dh-card px-5 py-10 text-center text-sm text-muted">{children}</div>
 }
 
 /** Text input with an icon inside it. */
@@ -109,7 +98,7 @@ export function ChoiceButton ({ selected, check, className = '', children, ...pr
   return (
     <button
       type="button" aria-pressed={selected}
-      className={`inline-flex items-center justify-center gap-[5px] sm:gap-3 min-h-[46px] sm:min-h-[50px] px-1.5 sm:px-4 rounded-[10px] border text-[13px] max-[359px]:text-xs sm:text-[15px] font-semibold ${
+      className={`inline-flex items-center justify-center gap-[5px] sm:gap-3 min-h-[46px] sm:min-h-[50px] px-1.5 sm:px-4 rounded-[9px] border text-[13px] max-[359px]:text-xs sm:text-[15px] font-semibold ${
         selected ? 'border-royal bg-mist ring-1 ring-inset ring-royal' : 'border-field bg-white hover:border-royal'} ${className}`}
       {...props}
     >
@@ -146,19 +135,15 @@ export function Tabs ({ tabs, value, onChange }) {
   )
 }
 
-const BANNER = SHOW_ATHLETE_PHOTOS
-  ? { backgroundImage: photoUrl('team'), backgroundSize: '108% auto', backgroundPosition: '50% 8%' }
-  : { backgroundImage: 'url(/images/arena-banner.webp)', backgroundSize: 'auto 150%', backgroundPosition: 'right clamp(-64px, calc(40vw - 240px), 0px) top 45%' }
-
-/** Navy banner with the arena showing through on the right. */
+/** Navy banner with the team photo showing through on the right. */
 export function PhotoBanner ({ children, className = '' }) {
   return (
     <div
       className={`dh-banner bg-no-repeat ${className}`}
       style={{
-        backgroundImage: `linear-gradient(90deg, #020f28 0%, #020f28cc 45%, transparent 75%), ${BANNER.backgroundImage}`,
-        backgroundSize: `100% 100%, ${BANNER.backgroundSize}`,
-        backgroundPosition: `left, ${BANNER.backgroundPosition}`
+        backgroundImage: `linear-gradient(90deg, rgb(0,30,75) 0%, rgba(0,40,98,.96) 36%, rgba(0,35,90,.67) 56%, rgba(0,21,58,.13) 78%, rgba(0,24,47,.07) 100%), ${photoUrl('team')}`,
+        backgroundSize: '100% 100%, 108% auto',
+        backgroundPosition: 'left, 50% 8%'
       }}
     >
       {children}
@@ -176,10 +161,10 @@ export function Modal ({ title, badge, onClose, children, footer, wide }) {
       ref={ref}
       aria-label={title}
       onCancel={e => { e.preventDefault(); onClose() }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-[840px]' : 'max-w-2xl'} max-h-[92dvh] overscroll-contain rounded-2xl sm:rounded-[20px] bg-white text-ink shadow-[0_16px_64px_rgba(0,19,46,.24)] backdrop:bg-arena/80`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-[840px]' : 'max-w-2xl'} max-h-[92dvh] overscroll-contain rounded-2xl sm:rounded-[20px] bg-white text-ink shadow-[0_16px_64px_rgba(0,19,46,.24)] backdrop:bg-midnight/70`}
     >
       <div className="flex items-center justify-between gap-3 pl-[17px] pr-2 py-[9px] sm:pl-8 sm:pr-6 sm:py-[18px] border-b border-slate-200">
-        <h2 className="flex items-center gap-[9px] sm:gap-3.5 dh-h2">{title} {badge}</h2>
+        <h2 className="flex items-center gap-[9px] sm:gap-3.5 text-[19px] leading-[26px] sm:text-[25px] sm:leading-[34px] font-bold">{title} {badge}</h2>
         <button type="button" onClick={onClose} aria-label="Close" className="dh-icon-btn"><X size={22} /></button>
       </div>
       <div className="px-[17px] py-[14px] sm:px-8 sm:py-[26px]">{children}</div>

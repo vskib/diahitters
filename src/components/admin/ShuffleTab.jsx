@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Shuffle } from '../icons.js'
+import { ArrowRight, Shuffle } from '../icons.js'
 import { useShuffle } from '../../lib/useShuffle.js'
 import { openShuffle } from '../../utils/format.js'
 import { generateTeams } from '../../utils/shuffleAlgorithm.js'
@@ -50,11 +50,11 @@ export default function ShuffleTab ({ tournaments, loadingEvents }) {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Shuffle game view" options={VIEWS} value={view} onChange={setView} />
-        <Link to="/shuffle" className="dh-link min-h-[44px] text-sm">View public page</Link>
+        <Link to="/shuffle" className="dh-link min-h-[44px] text-sm">View public page <ArrowRight size={16} /></Link>
       </div>
       {missing && <ErrorNote>One setup step is left: run supabase-updates/2_shuffle_draw.sql in the Supabase SQL Editor, then reload this page. Until then, players can't see the teams you draw.</ErrorNote>}
       {!loadingEvents && (
-        <p className={`rounded-[10px] px-4 py-3 text-sm leading-[21px] font-medium ${event ? 'bg-[#DCF8E9] text-[#006444]' : 'bg-[#FFF8D8] text-[#635113]'}`}>
+        <p className={`rounded-[9px] px-4 py-3 text-sm leading-[21px] font-medium ${event ? 'bg-[#DCF8E9] text-[#006444]' : 'bg-[#FFF8D8] text-[#635113]'}`}>
           {event
             ? <><b>Player check-in is open</b> for {event.name}. To close it, change its status in the Tournaments tab.</>
             : <><b>Player check-in is closed.</b> To open it, create a tournament with the type Shuffle Game, or set an existing one to OPEN. You can still add players here yourself.</>}

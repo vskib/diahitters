@@ -18,7 +18,7 @@ const MODES = [
   { value: 'position', label: 'Position-Balanced', help: 'Spread positions across the teams.' },
   { value: 'skill', label: 'Skill-Balanced', help: 'Distribute skill tiers as evenly as possible.' }
 ]
-const CARD_TITLE = 'dh-h2'
+const CARD_TITLE = 'text-xl leading-[27px] sm:text-[22px] sm:leading-[29px] font-bold'
 const POOL_TH = 'px-[3px] py-2.5 text-left text-xs leading-[18px] font-semibold text-muted whitespace-nowrap'
 const teamName = i => ['Blue team', 'Gold team'][i] || `Team ${i + 1}`
 

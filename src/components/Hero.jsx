@@ -1,24 +1,21 @@
 import { Link } from "react-router-dom";
+import { ArrowRight, Calendar, MapPin, Shuffle } from "./icons.js";
 import { SHOW_ATHLETE_PHOTOS } from "../lib/site.js";
-import { formatDate, formatWhen } from "../utils/format.js";
+import { formatWhen, isAcceptingTeams, splitTitle } from "../utils/format.js";
+import Logo from "./Logo.jsx";
 import ShareButton from "./ShareButton.jsx";
 
-const BUTTON = "min-h-[50px] md:px-6 md:min-h-[54px] md:text-base";
+const BUTTON =
+  "dh-btn rounded-[10px] !font-bold px-4 min-h-[50px] md:px-6 md:min-h-[56px] md:text-base";
 
-/** state comes from homeState(). last is the latest finished tournament, and failed means the list didn't load. */
-export default function Hero({ tournament: t, state, last, shuffleOpen, failed }) {
+export default function Hero({ tournament: t, shuffleOpen }) {
+  const [first, second] = splitTitle(
+    t?.name || "Diamond Hitters Volleyball Tournaments",
+  );
+
   return (
-    <section className="relative isolate overflow-hidden bg-arena text-white md:min-h-[520px] md:flex md:items-center">
-      {!SHOW_ATHLETE_PHOTOS ? (
-        <picture>
-          <source media="(min-width: 768px)" srcSet="/images/arena.webp" />
-          <img
-            src="/images/arena-phone.webp"
-            alt=""
-            className="absolute -z-10 inset-x-0 top-0 w-full h-auto md:h-full md:object-cover md:object-[70%_50%]"
-          />
-        </picture>
-      ) : (
+    <section className="relative isolate overflow-hidden bg-[#00265D] text-white">
+      {SHOW_ATHLETE_PHOTOS && (
         <img
           src="/images/hero.jpg"
           alt=""
@@ -31,76 +28,67 @@ export default function Hero({ tournament: t, state, last, shuffleOpen, failed }
       />
 
       <div
-        className={`dh-page pb-[26px] md:pt-[38px] md:pb-[52px] ${SHOW_ATHLETE_PHOTOS ? "pt-[164px]" : "pt-[62vw] sm:pt-[340px]"}`}
+        className={`dh-page !px-5 sm:!px-6 pb-[26px] md:pt-[38px] md:pb-[52px] ${SHOW_ATHLETE_PHOTOS ? "pt-[164px]" : "pt-10"}`}
       >
-        <h1 className="dh-heading text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(50vw,680px)] break-words [text-wrap:balance]">
-          {t?.name || "Diamond Hitters Volleyball Tournaments"}
-        </h1>
-        <div className="md:max-w-[min(46vw,560px)] mt-[17px] md:mt-6 text-[17px] leading-6 md:text-xl md:leading-[30px]">
-          {t ? (
-            <>
-              <p className="font-semibold">{formatWhen(t)}</p>
-              <p>{t.venue || "Venue to be announced"}</p>
-              {state === "live" && <p>Being played now.</p>}
-              {state === "next" && <p>Registration is closed.</p>}
-              {state === "open" && t.registration_closes && (
-                <p>Register by {formatDate(t.registration_closes)}.</p>
-              )}
-            </>
-          ) : (
-            !failed && (
-              <p>
-                No tournament is open right now. The next one will be posted
-                here.
-              </p>
-            )
-          )}
+        <div className="flex items-center gap-[9px] md:gap-3 text-[11px] leading-4 md:text-[13px] md:leading-5 font-bold uppercase tracking-[0.15em]">
+          <Logo size={36} className="w-[27px] h-[27px] md:w-9 md:h-9" />
+          {!t
+            ? "Community volleyball"
+            : t.status === "ONGOING"
+              ? "Happening now"
+              : "Upcoming tournament"}
         </div>
-        <div className="mt-[22px] md:mt-[34px] flex flex-col md:flex-row flex-wrap gap-3 md:gap-4">
-          {state === "open" && (
-            <Link
-              to={`/register?tournament=${t.id}`}
-              className={`dh-btn-gold ${BUTTON}`}
-            >
-              Register your team
-            </Link>
-          )}
-          {state === "live" && (
+        <h1 className="dh-heading !font-black mt-2.5 md:mt-4 text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(46vw,640px)] break-words">
+          {first}
+          <br />
+          <span className="text-gold">{second}</span>
+        </h1>
+        {t && (
+          <div className="md:max-w-[min(46vw,640px)] mt-[17px] md:mt-[26px] flex flex-col md:flex-row md:flex-wrap md:items-center gap-1.5 md:gap-x-6 text-[15px] leading-[21px] md:text-[17px] md:leading-6 font-semibold">
+            <span className="flex items-center gap-[9px]">
+              <Calendar className="w-[18px] h-[18px] md:w-[21px] md:h-[21px] shrink-0 text-gold" />{" "}
+              {formatWhen(t)}
+            </span>
+            <span
+              aria-hidden="true"
+              className="hidden md:block w-px h-5 bg-white/40"
+            />
+            <span className="flex items-center gap-[9px]">
+              <MapPin className="w-[18px] h-[18px] md:w-[21px] md:h-[21px] shrink-0 text-gold" />{" "}
+              {t.venue || "Venue to be announced"}
+            </span>
+          </div>
+        )}
+        <div className="mt-[22px] md:mt-[34px] flex flex-col md:flex-row gap-3 md:gap-4">
+          {t && !isAcceptingTeams(t) ? (
             <Link
               to={`/brackets?tournament=${t.id}`}
-              className={`dh-btn-gold ${BUTTON}`}
+              className={`${BUTTON} bg-gold text-ink hover:bg-yellow-300 md:gap-[22px]`}
             >
-              View live brackets
+              View Live Brackets <ArrowRight size={21} />
+            </Link>
+          ) : (
+            <Link
+              to={t ? `/register?tournament=${t.id}` : "/register"}
+              className={`${BUTTON} bg-gold text-ink hover:bg-yellow-300 md:gap-[22px]`}
+            >
+              Register Your Team <ArrowRight size={21} />
             </Link>
           )}
           {t && (
             <ShareButton
               title={t.name}
               text={`${t.name}, ${formatWhen(t)}`}
-              path={
-                state === "open"
-                  ? `/register?tournament=${t.id}`
-                  : state === "live"
-                    ? `/brackets?tournament=${t.id}`
-                    : "/"
-              }
-              className={`dh-btn-ghost ${BUTTON}`}
+              path={`/${isAcceptingTeams(t) ? "register" : "brackets"}?tournament=${t.id}`}
+              className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
             />
           )}
           {shuffleOpen && (
             <Link
               to="/shuffle"
-              className={`${t ? "dh-btn-ghost" : "dh-btn-gold"} ${BUTTON}`}
+              className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
             >
-              Join the Shuffle Game
-            </Link>
-          )}
-          {!t && !failed && (
-            <Link
-              to={last ? `/brackets?tournament=${last.id}` : "/demo"}
-              className={`dh-btn-ghost ${BUTTON}`}
-            >
-              {last ? "See the last bracket" : "See a demo tournament"}
+              <Shuffle size={21} /> Join Shuffle Game
             </Link>
           )}
         </div>

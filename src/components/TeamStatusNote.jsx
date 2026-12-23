@@ -32,5 +32,5 @@ export default function TeamStatusNote ({ team, isAdmin, onSent }) {
 }
 
 const Note = ({ className, children }) => (
-  <p className={`rounded-[10px] px-3.5 py-[13px] sm:px-4 sm:py-[15px] text-sm leading-[21px] font-medium ${className}`}>{children}</p>
+  <p className={`rounded-[9px] px-3.5 py-[13px] sm:px-4 sm:py-[15px] text-sm leading-[21px] font-medium ${className}`}>{children}</p>
 )

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Link2, Unlink } from '../icons.js'
+import { ArrowRight, Link2, Unlink } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { isMissingFunction, isMissingTable, readAll, setupStep, supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel } from '../../utils/format.js'
@@ -47,7 +47,7 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
     <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-x-4">
         <p className="text-sm leading-[22px] text-muted">Linking joins a team's results from different tournaments on its public page.</p>
-        <Link to="/history" className="dh-link min-h-[44px] text-sm">View public page</Link>
+        <Link to="/history" className="dh-link min-h-[44px] text-sm">View public page <ArrowRight size={16} /></Link>
       </div>
       <ErrorNote>{error}</ErrorNote>
       <section>
@@ -58,7 +58,7 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
               <li key={a.id + b.id} className="dh-card min-w-0 p-4 sm:p-6 space-y-4">
                 <div className="grid sm:grid-cols-2 gap-3">
                   {[a, b].map(t => (
-                    <div key={t.id} className="min-w-0 rounded-[10px] bg-paper px-3.5 py-3">
+                    <div key={t.id} className="min-w-0 rounded-[9px] bg-paper px-3.5 py-3">
                       <p className="font-bold break-words">{t.team_name}</p>
                       <p className="text-sm text-muted break-words">{event(t)}</p>
                       <p className="text-sm text-muted break-words">Captain: {t.captain_name}</p>
@@ -81,7 +81,7 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
           <ul className="grid lg:grid-cols-2 gap-4 items-start">
             {linked.map(({ key, events }) => (
               <li key={key} className="dh-card min-w-0">
-                <Link to={`/history?team=${key}`} className="dh-link px-4 sm:px-6 py-3 min-h-[44px] break-words">{events[0].team.team_name}</Link>
+                <Link to={`/history?team=${key}`} className="dh-link px-4 sm:px-6 py-3 min-h-[44px] break-words">{events[0].team.team_name} <ArrowRight size={16} /></Link>
                 <ul>
                   {events.map(({ team }) => (
                     <li key={team.id} className="flex items-center gap-3 pl-4 pr-2 sm:pl-6 sm:pr-4 py-2 border-t border-rule">

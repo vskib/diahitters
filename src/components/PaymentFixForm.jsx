@@ -61,7 +61,7 @@ export default function PaymentFixForm ({ code, isAdmin, offered, onSent }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-[19px] sm:space-y-[23px] border-t border-line pt-4 sm:pt-5">
       <div>
-        <h3 className="dh-h3">{offered ? 'Pay for your spot' : 'Fix your payment'}</h3>
+        <h3 className="text-lg sm:text-xl font-bold">{offered ? 'Pay for your spot' : 'Fix your payment'}</h3>
         <p className="mt-1 text-sm leading-[21px] text-muted">
           {offered
             ? 'Pay the registration fee, then send the reference number and a screenshot. You keep your tracking code and roster.'
@@ -82,4 +82,4 @@ export default function PaymentFixForm ({ code, isAdmin, offered, onSent }) {
   )
 }
 
-const NOTE = 'rounded-[10px] bg-[#EEF2F7] px-3.5 py-[13px] sm:px-4 text-sm leading-[21px] font-medium text-ink'
+const NOTE = 'rounded-[9px] bg-[#EEF2F7] px-3.5 py-[13px] sm:px-4 text-sm leading-[21px] font-medium text-ink'

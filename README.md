@@ -25,13 +25,12 @@ SQL Editor, after `SUPABASE_SCHEMA.sql`. All are safe to run again. If you ever 
 | File in `public/images` | Used for |
 | --- | --- |
 | `logo.png` | Logo (square, shown in a circle) |
-| `arena.webp`, `arena-phone.webp` | Home page hero, on wide screens and phones |
-| `arena-banner.webp` | Page banners and the admin seeding panel |
-| `hero.jpg`, `team.jpg` | Athlete photos, off by default |
+| `hero.jpg` | Home page hero |
+| `team.jpg` | Banners and the admin seeding panel |
 | `mens.jpg`, `womens.jpg`, `mixed.jpg` | Division cards. A placeholder shows until you add each file |
 
-The arena pictures are stills of the About page's 3D scene. The athlete photos come from Wikimedia Commons. Sources and licences are in `PHOTO_CREDITS` in `src/lib/site.js` and on
-`/credits`. Set `SHOW_ATHLETE_PHOTOS` there to `true` to use them on the home page and banners instead.
+The hero and banner photos come from Wikimedia Commons. Sources and licences are in `PHOTO_CREDITS` in `src/lib/site.js` and on
+`/credits`. Set `SHOW_ATHLETE_PHOTOS` there to `false` to turn them off.
 
 ### Before you publish
 

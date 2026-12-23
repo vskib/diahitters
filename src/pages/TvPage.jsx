@@ -63,7 +63,7 @@ export default function TvPage () {
               {[['A', m.score_a], ['B', m.score_b]].map(([slot, score]) => (
                 <div key={slot} className={`flex-1 flex items-center justify-between gap-4 px-[1.4vw] py-2 ${slot === 'B' ? 'border-t border-line' : ''}`}>
                   <span className="min-w-0 break-words text-[clamp(20px,2.5vw,54px)] leading-tight font-bold">{name(m, slot)}</span>
-                  <span className={`dh-heading !leading-none tabular-nums text-royal ${live.length > 2 ? 'text-[clamp(56px,6vw,130px)]' : 'text-[clamp(72px,10vw,220px)]'}`}>{score}</span>
+                  <span className={`dh-heading !font-black !leading-none tabular-nums text-royal ${live.length > 2 ? 'text-[clamp(56px,6vw,130px)]' : 'text-[clamp(72px,10vw,220px)]'}`}>{score}</span>
                 </div>
               ))}
               {setsText(m) && <p className="border-t border-line bg-mist px-[1.4vw] py-2 text-[clamp(15px,1.5vw,32px)] font-semibold">{setsText(m)}</p>}

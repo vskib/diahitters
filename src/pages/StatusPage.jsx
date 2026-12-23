@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Clock, Loader2, Search, Ticket, UserCheck, Users } from '../components/icons.js'
+import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck, Users } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'
@@ -57,6 +57,7 @@ export default function StatusPage ({ isAdmin }) {
     <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[86px] sm:pb-[60px]">
       <div className={CARD}>
         <PhotoBanner className="flex flex-col gap-3 sm:gap-2.5 px-[19px] py-[22px] sm:px-9 sm:py-8">
+          <p className="dh-eyebrow"><Ticket size={21} className="text-gold" /> Team registration</p>
           <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">Check status</h1>
         </PhotoBanner>
         <form onSubmit={submit} className="px-[19px] py-[22px] sm:px-9 sm:py-8">
@@ -68,7 +69,7 @@ export default function StatusPage ({ isAdmin }) {
                 placeholder="DH-0000" autoComplete="off" value={code} onChange={e => setCode(e.target.value)} />
             </span>
             <button type="submit" disabled={loading} className="dh-btn-primary sm:min-h-[52px] sm:px-[22px]">
-              Check Status {loading && <Loader2 size={18} className="animate-spin" />}
+              Check Status {loading ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}
             </button>
           </div>
         </form>
@@ -81,7 +82,7 @@ export default function StatusPage ({ isAdmin }) {
           <section className={`${CARD} mt-[18px] sm:mt-6 px-[19px] py-5 sm:px-9 sm:py-[30px] space-y-4 sm:space-y-[22px]`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="dh-h2 break-words">{team.team_name}</h2>
+                <h2 className="text-[21px] leading-7 sm:text-2xl font-bold break-words">{team.team_name}</h2>
                 <p className="mt-1 text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">{team.tournament_name}</p>
               </div>
               <StatusBadge status={team.payment_status}>
@@ -113,17 +114,17 @@ export default function StatusPage ({ isAdmin }) {
             {showTicket && <TicketModal team={team.team_name} code={team.code} onClose={() => setShowTicket(false)} />}
             <div className="flex items-center justify-between gap-3 text-sm">
               <button type="button" onClick={clear} className="dh-link min-h-[44px]">Clear result</button>
-              <Link to="/brackets" className="dh-link min-h-[44px]">View live brackets</Link>
+              <Link to="/brackets" className="dh-link min-h-[44px]">View live brackets <ArrowRight size={16} /></Link>
             </div>
           </section>
         )}
       </div>
 
       <p className="mt-[18px] sm:mt-6 flex items-center justify-center gap-1.5 text-[13px] sm:text-sm text-muted">
-        Not registered yet? <Link to="/register" className="dh-link min-h-[44px]">Register your team</Link>
+        Not registered yet? <Link to="/register" className="dh-link min-h-[44px]">Register your team <ArrowRight size={16} /></Link>
       </p>
     </div>
   )
 }
 
-const CARD = 'dh-card !rounded-[14px] sm:!rounded-[18px] overflow-hidden'
+const CARD = 'dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden'

@@ -59,7 +59,7 @@ export default function PaymentFields ({ form, set, file, setFile, setError, fee
           onDragOver={e => { e.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}
           onDrop={e => { e.preventDefault(); setDragging(false); choose(e.dataTransfer.files[0]) }}
-          className={`block cursor-pointer rounded-[10px] border-[1.5px] border-dashed border-[#6992D0] px-4 py-5 text-center text-sm leading-[21px] text-muted hover:border-royal focus-within:border-royal focus-within:ring-2 focus-within:ring-royal/20 ${dragging ? 'bg-blue-100' : 'bg-[#F4F8FF]'}`}
+          className={`block cursor-pointer rounded-[11px] border-[1.5px] border-dashed border-[#6992D0] px-4 py-5 text-center text-sm leading-[21px] text-muted hover:border-royal focus-within:border-royal focus-within:ring-2 focus-within:ring-royal/20 ${dragging ? 'bg-blue-100' : 'bg-[#F4F8FF]'}`}
         >
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
             onChange={e => { choose(e.target.files[0]); e.target.value = '' }} />

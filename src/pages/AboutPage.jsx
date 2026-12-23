@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, RotateCcw } from '../components/icons.js'
+import { ArrowDown, ArrowLeft, ArrowRight, History, Pause, Play, RotateCcw, Shirt as ShirtIcon, Users } from '../components/icons.js'
+import Logo from '../components/Logo.jsx'
 import { DUTIES, MEMBERS, STORY } from '../about/club.js'
 import '../about/about.css'
 
 const SOON = 'Coming soon'
-const HOLD = 6500 // How long each member stays up, in ms. The jersey turns once in this time.
+const HOLD = 4800 // How long each member stays up, in ms.
 const FADE = 420
+// The same type and buttons as the home page.
+const HEADING = 'dh-heading text-[28px] leading-[37px] sm:text-[38px] sm:leading-[50px]'
+const BUTTON = 'dh-btn rounded-[10px] !font-bold px-4 min-h-[50px] md:px-6 md:min-h-[56px] md:text-base'
+const GOLD = `${BUTTON} bg-gold text-ink hover:bg-yellow-300 md:gap-[22px]`
+const GHOST = `${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function AboutPage () {
@@ -16,6 +22,7 @@ export default function AboutPage () {
   const [step, setStep] = useState(0)
   const [at, setAt] = useState(0)
   const [leaving, setLeaving] = useState(false)
+  const [playing, setPlaying] = useState(!calm)
   const [seen, setSeen] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [ready, setReady] = useState(false)
@@ -53,7 +60,7 @@ export default function AboutPage () {
     ]).then(([scene]) => {
       if (gone) return
       arena.current = scene.createArena(arenaBox.current, { hero: hero.current, story: story.current, members: members.current }, { still: calm, onStep: setStep })
-      jersey.current = scene.createJersey(jerseyBox.current, { still: calm, turn: HOLD, onDrag: setDragging })
+      jersey.current = scene.createJersey(jerseyBox.current, { still: calm, onDrag: setDragging })
       setReady(true)
       if (!late) slam()
       const loop = now => {
@@ -94,12 +101,13 @@ export default function AboutPage () {
       setLeaving(false)
     }, calm ? 0 : FADE)
   }
+  const pick = next => { setPlaying(false); show(next) }
 
   useEffect(() => {
-    if (calm || !seen || dragging) return
+    if (!playing || !seen || dragging) return
     const timer = setTimeout(() => show(at + 1), HOLD)
     return () => clearTimeout(timer)
-  }, [seen, dragging, at])
+  }, [playing, seen, dragging, at])
 
   const member = MEMBERS[at]
 
@@ -110,21 +118,24 @@ export default function AboutPage () {
         <div className="about-over">
           <section ref={hero} className="about-hero">
             <div className="dh-page relative pb-7 md:pb-12">
-              <h1 ref={title} className={`dh-heading about-title ${waiting ? 'waiting' : ''}`}>
+              <div className="flex items-center gap-[9px] md:gap-3 text-[11px] leading-4 md:text-[13px] md:leading-5 font-bold uppercase tracking-[0.15em]">
+                <Logo size={36} className="w-[27px] h-[27px] md:w-9 md:h-9" /> About the club
+              </div>
+              <h1 ref={title} className={`dh-heading !font-black mt-2.5 md:mt-4 about-title ${waiting ? 'waiting' : ''}`}>
                 <span>Diamond</span><span className="text-gold">Hitters</span>
               </h1>
-              <p className="mt-4 md:mt-6 text-lg md:text-xl max-w-[32ch]">Meet the team behind the tournaments, and how it all started.</p>
-              <div className="mt-5 md:mt-7 flex flex-col sm:flex-row gap-3">
-                <Link to="/register" className="dh-btn-gold md:px-6 md:min-h-[54px] md:text-base">Register Your Team</Link>
-                <button type="button" className="dh-btn-ghost md:px-6 md:min-h-[54px] md:text-base"
+              <p className="mt-[17px] md:mt-[26px] text-[15px] leading-[21px] md:text-[17px] md:leading-6 font-semibold max-w-[36ch]">Meet the team behind the tournaments, and how it all started.</p>
+              <div className="mt-[22px] md:mt-[34px] flex flex-col md:flex-row gap-3 md:gap-4">
+                <Link to="/register" className={GOLD}>Register Your Team <ArrowRight size={21} /></Link>
+                <button type="button" className={GHOST}
                   onClick={() => members.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })}>
-                  Meet the members <ArrowDown size={20} />
+                  Meet the members <ArrowDown size={21} />
                 </button>
               </div>
               {!calm && !no3d && (
                 <button type="button" onClick={replay}
-                  className="hidden md:inline-flex items-center absolute right-6 bottom-12 gap-2 min-h-[44px] font-semibold hover:text-gold">
-                  <RotateCcw size={19} /> Replay
+                  className="hidden md:inline-flex items-center gap-2 absolute right-6 bottom-12 min-h-[44px] text-[15px] font-semibold hover:text-gold">
+                  <RotateCcw size={18} /> Replay
                 </button>
               )}
             </div>
@@ -132,13 +143,16 @@ export default function AboutPage () {
 
           <section ref={story} className="about-story">
             <div className="about-pin">
-              <div className="dh-page"><h2 className="dh-heading">How we started</h2></div>
+              <div className="dh-page">
+                <p className="dh-eyebrow"><History size={21} className="text-gold" /> Our story</p>
+                <h2 className={`${HEADING} mt-2`}>How we started</h2>
+              </div>
               <ol className="dh-page about-steps">
                 {STORY.map((s, i) => (
                   <li key={s.touch} className={i === step ? 'on' : ''}>
-                    <h3 className="dh-heading text-gold text-[clamp(48px,8vw,104px)] !leading-none">{s.year || s.touch}</h3>
-                    <p className="mt-3 text-lg md:text-xl font-bold">{s.about}</p>
-                    <p className="mt-1 text-base md:text-lg max-w-[52ch]">{s.text || SOON}</p>
+                    <h3 className="dh-heading !font-black text-gold text-[clamp(34px,12vw,54px)] md:text-[clamp(40px,5.4vw,76px)] !leading-[1.06]">{s.year || s.touch}</h3>
+                    <p className="mt-3 text-[17px] leading-6 md:text-xl font-bold">{s.about}</p>
+                    <p className="mt-1 text-[15px] leading-[22px] md:text-[17px] md:leading-7 max-w-[52ch]">{s.text || SOON}</p>
                   </li>
                 ))}
               </ol>
@@ -147,45 +161,48 @@ export default function AboutPage () {
         </div>
       </div>
 
-      <section ref={members} className="about-members scroll-mt-16 xl:scroll-mt-20 py-12 md:py-14">
+      <section ref={members} className="about-members bg-paper text-ink scroll-mt-16 xl:scroll-mt-20 pt-9 sm:pt-12 pb-10 sm:pb-14">
         <div className="dh-page">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-            <h2 className="dh-heading">The members</h2>
-            <p className="about-hint">Drag the jersey to turn it around.</p>
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 mb-[19px] sm:mb-[22px]">
+            <div>
+              <p className="dh-eyebrow text-royal"><Users size={21} /> Our team</p>
+              <h2 className={`${HEADING} mt-1`}>The members</h2>
+            </div>
+            <p className="about-hint text-sm leading-[22px] font-medium text-muted">Drag the jersey to turn it around.</p>
           </div>
 
-          <div className={`grid md:grid-cols-[1.15fr_1fr] items-center gap-3 md:gap-6 [&>*]:min-w-0 ${leaving ? 'about-out' : ''}`}>
-            <div ref={jerseyBox} className="about-jersey about-fade" aria-hidden="true" />
-            <div>
+          <div className={`dh-card overflow-hidden grid md:grid-cols-[1.15fr_1fr] [&>*]:min-w-0 ${no3d ? 'md:!grid-cols-1' : ''} ${leaving ? 'about-out' : ''}`}>
+            <div className="about-stage border-b-4 md:border-b-0 md:border-r-4 border-gold">
+              <div ref={jerseyBox} className="about-jersey about-fade" aria-hidden="true" />
+            </div>
+            <div className="self-center px-[18px] py-6 sm:p-9">
               {member.number != null && (
-                <p className="about-fade dh-heading text-gold text-[clamp(88px,12vw,160px)] !leading-[.85]" style={{ '--wait': '.15s' }}>{member.number}</p>
+                <p className="about-fade dh-heading !font-black text-royal text-[clamp(64px,8vw,104px)] !leading-[.9]" style={{ '--wait': '.15s' }}>{member.number}</p>
               )}
-              <h3 className="about-fade dh-heading text-[clamp(40px,5.4vw,72px)] !leading-none break-words" style={{ '--wait': '.3s' }}>{member.name || SOON}</h3>
-              <p className="about-fade mt-2.5 text-[22px] md:text-[26px] leading-8 font-bold text-gold" style={{ '--wait': '.65s' }}>{member.role}</p>
-              <p className="about-fade mt-3 md:text-lg max-w-[42ch] min-h-[3.2em]" style={{ '--wait': '.95s' }}>
+              <h3 className="about-fade dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px] break-words" style={{ '--wait': '.3s' }}>{member.name || SOON}</h3>
+              <p className="about-fade flex items-center gap-2 mt-1.5 text-[17px] leading-6 font-bold text-royal" style={{ '--wait': '.65s' }}><ShirtIcon size={20} className="shrink-0" /> {member.role}</p>
+              <p className="about-fade mt-3 text-[15px] leading-6 text-muted max-w-[42ch] min-h-[3.2em]" style={{ '--wait': '.95s' }}>
                 {DUTIES[member.role]}{member.since && ` Member since ${member.since}.`}
               </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <button type="button" className="dh-btn-outline !px-4" onClick={() => pick(at - 1)}><ArrowLeft size={18} /> Previous</button>
+                <button type="button" className="dh-btn-outline !px-4" onClick={() => pick(at + 1)}>Next <ArrowRight size={18} /></button>
+                <button type="button" className="dh-btn-soft !px-4" onClick={() => setPlaying(!playing)}>
+                  {playing ? <><Pause size={18} /> Pause</> : <><Play size={18} /> Play all</>}
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="mt-6 flex gap-2 overflow-x-auto p-1 pb-3">
+          <div className="mt-4 flex gap-2.5 overflow-x-auto p-1 pb-3">
             {MEMBERS.map((m, i) => (
-              <button key={i} type="button" aria-current={i === at} onClick={() => show(i)}
-                className={`flex-[1_0_92px] p-2 border-b-4 text-sm font-semibold transition-opacity hover:opacity-100 ${i === at ? 'border-gold' : 'border-transparent opacity-70'}`}>
+              <button key={i} type="button" aria-current={i === at} onClick={() => pick(i)}
+                className={`flex-[1_0_112px] px-2 py-3 rounded-[9px] border text-[13px] sm:text-sm font-semibold ${
+                  i === at ? 'border-royal bg-mist ring-1 ring-inset ring-royal' : 'border-field bg-white hover:border-royal'}`}>
                 <Shirt member={m} />
                 {m.name || m.role}
               </button>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-gold text-ink py-14 md:py-20">
-        <div className="dh-page flex flex-wrap items-center justify-between gap-7">
-          <h2 className="dh-heading">Play with us</h2>
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <Link to="/register" className="dh-btn-primary">Register Your Team</Link>
-            <Link to="/" className="dh-btn border border-ink hover:bg-ink hover:text-white">View tournaments</Link>
           </div>
         </div>
       </section>
@@ -197,10 +214,9 @@ function Shirt ({ member }) {
   const libero = member.role === 'Libero'
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="block w-14 mx-auto mb-1">
-      <path d="M34 7Q50 18 66 7L94 22 85 46 75 41V95H25V41L15 46 6 22Z" fill={libero ? '#f4731c' : '#ffc81c'} />
-      <path d="M22 13 6 22 15 46 25 41ZM78 13 94 22 85 46 75 41ZM25 95V66L50 95ZM75 95V66L50 95Z" fill="#1238a8" />
+      <path d="M34 7Q50 18 66 7L94 22 85 46 75 41V95H25V41L15 46 6 22Z" fill={libero ? '#FFD700' : '#0047AB'} />
       {member.number != null && (
-        <text x="49" y="76" textAnchor="middle" fontSize="46" className="font-display italic font-black" fill="#0b1f66">{member.number}</text>
+        <text x="49" y="76" textAnchor="middle" fontSize="46" className="font-display italic font-black" fill={libero ? '#0F172A' : '#fff'}>{member.number}</text>
       )}
     </svg>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight } from '../components/icons.js'
 import { publicClient } from '../lib/supabaseClient.js'
 import { useAwards } from '../lib/useAwards.js'
 import { useMatches } from '../lib/useMatches.js'
@@ -63,7 +64,7 @@ export default function AwardsPage () {
           {tournament ? 'No awards yet. Champions appear here as soon as a final is finished.' : <>No tournaments yet. <SampleLink /></>}
         </EmptyState>
       )}
-      <Link to="/history" className="dh-link min-h-[44px] mt-6">Team history</Link>
+      <Link to="/history" className="dh-link min-h-[44px] mt-6">Team history <ArrowRight size={18} /></Link>
     </div>
   )
 }

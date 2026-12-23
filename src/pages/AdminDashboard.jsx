@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Award, ClipboardPen, CreditCard, GitMerge, History, Megaphone, More, Plus, Shuffle, Trophy, Users, Wallet, X } from '../components/icons.js'
+import { ArrowRight, Award, ClipboardPen, CreditCard, GitMerge, History, Megaphone, More, Plus, Shuffle, Trophy, Users, Wallet, X } from '../components/icons.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { hasTeams } from '../utils/format.js'
 import AnnouncementsTab from '../components/admin/AnnouncementsTab.jsx'
@@ -51,9 +51,9 @@ export default function AdminDashboard () {
       <SideMenu tab={tab} onChange={setTab} />
       <BottomBar tab={tab} onChange={setTab} />
       <div className="min-w-0">
-        <PageTitle plain aside={
+        <PageTitle aside={
           <div className="flex flex-wrap w-full sm:w-auto gap-2.5 sm:gap-3">
-            <Link to="/brackets" className="dh-btn-outline dh-btn-sm flex-1 sm:flex-none sm:min-h-[44px] whitespace-nowrap">View live brackets</Link>
+            <Link to="/brackets" className="dh-btn-outline dh-btn-sm flex-1 sm:flex-none sm:min-h-[44px] whitespace-nowrap">View live brackets <ArrowRight size={18} /></Link>
             <button type="button" onClick={() => setEditing('new')} className="dh-btn-primary dh-btn-sm flex-1 sm:flex-none sm:min-h-[44px] whitespace-nowrap"><Plus size={18} /> Create tournament</button>
           </div>
         }>
@@ -93,7 +93,7 @@ function SideMenu ({ tab, onChange }) {
           <p className="px-3 pb-1 text-[13px] leading-5 font-semibold text-muted">{title}</p>
           {tabs.map(({ value, label, icon }) => (
             <button key={value} type="button" aria-current={value === tab ? 'page' : undefined} onClick={() => onChange(value)}
-              className={`flex items-center gap-2.5 w-full min-h-[44px] px-3 rounded-[10px] text-left text-[15px] leading-5 ${
+              className={`flex items-center gap-2.5 w-full min-h-[44px] px-3 rounded-[9px] text-left text-[15px] leading-5 ${
                 value === tab ? 'bg-royal text-white font-bold' : 'font-semibold hover:bg-mist hover:text-royal'}`}>
               <NavIcon icon={icon} active={value === tab} size={19} className="shrink-0" /> {label}
             </button>
@@ -133,12 +133,12 @@ function BottomBar ({ tab, onChange }) {
         className="xl:hidden mt-auto mb-0 mx-auto w-full max-w-[640px] rounded-t-2xl bg-white text-ink dh-safe-bottom backdrop:bg-midnight/70">
         <div className="p-3">
           <div className="flex items-center justify-between pl-3 mb-1">
-            <h2 className="dh-h3">More</h2>
+            <h2 className="text-[19px] leading-[26px] font-bold">More</h2>
             <button type="button" aria-label="Close" onClick={() => sheet.current.close()} className="dh-icon-btn"><X size={22} /></button>
           </div>
           {rest.map(({ value, label, icon }) => (
             <button key={value} type="button" aria-current={value === tab ? 'page' : undefined} onClick={() => go(value)}
-              className={`flex items-center gap-3 w-full min-h-[52px] px-3 rounded-[10px] text-left text-base ${
+              className={`flex items-center gap-3 w-full min-h-[52px] px-3 rounded-[9px] text-left text-base ${
                 value === tab ? 'bg-royal text-white font-bold' : 'font-semibold hover:bg-mist'}`}>
               <NavIcon icon={icon} active={value === tab} size={21} className="shrink-0" /> {label}
             </button>

@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, ChevronDown, Clock, Copy, Loader2, Phone, Plus, Ticket, Trash2, User, Users } from '../components/icons.js'
+import {
+  ArrowLeft, ArrowRight, Calendar, Check, CheckCircle, ChevronDown, Clock, Copy,
+  Loader2, MapPin, Phone, Plus, Ticket, Trash2, User, Users, Trophy
+} from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'
 import { useCopy } from '../lib/useCopy.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import {
-  divisionLabel, formatDate, formatWhen, isAcceptingTeams, MIN_PLAYERS, peso, playerLimit, POSITIONS, typeLabel
+  divisionLabel, formatDate, formatWhen, isAcceptingTeams, MIN_PLAYERS, peso, playerLimit, POSITIONS, splitTitle, typeLabel
 } from '../utils/format.js'
 import { SkeletonForm } from '../components/Skeleton.jsx'
 import PaymentFields from '../components/PaymentFields.jsx'
 import ShareButton from '../components/ShareButton.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
-import { ChoiceButton, EmptyState, ErrorNote, IconInput, PageTitle, PhotoBanner, StatusBadge } from '../components/ui.jsx'
+import { ChoiceButton, EmptyState, ErrorNote, IconInput, PhotoBanner, StatusBadge } from '../components/ui.jsx'
 
 const newPlayer = (position = 'Outside') =>
   ({ key: Math.random(), player_name: '', jersey_number: '', position })
@@ -121,7 +124,7 @@ export default function RegisterPage () {
   return (
     <div className="w-full max-w-[1232px] mx-auto px-4 sm:px-6 pt-1 pb-[30px] sm:pt-6 sm:pb-[60px]">
       <Link to="/" className="dh-link min-h-[44px] gap-2 text-sm"><ArrowLeft size={16} /> Back to tournaments</Link>
-      <PageTitle>Team registration</PageTitle>
+      <h1 className="dh-heading text-[30px] leading-[40px] sm:text-[46px] sm:leading-[56px] mb-[17px] sm:mt-1 sm:mb-7">Team registration</h1>
 
       {!tournament ? (
         loadError ? <ErrorNote>{loadError}</ErrorNote>
@@ -147,11 +150,11 @@ export default function RegisterPage () {
                 ? <Link to="/" className="dh-btn-outline !text-ink px-3.5 sm:px-[18px]">Cancel</Link>
                 : <button type="button" onClick={() => goTo(step - 1)} className="dh-btn-outline !text-ink gap-2 px-3.5 sm:px-[18px]"><ArrowLeft size={18} /> Back</button>}
               <button type="submit" disabled={submitting} className="dh-btn-primary flex-1 sm:flex-none min-w-0 px-3.5 sm:px-[21px] min-[360px]:whitespace-nowrap max-[359px]:[&>svg]:hidden">
-                {step === 1 && 'Continue to roster'}
-                {step === 2 && <>Continue{waitlist ? '' : ' to payment'}</>}
+                {step === 1 && <>Continue to roster <ArrowRight size={19} /></>}
+                {step === 2 && <>Continue{waitlist ? '' : ' to payment'} <ArrowRight size={19} /></>}
                 {step === 3 && (submitting
                   ? <>Submitting… <Loader2 size={19} className="animate-spin" /></>
-                  : <>{waitlist ? 'Join the waitlist' : 'Submit registration'}</>)}
+                  : <>{waitlist ? 'Join the waitlist' : 'Submit registration'} <Check size={19} /></>)}
               </button>
             </div>
           </form>
@@ -191,7 +194,7 @@ function StepTitle ({ title, children, aside }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div>
-        <h2 className="dh-h2">{title}</h2>
+        <h2 className="text-[21px] leading-[27px] sm:text-2xl font-bold">{title}</h2>
         <p className="mt-[5px] sm:mt-1.5 text-sm leading-5 sm:leading-[22px] text-muted">{children}</p>
       </div>
       {aside}
@@ -333,29 +336,33 @@ function PaymentStep ({ agreed, setAgreed, ...fields }) {
 
 function Summary ({ tournament: t, division }) {
   const [open, setOpen] = useState(false)
+  const [first, second] = splitTitle(t.name)
   const rows = [
-    ['Type', typeLabel(t)],
-    ['Date and time', formatWhen(t)],
-    ['Venue', t.venue || 'To be announced'],
-    ...(t.registration_closes ? [['Registration closes', formatDate(t.registration_closes)]] : []),
-    ['Division', divisionLabel(division)],
-    ['Players per team', playerLimit(t) > MIN_PLAYERS ? `${MIN_PLAYERS} to ${playerLimit(t)}` : `${MIN_PLAYERS}`]
+    [Trophy, 'Type', typeLabel(t)],
+    [Calendar, 'Date and time', formatWhen(t)],
+    [MapPin, 'Venue', t.venue || 'To be announced'],
+    ...(t.registration_closes ? [[Clock, 'Registration closes', formatDate(t.registration_closes)]] : []),
+    [Users, 'Division', divisionLabel(division)],
+    [Users, 'Players per team', playerLimit(t) > MIN_PLAYERS ? `${MIN_PLAYERS} to ${playerLimit(t)}` : `${MIN_PLAYERS}`]
   ]
   return (
     <aside>
       <div className="dh-card overflow-hidden">
         <PhotoBanner className="min-h-[113px] lg:min-h-[156px] flex items-center px-[18px] py-4 lg:px-6">
-          <p className="dh-heading text-[28px] leading-[33px] lg:text-[33px] lg:leading-[39px] max-w-[66%] break-words [text-wrap:balance]">{t.name}</p>
+          <p className="dh-heading text-[28px] leading-[33px] lg:text-[33px] lg:leading-[39px]">{first}<br /><span className="text-gold">{second}</span></p>
         </PhotoBanner>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
           className="lg:hidden w-full flex items-center justify-between min-h-[44px] px-[17px] text-sm font-semibold text-royal">
           Tournament details <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
         <dl className={`${open ? '' : 'hidden'} lg:block px-[17px] pt-2 pb-5 lg:p-6 space-y-5`}>
-          {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-[13px] leading-[18px] font-medium text-muted">{label}</dt>
-              <dd className="mt-[3px] text-[15px] leading-[22px] font-semibold">{value}</dd>
+          {rows.map(([Icon, label, value]) => (
+            <div key={label} className="flex gap-3.5">
+              <Icon size={20} className="mt-0.5 shrink-0 text-royal" />
+              <div>
+                <dt className="text-[13px] leading-[18px] font-medium text-muted">{label}</dt>
+                <dd className="mt-[3px] text-[15px] leading-[22px] font-semibold">{value}</dd>
+              </div>
             </div>
           ))}
         </dl>
@@ -367,7 +374,7 @@ function Summary ({ tournament: t, division }) {
       <TournamentRules tournament={t} className="mt-4" />
       <ShareButton title={t.name} text={`${t.name}, ${formatWhen(t)}`} path={`/register?tournament=${t.id}&division=${division}`} className="dh-btn-outline w-full mt-4">Share this tournament</ShareButton>
       <p className="mt-3.5 flex items-center justify-center gap-2 text-sm text-muted">
-        Already registered? <Link to="/status" className="dh-link min-h-[44px]">Check Status</Link>
+        Already registered? <Link to="/status" className="dh-link min-h-[44px]">Check Status <ArrowRight size={16} /></Link>
       </p>
     </aside>
   )
@@ -378,21 +385,23 @@ function Submitted ({ code, waitlist, team, tournament, division, players }) {
   const [showTicket, setShowTicket] = useState(!waitlist)
   return (
     <div className="max-w-[744px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[70px] sm:pb-16">
-      <div className="dh-card !rounded-[14px] sm:!rounded-[18px] overflow-hidden">
+      <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
         <PhotoBanner className="flex flex-col gap-3 px-[19px] py-[22px] sm:px-9 sm:py-8">
-          <h1 className="dh-heading max-w-[80%] text-[30px] leading-[36px] sm:text-[38px] sm:leading-[46px]">{waitlist ? "You're on the waitlist" : 'Registration submitted'}</h1>
-          <p className="max-w-[80%] text-[15px] leading-6 break-words">{tournament}</p>
+          <p className="dh-eyebrow">
+            <CheckCircle size={21} className="text-gold" /> {waitlist ? "You're on the waitlist" : 'Registration submitted'}
+          </p>
+          <h1 className="dh-heading max-w-[80%] text-[30px] leading-[36px] sm:text-[38px] sm:leading-[46px]">{tournament}</h1>
         </PhotoBanner>
         <div className="px-[19px] py-[23px] sm:px-9 sm:py-8 space-y-5 sm:space-y-[26px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="dh-h2 break-words">{team}</h2>
+              <h2 className="text-[23px] leading-[29px] sm:text-2xl font-bold break-words">{team}</h2>
               <p className="mt-[5px] text-sm leading-[22px] text-muted">{divisionLabel(division)} division · {players} players</p>
             </div>
             {waitlist ? <StatusBadge status="WAITLISTED" /> : <StatusBadge status="PENDING"><Clock size={14} /> Pending verification</StatusBadge>}
           </div>
           <div className="rounded-xl border border-dashed border-[#9EB9DD] bg-haze px-3.5 py-[19px] sm:px-5 sm:py-[25px] text-center">
-            <p className="text-sm leading-5 font-semibold text-royal">Your tracking code</p>
+            <p className="text-[11px] leading-4 sm:text-xs sm:leading-[18px] font-bold uppercase tracking-[0.11em] text-royal">Your tracking code</p>
             <p className="mt-1 flex items-center justify-center gap-1.5 text-[34px] leading-[42px] sm:text-[39px] sm:leading-[48px] font-bold text-navy">
               {code}
               <button type="button" onClick={() => copy(code)} aria-label="Copy tracking code" className="dh-icon-btn text-royal">
@@ -412,7 +421,7 @@ function Submitted ({ code, waitlist, team, tournament, division, players }) {
         </div>
         <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5 px-[19px] py-[18px] sm:px-9 sm:py-6 border-t border-line">
           <Link to="/" className="dh-btn-outline !border-line"><ArrowLeft size={18} /> Back to tournaments</Link>
-          <Link to="/team" className="dh-btn-primary">Open team page</Link>
+          <Link to="/team" className="dh-btn-primary">Open team page <ArrowRight size={18} /></Link>
         </div>
       </div>
       {showTicket && <TicketModal team={team} code={code} onClose={() => setShowTicket(false)} />}

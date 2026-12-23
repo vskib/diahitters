@@ -1,6 +1,5 @@
 // The About page's 3D scenes. Loaded only by that page, because three.js is large.
 import * as THREE from 'three'
-import { kit, printJersey } from './print.js'
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const mix=(a,b,t)=>a+(b-a)*t
@@ -19,7 +18,7 @@ function fit(r,cam,el){const w=el.clientWidth,h=el.clientHeight,p=r.getPixelRati
 /** The court, net, gem and ball. `parts` holds the hero, story and members elements, whose scroll positions drive the camera. */
 export function createArena(box,parts,{still,onStep}){let t0=performance.now(),step=0;
  const [r,s,el,close]=view(box,false),cam=new THREE.PerspectiveCamera(40,1,.1,120);
- r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;s.background=new THREE.Color(0x020f28);s.fog=new THREE.Fog(0x020f28,14,42);
+ r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;s.background=new THREE.Color(0x001a40);s.fog=new THREE.Fog(0x001a40,14,42);
  s.add(new THREE.HemisphereLight(0x9dbfff,0x0a1c40,.55));
  const lamp=(x,y,z,tx,k,cast)=>{const l=new THREE.SpotLight(0xffffff,k,0,.62,.7,0);l.position.set(x,y,z);l.target.position.set(tx,0,0);if(cast){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.0004;l.shadow.radius=5;l.shadow.camera.near=3;l.shadow.camera.far=30}s.add(l,l.target)};
  lamp(-6,13,3,-4.5,2.1,true);lamp(6,13,3,4.5,1.7);
@@ -82,10 +81,10 @@ export function createArena(box,parts,{still,onStep}){let t0=performance.now(),s
   const n=q<.4?0:q<.74?1:2;if(n!==step){step=n;onStep(n)}
   r.render(s,cam)};return{frame,replay:()=>{t0=performance.now()},dispose:close}}
 
-/** A jersey shaped as if worn. It turns once every `turn` ms, slower while the front shows. `wear` prints a member on it, and dragging turns it. */
-export function createJersey(box,{still,turn,onDrag}){let spin=0,vel=0,enter=0,drag=false,px=0;
+/** A jersey shaped as if worn. `wear` prints a member on it, and dragging turns it. */
+export function createJersey(box,{still,onDrag}){let spin=0,vel=0,enter=0,drag=false,px=0;
  const [r,s,el,close]=view(box,true),cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,.75,5.9);cam.lookAt(0,.56,0);r.toneMappingExposure=1.05;
- const key=new THREE.DirectionalLight(0xffffff,2.05);key.position.set(-3,4,4);const rim=new THREE.DirectionalLight(0x79a8ff,2);rim.position.set(3,2.5,-3);s.add(key,rim);
+ const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(-3,4,4);const rim=new THREE.DirectionalLight(0x79a8ff,2);rim.position.set(3,2.5,-3);s.add(key,rim);
  const g=new THREE.Group();s.add(g);
  const prof=new THREE.CatmullRomCurve3([[.84,-.62,.45],[.82,-.1,.43],[.83,.45,.44],[.88,.9,.46],[.92,1.15,.45],[.91,1.36,.4],[.8,1.53,.33],[.58,1.66,.28],[.35,1.75,.25]].map(a=>new THREE.Vector3(...a)));
  const surf=(nu,nv,f)=>{const p=[],uv=[],ix=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const a=f(i/nu,j/nv);p.push(a[0],a[1],a[2]);uv.push(a[3],a[4])}
@@ -93,18 +92,23 @@ export function createJersey(box,{still,turn,onDrag}){let spin=0,vel=0,enter=0,d
   const n=m.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return m};
  const ell=(th,w,d)=>[Math.sin(th)*w,Math.sign(Math.cos(th))*Math.abs(Math.cos(th))**.8*d];
  const fold=(th,y)=>{const side=Math.abs(Math.sin(th)),low=1-smooth((y+.6)/1.6);return .02*low*Math.sin(th*7+y*2.2+Math.sin(th*2))+.013*low*Math.sin(th*13-y*5)+.009*side*Math.sin(y*11+th*3)*smooth((y-.1)/.5)*smooth((1.5-y)/.3)+.008*Math.sin((y*1.2+side*1.9)*9)*Math.exp(-(((y-1.12)/.22)**2))*side};
- const vee=th=>.3*Math.max(0,1-Math.abs(th)/1.15);
- const body=surf(180,90,(u,v)=>{const q=prof.getPoint(v),th=(u-.5)*2*Math.PI,k=1+fold(th,q.y)/.5,[x,z]=ell(th,q.x*k,q.z*k),dip=smooth((q.y-1.05)/.7)*vee(th);return[x,q.y-dip,z,u,(q.y+.62)/2.37]});
+ const body=surf(180,90,(u,v)=>{const q=prof.getPoint(v),th=(u-.5)*2*Math.PI,k=1+fold(th,q.y)/.5,[x,z]=ell(th,q.x*k,q.z*k),dip=smooth((q.y-1.4)/.35)*Math.max(0,Math.cos(th))*.17;return[x,q.y-dip,z,u,(q.y+.62)/2.37]});
  const knit=tex(canvas(64,64,c=>{c.fillStyle='#888';c.fillRect(0,0,64,64);for(let y=0;y<64;y+=8)for(let x=0;x<64;x+=8){c.fillStyle='#555';c.beginPath();c.arc(x+(y%16?4:0)+2,y+4,1.9,0,7);c.fill()}}),false);knit.wrapS=knit.wrapT=THREE.RepeatWrapping;knit.repeat.set(60,18);
- const cloth=o=>new THREE.MeshPhysicalMaterial({roughness:.72,sheen:.25,sheenRoughness:.5,sheenColor:new THREE.Color(0xffffff),bumpMap:knit,bumpScale:.6,envMapIntensity:.3,side:2,...o});
- const W=4096,H=1400,cv=document.createElement('canvas');cv.width=W;cv.height=H;const map=tex(cv),bodyM=cloth({map}),slM=cloth({}),trim=cloth({}),cuffM=cloth({});g.add(new THREE.Mesh(body,bodyM));
+ const cloth=o=>new THREE.MeshPhysicalMaterial({roughness:.72,sheen:.25,sheenRoughness:.5,sheenColor:new THREE.Color(0x88aaff),bumpMap:knit,bumpScale:.6,envMapIntensity:.3,side:2,...o});
+ const W=4096,H=1400,cv=document.createElement('canvas');cv.width=W;cv.height=H;const map=tex(cv),bodyM=cloth({map}),slM=cloth({}),trim=cloth({});g.add(new THREE.Mesh(body,bodyM));
  for(const d of[-1,1]){const tube=(a,b,grow)=>surf(64,24,(u,v)=>{const t=mix(a,b,v),th=u*2*Math.PI*d,rr=mix(.29,.265,t)+grow+.012*Math.sin(t*17+th*2)*(1-t*.5),zr=mix(.33,.29,t)+grow,cx=mix(.52,1.26,t),cy=mix(1.33,.86,t),o=Math.cos(th)*rr;return[d*(cx+o*.53),cy+o*.848,Math.sin(th)*zr,u,v*.4]});
-  g.add(new THREE.Mesh(tube(0,1,0),slM),new THREE.Mesh(tube(.88,1.01,.006),cuffM))}
- const neck=[];for(let i=0;i<80;i++){const th=i/80*2*Math.PI,[x,z]=ell(th,.36,.25);neck.push(new THREE.Vector3(x,1.75-vee(th>Math.PI?th-2*Math.PI:th),z))}
+  g.add(new THREE.Mesh(tube(0,1,0),slM),new THREE.Mesh(tube(.88,1.01,.006),trim))}
+ const neck=[];for(let i=0;i<80;i++){const th=i/80*2*Math.PI,[x,z]=ell(th,.36,.25);neck.push(new THREE.Vector3(x,1.75-Math.max(0,Math.cos(th))*.17,z))}
  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(neck,true),120,.032,10,true),trim));g.position.y=0;
- const wear=m=>{enter=performance.now();spin=vel=0;const k=kit(m.role);printJersey(cv.getContext('2d'),W,H,m);map.needsUpdate=true;slM.color.set(k.sleeve);cuffM.color.set(k.cuff);trim.color.set(k.collar)};
+ const wear=m=>{enter=performance.now();spin=vel=0;const L=m.role==='Libero',base=L?'#f6c31c':'#0a49b0',deep=L?'#e0a90c':'#06307c',ink=L?'#001a40':'#ffffff',acc=L?'#0a49b0':'#ffce2b',c=cv.getContext('2d');c.fillStyle=base;c.fillRect(0,0,W,H);
+  for(const x of[W*.25,W*.75]){c.fillStyle=deep;c.fillRect(x-190,0,380,H);c.fillStyle=acc;c.fillRect(x-204,0,16,H);c.fillRect(x+188,0,16,H)}
+  // Faint diamond pattern in the fabric
+  c.globalAlpha=.16;c.fillStyle=deep;for(let y=0;y<12;y++)for(let x=0;x<36;x++){const X=x*114+(y%2)*57,Y=y*128;c.beginPath();c.moveTo(X,Y-50);c.lineTo(X+42,Y);c.lineTo(X,Y+50);c.lineTo(X-42,Y);c.fill()}c.globalAlpha=1;
+  const put=(txt,x,y,size,col)=>{c.font=`italic 900 ${size}px "Barlow Semi Condensed",Impact`;c.textAlign='center';c.lineJoin='round';c.lineWidth=size*.09;c.strokeStyle=L?'#fff':'#001a40';c.strokeText(txt,x,y);c.fillStyle=col;c.fillText(txt,x,y)};
+  const mark=(x,y,size)=>{if(m.number!=null)return put(m.number,x,y+size*.36,size,ink);const k=size/2;c.fillStyle=acc;c.beginPath();c.moveTo(x-k*.5,y-k*.55);c.lineTo(x+k*.5,y-k*.55);c.lineTo(x+k*.8,y-k*.15);c.lineTo(x,y+k*.75);c.lineTo(x-k*.8,y-k*.15);c.closePath();c.fill();c.strokeStyle=base;c.lineWidth=size*.03;c.beginPath();c.moveTo(x-k*.8,y-k*.15);c.lineTo(x+k*.8,y-k*.15);c.moveTo(x-k*.5,y-k*.55);c.lineTo(x-k*.28,y-k*.15);c.lineTo(x,y+k*.75);c.lineTo(x+k*.28,y-k*.15);c.lineTo(x+k*.5,y-k*.55);c.stroke()};put('DIAMOND HITTERS',W/2,455,112,acc);mark(W/2,706,400);for(const x of[0,W]){put((m.name||'Diamond Hitters').toUpperCase(),x,330,118,acc);mark(x,660,560)}
+  map.needsUpdate=true;slM.color.set(base);trim.color.set(acc)};
  const frame=now=>{const b=el.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;fit(r,cam,el);cam.position.z=Math.max(5.9,5.1/cam.aspect);
-  if(!drag){spin+=vel;vel*=.94;spin*=.985}const p=((now-enter)/turn)*2*Math.PI-.7;g.rotation.y=(still?-.22:p-.5*Math.sin(p))+spin;g.scale.setScalar(still?1:mix(.93,1,out((now-enter)/1200)));r.render(s,cam)};
- const down=e=>{drag=true;px=e.clientX;el.setPointerCapture(e.pointerId);onDrag(true)},drift=e=>{if(drag){vel=(e.clientX-px)*.011;spin+=vel;px=e.clientX}},up=()=>{if(drag){drag=false;onDrag(false)}};
- el.style.touchAction='pan-y';el.style.cursor='grab';el.onpointerdown=down;el.onpointermove=drift;el.onpointerup=el.onpointercancel=up;
+  if(!drag){spin+=vel;vel*=.94;spin*=.985}const k=still?1:out((now-enter)/1500);g.rotation.y=mix(-3.4,-.22,k)+spin+(still?0:Math.sin(now/1700)*.13*k);g.scale.setScalar(mix(.93,1,k));r.render(s,cam)};
+ const down=e=>{drag=true;px=e.clientX;el.setPointerCapture(e.pointerId);onDrag(true)},turn=e=>{if(drag){vel=(e.clientX-px)*.011;spin+=vel;px=e.clientX}},up=()=>{if(drag){drag=false;onDrag(false)}};
+ el.style.touchAction='pan-y';el.style.cursor='grab';el.onpointerdown=down;el.onpointermove=turn;el.onpointerup=el.onpointercancel=up;
  return{frame,wear,dispose:close}}

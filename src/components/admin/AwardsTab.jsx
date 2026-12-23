@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Loader2, Trash2 } from '../icons.js'
+import { ArrowRight, Award, Loader2, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAwards } from '../../lib/useAwards.js'
@@ -55,7 +55,7 @@ export default function AwardsTab ({ tournaments, loading }) {
       <section>
         <div className="flex flex-wrap items-center justify-between gap-x-4 mb-3">
           <h2 className="dh-h2">Team awards</h2>
-          <Link to={`/awards?tournament=${tournament.id}`} className="dh-link min-h-[44px] text-sm">View public page</Link>
+          <Link to={`/awards?tournament=${tournament.id}`} className="dh-link min-h-[44px] text-sm">View public page <ArrowRight size={16} /></Link>
         </div>
         {loadingMatches && !matchError ? <SkeletonCards /> : places ? <Podium places={places} />
           : <EmptyState>The champion, runner-up and third place fill in on their own once this division's final is finished.</EmptyState>}
@@ -101,7 +101,7 @@ function MvpSuggestion ({ tournamentId, division }) {
   }, [tournamentId, division])
   if (!top.length) return null
   return (
-    <p className="rounded-[10px] bg-mist px-3.5 py-3 text-sm leading-[21px]">
+    <p className="rounded-[9px] bg-mist px-3.5 py-3 text-sm leading-[21px]">
       <b>MVP suggestion:</b> {top.slice(0, 3).map(p => `${p.player_name} (${p.team_name})`).join(', ')}{top.length > 3 && ` and ${top.length - 3} more`}, with {top[0].total} aces, kills and blocks in total{top.length > 1 && ' each'}.
     </p>
   )
