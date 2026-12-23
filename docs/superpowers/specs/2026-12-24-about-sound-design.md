@@ -6,7 +6,7 @@
 The effects are made in code with Web Audio, so there are no files to download or license.
 
 ## What it does
-- A "Sound on / Sound off" button stays in view through the scenes. It starts off, because browsers block sound until a tap.
+- A speaker icon button (no words) stays in view through the scenes. It starts off, because browsers block sound until a tap.
 - Turning it on at the top of the page replays the opening: whoosh, smash into the diamond, title swoosh.
 - Scrolling down the story plays a pass, a set and a spike as the ball is touched. Scrolling up, or jumping far, is silent.
 - It goes quiet when the scenes are off screen, the tab is hidden or the page is left.

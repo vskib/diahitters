@@ -142,10 +142,9 @@ export default function AboutPage () {
           {ready && !calm && (
             <div className="about-sound">
               <div className="dh-page flex justify-end">
-                <button type="button" role="switch" aria-checked={loud} onClick={toggleSound}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border border-white/60 bg-[#001a40cc] text-sm font-semibold hover:border-gold hover:text-gold">
-                  {loud ? <Volume size={20} /> : <VolumeOff size={20} />}
-                  <span>Sound <span aria-hidden="true">{loud ? 'on' : 'off'}</span></span>
+                <button type="button" role="switch" aria-checked={loud} aria-label="Sound" title={loud ? 'Turn sound off' : 'Turn sound on'} onClick={toggleSound}
+                  className="grid place-items-center w-11 h-11 rounded-[10px] border border-white/60 bg-[#001a40cc] hover:border-gold hover:text-gold">
+                  {loud ? <Volume size={22} /> : <VolumeOff size={22} />}
                 </button>
               </div>
             </div>
