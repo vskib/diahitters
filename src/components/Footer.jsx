@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from './icons.js'
 
-const LINKS = [['/history', 'Team history'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Photo credits']]
+const LINKS = [['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/credits', 'Photo credits']]
 
 export default function Footer () {
   return (
@@ -14,6 +14,9 @@ export default function Footer () {
               <Link key={to} to={to} className="inline-flex items-center min-h-[44px] hover:text-royal hover:underline">{label}</Link>
             ))}
           </nav>
+          <span className="text-xs sm:text-sm">
+            Developed by <a href="https://www.facebook.com/bikswonkenoon" target="_blank" rel="noreferrer" className="inline-flex items-center min-h-[44px] font-semibold hover:text-royal hover:underline">Kib</a>
+          </span>
         </div>
         <span className="flex items-center gap-[7px]">
           Already registered? <Link to="/status" className="dh-link min-h-[44px]">Check Status <ArrowRight size={18} /></Link>
