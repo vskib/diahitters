@@ -15,7 +15,7 @@ function view(box,alpha){const el=document.createElement('canvas');el.style.cssT
 function fit(r,cam,el){const w=el.clientWidth,h=el.clientHeight,p=r.getPixelRatio();if(el.width!=Math.floor(w*p)||el.height!=Math.floor(h*p)){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
 
 
-/** The court, net, gem and ball. `parts` holds the hero, story and members elements, whose scroll positions drive the camera. */
+/** The court, net, gem and ball. `parts` holds the hero and story elements, whose scroll positions drive the camera. */
 export function createArena(box,parts,{still,onStep}){let t0=performance.now(),step=0;
  const [r,s,el,close]=view(box,false),cam=new THREE.PerspectiveCamera(40,1,.1,120);
  r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;s.background=new THREE.Color(0x001a40);s.fog=new THREE.Fog(0x001a40,14,42);
@@ -65,7 +65,7 @@ export function createArena(box,parts,{still,onStep}){let t0=performance.now(),s
  class Rally extends THREE.Curve{getPoint(q){let i=0;while(i<3&&q>Q[i+1])i++;const k=clamp((q-Q[i])/(Q[i+1]-Q[i])),a=K[i],b=K[i+1];return new THREE.Vector3(mix(a[0],b[0],k),mix(a[1],b[1],k)+4*A[i]*k*(1-k),0)}getPointAt(q){return this.getPoint(q)}}
  const path=new Rally(),SEG=260,ribbon=()=>{const v=[],ix=[];for(let i=0;i<=SEG;i++){const c=path.getPoint(i/SEG),a=path.getPoint(Math.max(0,i-.5)/SEG),d=path.getPoint(Math.min(SEG,i+.5)/SEG).sub(a).normalize();for(let j=0;j<8;j++){const w=j*Math.PI/4,k=Math.cos(w)*.035;v.push(c.x-d.y*k,c.y+d.x*k,Math.sin(w)*.035);if(i<SEG){const m=i*8+j,n=i*8+(j+1)%8;ix.push(m,n,m+8,n,n+8,m+8)}}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);return g},trail=new THREE.Mesh(ribbon(),new THREE.MeshBasicMaterial({color:0xffd02e,transparent:true,opacity:.85}));s.add(trail);
  const look=new THREE.Vector3(),v1=new THREE.Vector3();
- const frame=now=>{const st=parts.story.getBoundingClientRect(),hh=parts.hero.offsetHeight,vh=innerHeight;if(parts.members.getBoundingClientRect().top<=0)return;
+ const frame=now=>{const st=parts.story.getBoundingClientRect(),hh=parts.hero.offsetHeight,vh=innerHeight;if(st.bottom<=0)return;
   fit(r,cam,el);const t=still?99:(now-t0)/1000,b=smooth(1-st.top/hh),q=still?1:clamp((-st.top-vh*.05)/(st.height-vh*1.35)),tall=cam.aspect<.95;
   // Gem
   const hit=1.5,gx=-6.5,gz=tall?0:1.45,gy=tall?2.62:2;facets.forEach((f,i)=>{const k=out((t-i*.022)/1.05);f.m.position.lerpVectors(f.from,f.mid,k);f.m.rotation.set((1-k)*f.r,(1-k)*f.r,0);f.m.material.opacity=.9*k});

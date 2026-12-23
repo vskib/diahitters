@@ -6,6 +6,9 @@ export const STORY = [
   { touch: 'The spike', about: 'Where the club is now', year: null, text: null }
 ]
 
+/** Set this to true to show the members section, with the 3D jersey, on the About page. */
+export const SHOW_MEMBERS = false
+
 /** Until the real roster is in, there is one entry for each position. Add as many members as you like. */
 export const MEMBERS = [
   { role: 'Setter', name: null, number: null, since: null },

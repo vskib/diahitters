@@ -48,6 +48,7 @@ Champion, runner-up and third place come from the bracket and work without it.
 ## About page
 
 `/about` introduces the club. Fill in the story and the members in `src/about/club.js`; anything left `null` shows as "Coming soon".
+The members section is hidden for now. Set `SHOW_MEMBERS` to `true` in the same file to show it.
 The 3D scenes are in `src/about/scene.js` and load only on that page.
 
 ## Start time and player limit

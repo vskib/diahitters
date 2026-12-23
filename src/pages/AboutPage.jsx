@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowDown, ArrowLeft, ArrowRight, History, Pause, Play, RotateCcw, Shirt as ShirtIcon, Users } from '../components/icons.js'
 import Logo from '../components/Logo.jsx'
-import { DUTIES, MEMBERS, STORY } from '../about/club.js'
+import { DUTIES, MEMBERS, SHOW_MEMBERS, STORY } from '../about/club.js'
 import '../about/about.css'
 
 const SOON = 'Coming soon'
@@ -59,13 +59,13 @@ export default function AboutPage () {
       document.fonts.load('italic 900 40px "Barlow Semi Condensed"').catch(() => {})
     ]).then(([scene]) => {
       if (gone) return
-      arena.current = scene.createArena(arenaBox.current, { hero: hero.current, story: story.current, members: members.current }, { still: calm, onStep: setStep })
-      jersey.current = scene.createJersey(jerseyBox.current, { still: calm, onDrag: setDragging })
+      arena.current = scene.createArena(arenaBox.current, { hero: hero.current, story: story.current }, { still: calm, onStep: setStep })
+      if (SHOW_MEMBERS) jersey.current = scene.createJersey(jerseyBox.current, { still: calm, onDrag: setDragging })
       setReady(true)
       if (!late) slam()
       const loop = now => {
         arena.current.frame(now)
-        jersey.current.frame(now)
+        jersey.current?.frame(now)
         raf = requestAnimationFrame(loop)
       }
       raf = requestAnimationFrame(loop)
@@ -78,7 +78,7 @@ export default function AboutPage () {
     })
 
     const watcher = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.3 })
-    watcher.observe(members.current)
+    if (SHOW_MEMBERS) watcher.observe(members.current)
     return () => {
       gone = true
       clearTimeout(giveUp)
@@ -124,13 +124,15 @@ export default function AboutPage () {
               <h1 ref={title} className={`dh-heading !font-black mt-2.5 md:mt-4 about-title ${waiting ? 'waiting' : ''}`}>
                 <span>Diamond</span><span className="text-gold">Hitters</span>
               </h1>
-              <p className="mt-[17px] md:mt-[26px] text-[15px] leading-[21px] md:text-[17px] md:leading-6 font-semibold max-w-[36ch]">Meet the team behind the tournaments, and how it all started.</p>
+              <p className="mt-[17px] md:mt-[26px] text-[15px] leading-[21px] md:text-[17px] md:leading-6 font-semibold max-w-[36ch]">The club behind the tournaments, and how it all started.</p>
               <div className="mt-[22px] md:mt-[34px] flex flex-col md:flex-row gap-3 md:gap-4">
                 <Link to="/register" className={GOLD}>Register Your Team <ArrowRight size={21} /></Link>
-                <button type="button" className={GHOST}
-                  onClick={() => members.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })}>
-                  Meet the members <ArrowDown size={21} />
-                </button>
+                {SHOW_MEMBERS && (
+                  <button type="button" className={GHOST}
+                    onClick={() => members.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' })}>
+                    Meet the members <ArrowDown size={21} />
+                  </button>
+                )}
               </div>
               {!calm && !no3d && (
                 <button type="button" onClick={replay}
@@ -161,51 +163,53 @@ export default function AboutPage () {
         </div>
       </div>
 
-      <section ref={members} className="about-members bg-paper text-ink scroll-mt-16 xl:scroll-mt-20 pt-9 sm:pt-12 pb-10 sm:pb-14">
-        <div className="dh-page">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 mb-[19px] sm:mb-[22px]">
-            <div>
-              <p className="dh-eyebrow text-royal"><Users size={21} /> Our team</p>
-              <h2 className={`${HEADING} mt-1`}>The members</h2>
+      {SHOW_MEMBERS && (
+        <section ref={members} className="about-members bg-paper text-ink scroll-mt-16 xl:scroll-mt-20 pt-9 sm:pt-12 pb-10 sm:pb-14">
+          <div className="dh-page">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 mb-[19px] sm:mb-[22px]">
+              <div>
+                <p className="dh-eyebrow text-royal"><Users size={21} /> Our team</p>
+                <h2 className={`${HEADING} mt-1`}>The members</h2>
+              </div>
+              <p className="about-hint text-sm leading-[22px] font-medium text-muted">Drag the jersey to turn it around.</p>
             </div>
-            <p className="about-hint text-sm leading-[22px] font-medium text-muted">Drag the jersey to turn it around.</p>
-          </div>
 
-          <div className={`dh-card overflow-hidden grid md:grid-cols-[1.15fr_1fr] [&>*]:min-w-0 ${no3d ? 'md:!grid-cols-1' : ''} ${leaving ? 'about-out' : ''}`}>
-            <div className="about-stage border-b-4 md:border-b-0 md:border-r-4 border-gold">
-              <div ref={jerseyBox} className="about-jersey about-fade" aria-hidden="true" />
-            </div>
-            <div className="self-center px-[18px] py-6 sm:p-9">
-              {member.number != null && (
-                <p className="about-fade dh-heading !font-black text-royal text-[clamp(64px,8vw,104px)] !leading-[.9]" style={{ '--wait': '.15s' }}>{member.number}</p>
-              )}
-              <h3 className="about-fade dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px] break-words" style={{ '--wait': '.3s' }}>{member.name || SOON}</h3>
-              <p className="about-fade flex items-center gap-2 mt-1.5 text-[17px] leading-6 font-bold text-royal" style={{ '--wait': '.65s' }}><ShirtIcon size={20} className="shrink-0" /> {member.role}</p>
-              <p className="about-fade mt-3 text-[15px] leading-6 text-muted max-w-[42ch] min-h-[3.2em]" style={{ '--wait': '.95s' }}>
-                {DUTIES[member.role]}{member.since && ` Member since ${member.since}.`}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                <button type="button" className="dh-btn-outline !px-4" onClick={() => pick(at - 1)}><ArrowLeft size={18} /> Previous</button>
-                <button type="button" className="dh-btn-outline !px-4" onClick={() => pick(at + 1)}>Next <ArrowRight size={18} /></button>
-                <button type="button" className="dh-btn-soft !px-4" onClick={() => setPlaying(!playing)}>
-                  {playing ? <><Pause size={18} /> Pause</> : <><Play size={18} /> Play all</>}
-                </button>
+            <div className={`dh-card overflow-hidden grid md:grid-cols-[1.15fr_1fr] [&>*]:min-w-0 ${no3d ? 'md:!grid-cols-1' : ''} ${leaving ? 'about-out' : ''}`}>
+              <div className="about-stage border-b-4 md:border-b-0 md:border-r-4 border-gold">
+                <div ref={jerseyBox} className="about-jersey about-fade" aria-hidden="true" />
+              </div>
+              <div className="self-center px-[18px] py-6 sm:p-9">
+                {member.number != null && (
+                  <p className="about-fade dh-heading !font-black text-royal text-[clamp(64px,8vw,104px)] !leading-[.9]" style={{ '--wait': '.15s' }}>{member.number}</p>
+                )}
+                <h3 className="about-fade dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px] break-words" style={{ '--wait': '.3s' }}>{member.name || SOON}</h3>
+                <p className="about-fade flex items-center gap-2 mt-1.5 text-[17px] leading-6 font-bold text-royal" style={{ '--wait': '.65s' }}><ShirtIcon size={20} className="shrink-0" /> {member.role}</p>
+                <p className="about-fade mt-3 text-[15px] leading-6 text-muted max-w-[42ch] min-h-[3.2em]" style={{ '--wait': '.95s' }}>
+                  {DUTIES[member.role]}{member.since && ` Member since ${member.since}.`}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <button type="button" className="dh-btn-outline !px-4" onClick={() => pick(at - 1)}><ArrowLeft size={18} /> Previous</button>
+                  <button type="button" className="dh-btn-outline !px-4" onClick={() => pick(at + 1)}>Next <ArrowRight size={18} /></button>
+                  <button type="button" className="dh-btn-soft !px-4" onClick={() => setPlaying(!playing)}>
+                    {playing ? <><Pause size={18} /> Pause</> : <><Play size={18} /> Play all</>}
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="mt-4 flex gap-2.5 overflow-x-auto p-1 pb-3">
-            {MEMBERS.map((m, i) => (
-              <button key={i} type="button" aria-current={i === at} onClick={() => pick(i)}
-                className={`flex-[1_0_112px] px-2 py-3 rounded-[9px] border text-[13px] sm:text-sm font-semibold ${
-                  i === at ? 'border-royal bg-mist ring-1 ring-inset ring-royal' : 'border-field bg-white hover:border-royal'}`}>
-                <Shirt member={m} />
-                {m.name || m.role}
-              </button>
-            ))}
+            <div className="mt-4 flex gap-2.5 overflow-x-auto p-1 pb-3">
+              {MEMBERS.map((m, i) => (
+                <button key={i} type="button" aria-current={i === at} onClick={() => pick(i)}
+                  className={`flex-[1_0_112px] px-2 py-3 rounded-[9px] border text-[13px] sm:text-sm font-semibold ${
+                    i === at ? 'border-royal bg-mist ring-1 ring-inset ring-royal' : 'border-field bg-white hover:border-royal'}`}>
+                  <Shirt member={m} />
+                  {m.name || m.role}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   )
 }
