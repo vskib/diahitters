@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award, CreditCard, ClipboardPen, GitMerge, Megaphone, Plus, Shuffle, Trophy, Users } from 'lucide-react'
+import { ArrowRight, Award, ClipboardPen, CreditCard, GitMerge, Megaphone, Menu, Plus, Shuffle, Trophy, Users, X } from 'lucide-react'
 import { useTournaments } from '../lib/useTournaments.js'
 import { hasTeams } from '../utils/format.js'
 import AnnouncementsTab from '../components/admin/AnnouncementsTab.jsx'
@@ -31,6 +31,8 @@ const GROUPS = [
   ]]
 ]
 const TABS = GROUPS.flatMap(([, tabs]) => tabs)
+// The sections in the bar on phones, with names short enough to fit. The rest are under More.
+const BAR = [['payments', 'Payments'], ['teams', 'Teams'], ['bracket', 'Bracket'], ['news', 'News']]
 
 export default function AdminDashboard () {
   // The section is part of the address, so refreshing and the Back button keep your place.
@@ -41,8 +43,9 @@ export default function AdminDashboard () {
   const { tournaments, loading, error, reload } = useTournaments()
 
   return (
-    <div className="dh-page !max-w-[1560px] pt-[19px] pb-10 sm:pt-8 sm:pb-14 xl:grid xl:grid-cols-[262px_minmax(0,1fr)] gap-8 items-start">
+    <div className="dh-page !max-w-[1560px] pt-[19px] pb-28 sm:pt-8 xl:pb-14 xl:grid xl:grid-cols-[262px_minmax(0,1fr)] gap-8 items-start">
       <SideMenu tab={tab} onChange={setTab} />
+      <BottomBar tab={tab} onChange={setTab} />
       <div className="min-w-0">
         <PageTitle aside={
           <div className="flex flex-wrap w-full sm:w-auto gap-2.5 sm:gap-3">
@@ -52,14 +55,6 @@ export default function AdminDashboard () {
         }>
           {label}
         </PageTitle>
-        <label className="xl:hidden block mb-5">
-          <span className="dh-label">Section</span>
-          <select className="dh-input !font-semibold" value={tab} onChange={e => setTab(e.target.value)}>
-            {GROUPS.map(([title, tabs]) => (
-              <optgroup key={title} label={title}>{tabs.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}</optgroup>
-            ))}
-          </select>
-        </label>
         {error && <div className="mb-5"><ErrorNote>{error}</ErrorNote></div>}
 
         {tab === 'payments' && <PaymentsTab tournaments={tournaments.filter(hasTeams)} />}
@@ -83,7 +78,7 @@ export default function AdminDashboard () {
   )
 }
 
-/** Every section at once on laptops. Smaller screens get a menu above the page instead. */
+/** Every section at once on laptops. Smaller screens get BottomBar instead. */
 function SideMenu ({ tab, onChange }) {
   return (
     <nav aria-label="Dashboard" className="hidden xl:block sticky top-[100px] dh-card p-3 space-y-4">
@@ -100,5 +95,50 @@ function SideMenu ({ tab, onChange }) {
         </div>
       ))}
     </nav>
+  )
+}
+
+/** The dashboard's menu on phones and tablets, within reach of the thumb. */
+function BottomBar ({ tab, onChange }) {
+  const sheet = useRef(null)
+  const go = value => { sheet.current.close(); onChange(value) }
+  const items = BAR.map(([value, short]) => ({ ...TABS.find(t => t.value === value), short }))
+  const rest = TABS.filter(t => !items.some(i => i.value === t.value))
+  const item = active => `relative flex flex-col items-center justify-center gap-1 min-h-[60px] text-xs leading-4 max-[339px]:text-[10px] ${
+    active ? 'text-royal font-bold' : 'text-muted font-semibold'}`
+  const mark = <span aria-hidden="true" className="absolute top-0 inset-x-3 h-[3px] rounded-b bg-gold" />
+  const inMore = rest.some(t => t.value === tab)
+
+  return (
+    <>
+      <nav aria-label="Dashboard" className="xl:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-line shadow-[0_-4px_16px_rgba(0,19,46,.08)] dh-safe-bottom">
+        <div className="grid grid-cols-5 max-w-[640px] mx-auto">
+          {items.map(({ value, short, icon: Icon }) => (
+            <button key={value} type="button" aria-current={value === tab ? 'page' : undefined} onClick={() => go(value)} className={item(value === tab)}>
+              {value === tab && mark}<Icon size={22} /> {short}
+            </button>
+          ))}
+          <button type="button" aria-haspopup="dialog" aria-current={inMore ? 'page' : undefined} onClick={() => sheet.current.showModal()} className={item(inMore)}>
+            {inMore && mark}<Menu size={22} /> More
+          </button>
+        </div>
+      </nav>
+      <dialog ref={sheet} aria-label="More sections" onClick={e => { if (e.target === sheet.current) sheet.current.close() }}
+        className="xl:hidden mt-auto mb-0 mx-auto w-full max-w-[640px] rounded-t-2xl bg-white text-ink dh-safe-bottom backdrop:bg-midnight/70">
+        <div className="p-3">
+          <div className="flex items-center justify-between pl-3 mb-1">
+            <h2 className="text-[19px] leading-[26px] font-bold">More</h2>
+            <button type="button" aria-label="Close" onClick={() => sheet.current.close()} className="dh-icon-btn"><X size={22} /></button>
+          </div>
+          {rest.map(({ value, label, icon: Icon }) => (
+            <button key={value} type="button" aria-current={value === tab ? 'page' : undefined} onClick={() => go(value)}
+              className={`flex items-center gap-3 w-full min-h-[52px] px-3 rounded-[9px] text-left text-base ${
+                value === tab ? 'bg-royal text-white font-bold' : 'font-semibold hover:bg-mist'}`}>
+              <Icon size={21} className="shrink-0" /> {label}
+            </button>
+          ))}
+        </div>
+      </dialog>
+    </>
   )
 }
