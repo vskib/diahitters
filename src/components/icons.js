@@ -75,6 +75,8 @@ export {
   IoTrophyOutline as Trophy,
   IoTvOutline as Monitor,
   IoUnlinkOutline as Unlink,
+  IoVolumeHighOutline as Volume,
+  IoVolumeMuteOutline as VolumeOff,
   IoWalletOutline as Wallet
 } from 'react-icons/io5'
 

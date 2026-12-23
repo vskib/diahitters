@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowLeft, ArrowRight, History, Pause, Play, RotateCcw, Shirt as ShirtIcon, Users } from '../components/icons.js'
+import { ArrowDown, ArrowLeft, ArrowRight, History, Pause, Play, RotateCcw, Shirt as ShirtIcon, Users, Volume, VolumeOff } from '../components/icons.js'
 import Logo from '../components/Logo.jsx'
 import { DUTIES, MEMBERS, SHOW_MEMBERS, STORY } from '../about/club.js'
+import { createSound } from '../about/sound.js'
 import '../about/about.css'
 
 const SOON = 'Coming soon'
@@ -26,7 +27,9 @@ export default function AboutPage () {
   const [seen, setSeen] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [ready, setReady] = useState(false)
+  const [loud, setLoud] = useState(false)
 
+  const scenes = useRef(null)
   const hero = useRef(null)
   const title = useRef(null)
   const story = useRef(null)
@@ -35,6 +38,7 @@ export default function AboutPage () {
   const jerseyBox = useRef(null)
   const arena = useRef(null)
   const jersey = useRef(null)
+  const sound = useRef(null)
   const fade = useRef(0)
 
   // The title slides in as the ball hits the diamond.
@@ -48,10 +52,24 @@ export default function AboutPage () {
   }
   const replay = () => { arena.current?.replay(); slam() }
 
+  // Turning the sound on at the top replays the opening, which nobody could have heard yet.
+  const toggleSound = async () => {
+    const next = !loud
+    setLoud(next)
+    try {
+      await sound.current.turn(next)
+      if (next && hero.current?.getBoundingClientRect().bottom > window.innerHeight / 2) replay()
+    } catch (error) {
+      console.warn('The sound could not start.', error)
+      setLoud(false)
+    }
+  }
+
   useEffect(() => {
     let gone = false
     let raf = 0
     let late = false
+    sound.current = createSound()
     // On a slow connection, show the title rather than keep people waiting for the 3D.
     const giveUp = setTimeout(() => { late = true; setWaiting(false) }, 2500)
     Promise.all([
@@ -59,7 +77,7 @@ export default function AboutPage () {
       document.fonts.load('italic 900 40px "Barlow Semi Condensed"').catch(() => {})
     ]).then(([scene]) => {
       if (gone) return
-      arena.current = scene.createArena(arenaBox.current, { hero: hero.current, story: story.current }, { still: calm, onStep: setStep })
+      arena.current = scene.createArena(arenaBox.current, { hero: hero.current, story: story.current }, { still: calm, onStep: setStep, onCue: name => sound.current?.play(name) })
       if (SHOW_MEMBERS) jersey.current = scene.createJersey(jerseyBox.current, { still: calm, onDrag: setDragging })
       setReady(true)
       if (!late) slam()
@@ -79,12 +97,17 @@ export default function AboutPage () {
 
     const watcher = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.3 })
     if (SHOW_MEMBERS) watcher.observe(members.current)
+    const listener = new IntersectionObserver(([entry]) => sound.current?.show(entry.isIntersecting))
+    listener.observe(scenes.current)
     return () => {
       gone = true
       clearTimeout(giveUp)
       clearTimeout(fade.current)
       cancelAnimationFrame(raf)
       watcher.disconnect()
+      listener.disconnect()
+      sound.current.dispose()
+      sound.current = null
       arena.current?.dispose()
       jersey.current?.dispose()
       arena.current = jersey.current = null
@@ -113,9 +136,20 @@ export default function AboutPage () {
 
   return (
     <div className={`about ${calm || no3d ? 'about-flat' : ''} ${no3d ? 'about-no3d' : ''}`}>
-      <div className="relative">
+      <div ref={scenes} className="relative">
         <div ref={arenaBox} className="about-arena" aria-hidden="true" />
         <div className="about-over">
+          {ready && !calm && (
+            <div className="about-sound">
+              <div className="dh-page flex justify-end">
+                <button type="button" role="switch" aria-checked={loud} onClick={toggleSound}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-3.5 rounded-[10px] border border-white/60 bg-[#001a40cc] text-sm font-semibold hover:border-gold hover:text-gold">
+                  {loud ? <Volume size={20} /> : <VolumeOff size={20} />}
+                  <span>Sound <span aria-hidden="true">{loud ? 'on' : 'off'}</span></span>
+                </button>
+              </div>
+            </div>
+          )}
           <section ref={hero} className="about-hero">
             <div className="dh-page relative pb-7 md:pb-12">
               <div className="flex items-center gap-[9px] md:gap-3 text-[11px] leading-4 md:text-[13px] md:leading-5 font-bold uppercase tracking-[0.15em]">

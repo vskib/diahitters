@@ -3,6 +3,9 @@
 .about-arena { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
 .about-over { position: relative; margin-top: -100vh; margin-top: -100lvh; }
 
+/* Stays under the header while the scenes scroll, without taking up space. */
+.about-sound { position: sticky; top: calc(76px + env(safe-area-inset-top)); z-index: 10; height: 0; }
+
 .about-hero { height: calc(100vh - 64px); height: calc(100svh - 64px); min-height: 560px; display: flex; flex-direction: column; justify-content: center;
   background: linear-gradient(90deg, #001a40d9, #001a4066 45%, transparent 62%); }
 .about-title { font-size: clamp(56px, 8vw, 112px); line-height: 1; text-shadow: 0 6px 30px #0009; }
@@ -24,7 +27,7 @@
 .about-fade { transition: opacity .7s var(--wait, 0s); }
 .about-out .about-fade { opacity: 0; transition: opacity .4s; }
 
-@media (min-width: 1280px) { .about-hero { height: calc(100vh - 80px); height: calc(100svh - 80px); } }
+@media (min-width: 1280px) { .about-sound { top: calc(96px + env(safe-area-inset-top)); } .about-hero { height: calc(100vh - 80px); height: calc(100svh - 80px); } }
 @media (max-width: 820px) {
   .about-hero { justify-content: flex-end; background: linear-gradient(transparent 45%, #001a40d9 70%); }
   .about-title { font-size: clamp(48px, 16vw, 92px); }

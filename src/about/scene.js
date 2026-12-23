@@ -1,5 +1,6 @@
 // The About page's 3D scenes. Loaded only by that page, because three.js is large.
 import * as THREE from 'three'
+import { HIT, OPENING, RALLY, TOUCHES, passed } from './cues.js'
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const mix=(a,b,t)=>a+(b-a)*t
@@ -15,8 +16,8 @@ function view(box,alpha){const el=document.createElement('canvas');el.style.cssT
 function fit(r,cam,el){const w=el.clientWidth,h=el.clientHeight,p=r.getPixelRatio();if(el.width!=Math.floor(w*p)||el.height!=Math.floor(h*p)){r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}
 
 
-/** The court, net, gem and ball. `parts` holds the hero and story elements, whose scroll positions drive the camera. */
-export function createArena(box,parts,{still,onStep}){let t0=performance.now(),step=0;
+/** The court, net, gem and ball. `parts` holds the hero and story elements, whose scroll positions drive the camera. `onCue` hears each moment that has a sound. */
+export function createArena(box,parts,{still,onStep,onCue}){let t0=performance.now(),step=0,lastT=null,lastQ=null;
  const [r,s,el,close]=view(box,false),cam=new THREE.PerspectiveCamera(40,1,.1,120);
  r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;s.background=new THREE.Color(0x001a40);s.fog=new THREE.Fog(0x001a40,14,42);
  s.add(new THREE.HemisphereLight(0x9dbfff,0x0a1c40,.55));
@@ -61,14 +62,14 @@ export function createArena(box,parts,{still,onStep}){let t0=performance.now(),s
   gem.add(m);const a=i*2.4;return{m,mid,from:new THREE.Vector3(Math.cos(a)*5,Math.sin(i*1.7)*3.5,Math.sin(a)*5),r:i%2?4:-4}});
  const flash=new THREE.PointLight(0xfff0c0,0,9,1);s.add(flash);
  // Rally path: pass, set, spike
- const K=[[-7.6,4.6],[-6.6,.75],[-3.2,2.3],[-1,3.4],[5.6,.3]],Q=[0,.1,.42,.74,1],A=[0,1.9,1.5,0];
+ const K=[[-7.6,4.6],[-6.6,.75],[-3.2,2.3],[-1,3.4],[5.6,.3]],Q=[0,...TOUCHES,1],A=[0,1.9,1.5,0];
  class Rally extends THREE.Curve{getPoint(q){let i=0;while(i<3&&q>Q[i+1])i++;const k=clamp((q-Q[i])/(Q[i+1]-Q[i])),a=K[i],b=K[i+1];return new THREE.Vector3(mix(a[0],b[0],k),mix(a[1],b[1],k)+4*A[i]*k*(1-k),0)}getPointAt(q){return this.getPoint(q)}}
  const path=new Rally(),SEG=260,ribbon=()=>{const v=[],ix=[];for(let i=0;i<=SEG;i++){const c=path.getPoint(i/SEG),a=path.getPoint(Math.max(0,i-.5)/SEG),d=path.getPoint(Math.min(SEG,i+.5)/SEG).sub(a).normalize();for(let j=0;j<8;j++){const w=j*Math.PI/4,k=Math.cos(w)*.035;v.push(c.x-d.y*k,c.y+d.x*k,Math.sin(w)*.035);if(i<SEG){const m=i*8+j,n=i*8+(j+1)%8;ix.push(m,n,m+8,n,n+8,m+8)}}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);return g},trail=new THREE.Mesh(ribbon(),new THREE.MeshBasicMaterial({color:0xffd02e,transparent:true,opacity:.85}));s.add(trail);
  const look=new THREE.Vector3(),v1=new THREE.Vector3();
  const frame=now=>{const st=parts.story.getBoundingClientRect(),hh=parts.hero.offsetHeight,vh=innerHeight;if(st.bottom<=0)return;
   fit(r,cam,el);const t=still?99:(now-t0)/1000,b=smooth(1-st.top/hh),q=still?1:clamp((-st.top-vh*.05)/(st.height-vh*1.35)),tall=cam.aspect<.95;
   // Gem
-  const hit=1.5,gx=-6.5,gz=tall?0:1.45,gy=tall?2.62:2;facets.forEach((f,i)=>{const k=out((t-i*.022)/1.05);f.m.position.lerpVectors(f.from,f.mid,k);f.m.rotation.set((1-k)*f.r,(1-k)*f.r,0);f.m.material.opacity=.9*k});
+  const hit=HIT,gx=-6.5,gz=tall?0:1.45,gy=tall?2.62:2;facets.forEach((f,i)=>{const k=out((t-i*.022)/1.05);f.m.position.lerpVectors(f.from,f.mid,k);f.m.rotation.set((1-k)*f.r,(1-k)*f.r,0);f.m.material.opacity=.9*k});
   const since=t-hit,kick=since>0?Math.exp(-since*3.2):0;gem.scale.setScalar(tall?.5:1);gem.position.set(gx+kick*Math.sin(since*11)*.35,gy+(still?0:Math.sin(now/1100)*.05)+b*7,gz);gem.rotation.set(0,(still?.3:now/5200)+(since>0?(1-Math.exp(-since*2))*4:0),-.2);gem.visible=b<.98;
   flash.position.set(gx-1.2,gy,gz);flash.intensity=since>0?28*Math.exp(-since*6)*(1-b):0;
   // Ball
@@ -78,8 +79,9 @@ export function createArena(box,parts,{still,onStep}){let t0=performance.now(),s
   // Camera: from behind the end line round to the side of the court
   const dist=tall?13.5:11.5,cx=mix(-4.6,.6,smooth(q*1.05)),fx=tall?p.x+.3:cx;
   cam.position.set(mix(-11.5,fx,b),mix(1.75,3,b),mix(0,dist,b)+Math.sin(b*Math.PI)*2);look.set(mix(-6.5,fx,b),mix(tall?1.75:1.85,tall?1.35:1.5,b),0);cam.lookAt(look);
+  if(!still){for(const cue of[...(b<.5?passed(OPENING,lastT,t):[]),...passed(RALLY,lastQ,q)])onCue(cue);lastT=t;lastQ=q}
   const n=q<.4?0:q<.74?1:2;if(n!==step){step=n;onStep(n)}
-  r.render(s,cam)};return{frame,replay:()=>{t0=performance.now()},dispose:close}}
+  r.render(s,cam)};return{frame,replay:()=>{t0=performance.now();lastT=0},dispose:close}}
 
 /** A jersey shaped as if worn. `wear` prints a member on it, and dragging turns it. */
 export function createJersey(box,{still,onDrag}){let spin=0,vel=0,enter=0,drag=false,px=0;
