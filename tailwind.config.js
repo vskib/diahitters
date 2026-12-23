@@ -20,7 +20,8 @@ export default {
       },
       fontFamily: {
         display: ['"Barlow Semi Condensed"', 'Impact', 'sans-serif'],
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+        // -apple-system is San Francisco. Only Apple devices know that name; the rest use Inter.
+        sans: ['-apple-system', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
       }
     }
   },
