@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from '../components/icons.js'
+import { ArrowDown, ArrowRight, RotateCcw } from '../components/icons.js'
 import { DUTIES, MEMBERS, STORY } from '../about/club.js'
 import '../about/about.css'
 
 const SOON = 'Coming soon'
-const HOLD = 4800 // How long each member stays up, in ms.
+const HOLD = 6500 // How long each member stays up, in ms. The jersey turns once in this time.
 const FADE = 420
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -16,7 +16,6 @@ export default function AboutPage () {
   const [step, setStep] = useState(0)
   const [at, setAt] = useState(0)
   const [leaving, setLeaving] = useState(false)
-  const [playing, setPlaying] = useState(!calm)
   const [seen, setSeen] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [ready, setReady] = useState(false)
@@ -54,7 +53,7 @@ export default function AboutPage () {
     ]).then(([scene]) => {
       if (gone) return
       arena.current = scene.createArena(arenaBox.current, { hero: hero.current, story: story.current, members: members.current }, { still: calm, onStep: setStep })
-      jersey.current = scene.createJersey(jerseyBox.current, { still: calm, onDrag: setDragging })
+      jersey.current = scene.createJersey(jerseyBox.current, { still: calm, turn: HOLD, onDrag: setDragging })
       setReady(true)
       if (!late) slam()
       const loop = now => {
@@ -95,13 +94,12 @@ export default function AboutPage () {
       setLeaving(false)
     }, calm ? 0 : FADE)
   }
-  const pick = next => { setPlaying(false); show(next) }
 
   useEffect(() => {
-    if (!playing || !seen || dragging) return
+    if (calm || !seen || dragging) return
     const timer = setTimeout(() => show(at + 1), HOLD)
     return () => clearTimeout(timer)
-  }, [playing, seen, dragging, at])
+  }, [seen, dragging, at])
 
   const member = MEMBERS[at]
 
@@ -167,17 +165,12 @@ export default function AboutPage () {
               <p className="about-fade mt-3 md:text-lg max-w-[42ch] min-h-[3.2em]" style={{ '--wait': '.95s' }}>
                 {DUTIES[member.role]}{member.since && ` Member since ${member.since}.`}
               </p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                <button type="button" className="dh-btn-ghost max-sm:px-3.5 max-sm:gap-1.5" onClick={() => pick(at - 1)}><ArrowLeft size={19} /> Previous</button>
-                <button type="button" className="dh-btn-ghost max-sm:px-3.5 max-sm:gap-1.5" onClick={() => pick(at + 1)}>Next <ArrowRight size={19} /></button>
-                <button type="button" className="dh-btn-ghost max-sm:px-3.5 max-sm:gap-1.5" onClick={() => setPlaying(!playing)}>{playing ? <><Pause size={18} /> Pause</> : <><Play size={18} /> Play all</>}</button>
-              </div>
             </div>
           </div>
 
           <div className="mt-6 flex gap-2 overflow-x-auto p-1 pb-3">
             {MEMBERS.map((m, i) => (
-              <button key={i} type="button" aria-current={i === at} onClick={() => pick(i)}
+              <button key={i} type="button" aria-current={i === at} onClick={() => show(i)}
                 className={`flex-[1_0_92px] p-2 border-b-4 text-sm font-semibold transition-opacity hover:opacity-100 ${i === at ? 'border-gold' : 'border-transparent opacity-70'}`}>
                 <Shirt member={m} />
                 {m.name || m.role}
@@ -204,9 +197,10 @@ function Shirt ({ member }) {
   const libero = member.role === 'Libero'
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="block w-14 mx-auto mb-1">
-      <path d="M34 7Q50 18 66 7L94 22 85 46 75 41V95H25V41L15 46 6 22Z" fill={libero ? '#f6c31c' : '#1a62d6'} />
+      <path d="M34 7Q50 18 66 7L94 22 85 46 75 41V95H25V41L15 46 6 22Z" fill={libero ? '#f4731c' : '#ffc81c'} />
+      <path d="M22 13 6 22 15 46 25 41ZM78 13 94 22 85 46 75 41ZM25 95V66L50 95ZM75 95V66L50 95Z" fill="#1238a8" />
       {member.number != null && (
-        <text x="49" y="76" textAnchor="middle" fontSize="46" className="font-display italic font-black" fill={libero ? '#001a40' : '#fff'}>{member.number}</text>
+        <text x="49" y="76" textAnchor="middle" fontSize="46" className="font-display italic font-black" fill="#0b1f66">{member.number}</text>
       )}
     </svg>
   )

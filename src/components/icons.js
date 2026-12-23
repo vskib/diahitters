@@ -47,7 +47,6 @@ export {
   IoMenuOutline as Menu,
   IoOpenOutline as ExternalLink,
   IoOptionsOutline as SlidersHorizontal,
-  IoPauseOutline as Pause,
   IoPencilOutline as Pencil,
   IoPeopleOutline as Users,
   IoPersonAddOutline as UserPlus,
