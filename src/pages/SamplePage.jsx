@@ -33,6 +33,9 @@ export default function SamplePage () {
         <span className="flex items-center gap-2"><MapPin size={18} className="shrink-0 text-royal" /> {tournament.venue}</span>
         <span className="flex items-center gap-2"><Trophy size={18} className="shrink-0 text-royal" /> {typeLabel(tournament)} · {divisionLabel(tournament.divisions[0])} · {tournament.format}</span>
       </div>
+      <p className="mb-3 text-sm leading-[22px] text-muted">
+        <b className="font-semibold text-ink">Note:</b> Tournaments and ODLs both work for men's, women's and mixed divisions. The format, scoring and other rules depend on what the organizers set for each event.
+      </p>
       <Tabs value={tab} onChange={setTab} tabs={[
         { value: 'bracket', label: 'Bracket', icon: Trophy },
         { value: 'awards', label: 'Awards', icon: Award }
