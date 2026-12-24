@@ -1,9 +1,28 @@
 // Every icon in the app comes from here, so the set can be changed in one place.
 // They are Ionicons, which look like the iOS ones. Apple's own SF Symbols can't be used on websites.
 import {
-  IoCardOutline, IoCard, IoCreateOutline, IoCreate, IoGitNetworkOutline, IoGitNetwork, IoMegaphoneOutline, IoMegaphone,
-  IoPeopleOutline, IoPeople, IoRibbonOutline, IoRibbon, IoShuffleOutline, IoShuffle, IoTimeOutline, IoTime,
-  IoTrophyOutline, IoTrophy, IoWalletOutline, IoWallet, IoCheckmarkCircleOutline, IoCheckmarkCircle
+  IoCardOutline,
+  IoCard,
+  IoCreateOutline,
+  IoCreate,
+  IoGitNetworkOutline,
+  IoGitNetwork,
+  IoMegaphoneOutline,
+  IoMegaphone,
+  IoPeopleOutline,
+  IoPeople,
+  IoRibbonOutline,
+  IoRibbon,
+  IoShuffleOutline,
+  IoShuffle,
+  IoTimeOutline,
+  IoTime,
+  IoTrophyOutline,
+  IoTrophy,
+  IoWalletOutline,
+  IoWallet,
+  IoCheckmarkCircleOutline,
+  IoCheckmarkCircle
 } from 'react-icons/io5'
 
 export {
@@ -80,15 +99,20 @@ export {
   IoWalletOutline as Wallet
 } from 'react-icons/io5'
 
-// Ionicons has no court, and its spinner is not the spoked iOS one.
 export { Columns3, Loader as Loader2 } from 'lucide-react'
 
 const FILLED = new Map([
-  [IoCardOutline, IoCard], [IoCheckmarkCircleOutline, IoCheckmarkCircle], [IoCreateOutline, IoCreate],
-  [IoGitNetworkOutline, IoGitNetwork], [IoMegaphoneOutline, IoMegaphone], [IoPeopleOutline, IoPeople],
-  [IoRibbonOutline, IoRibbon], [IoShuffleOutline, IoShuffle], [IoTimeOutline, IoTime],
-  [IoTrophyOutline, IoTrophy], [IoWalletOutline, IoWallet]
+  [IoCardOutline, IoCard],
+  [IoCheckmarkCircleOutline, IoCheckmarkCircle],
+  [IoCreateOutline, IoCreate],
+  [IoGitNetworkOutline, IoGitNetwork],
+  [IoMegaphoneOutline, IoMegaphone],
+  [IoPeopleOutline, IoPeople],
+  [IoRibbonOutline, IoRibbon],
+  [IoShuffleOutline, IoShuffle],
+  [IoTimeOutline, IoTime],
+  [IoTrophyOutline, IoTrophy],
+  [IoWalletOutline, IoWallet]
 ])
 
-/** The solid version of a menu icon, for the selected tab. */
 export const filled = icon => FILLED.get(icon) || icon

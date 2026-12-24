@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Clock, Loader2, Search, Ticket, UserCheck, Users } from '../components/icons.js'
+import {
+  ArrowRight,
+  Clock,
+  Loader2,
+  Search,
+  Ticket,
+  UserCheck,
+  Users
+} from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'
@@ -10,7 +18,7 @@ import TeamStatusNote from '../components/TeamStatusNote.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import { ErrorNote, PhotoBanner, StatusBadge } from '../components/ui.jsx'
 
-export default function StatusPage ({ isAdmin }) {
+export default function StatusPage({ isAdmin }) {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const linkedCode = params.get('code') || ''
@@ -26,11 +34,13 @@ export default function StatusPage ({ isAdmin }) {
     setShowTicket(false)
     setLoading(true)
     const { data, error } = await supabase.rpc('registration_status', { p_code: value })
-    // Waiting teams also need their place in line and any deadline.
-    const more = ['WAITLISTED', 'OFFERED'].includes(data?.[0]?.payment_status) && (await supabase.rpc('my_team', { p_code: value })).data
+    const more =
+      ['WAITLISTED', 'OFFERED'].includes(data?.[0]?.payment_status) &&
+      (await supabase.rpc('my_team', { p_code: value })).data
     setLoading(false)
     if (error) setError(plainError(error))
-    else if (!data.length) setError(`No registration found for ${value.toUpperCase()}. Check the code and try again.`)
+    else if (!data.length)
+      setError(`No registration found for ${value.toUpperCase()}. Check the code and try again.`)
     else setTeam({ ...more, ...data[0], code: value.trim().toUpperCase() })
   }
 
@@ -57,19 +67,43 @@ export default function StatusPage ({ isAdmin }) {
     <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[86px] sm:pb-[60px]">
       <div className={CARD}>
         <PhotoBanner className="flex flex-col gap-3 sm:gap-2.5 px-[19px] py-[22px] sm:px-9 sm:py-8">
-          <p className="dh-eyebrow"><Ticket size={21} className="text-gold" /> Team registration</p>
-          <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">Check status</h1>
+          <p className="dh-eyebrow">
+            <Ticket size={21} className="text-gold" /> Team registration
+          </p>
+          <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">
+            Check status
+          </h1>
         </PhotoBanner>
         <form onSubmit={submit} className="px-[19px] py-[22px] sm:px-9 sm:py-8">
-          <label htmlFor="code" className="block mb-4 sm:mb-[19px] text-[15px] leading-[22px] text-muted">Enter the tracking code from your registration confirmation.</label>
+          <label
+            htmlFor="code"
+            className="block mb-4 sm:mb-[19px] text-[15px] leading-[22px] text-muted"
+          >
+            Enter the tracking code from your registration confirmation.
+          </label>
           <div className="flex flex-col sm:flex-row gap-3">
             <span className="relative flex-1">
-              <Search size={20} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600" />
-              <input id="code" className="dh-input min-h-[52px] pl-12 !text-base font-semibold uppercase tracking-[0.3px]"
-                placeholder="DH-0000" autoComplete="off" value={code} onChange={e => setCode(e.target.value)} />
+              <Search
+                size={20}
+                aria-hidden="true"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"
+              />
+              <input
+                id="code"
+                className="dh-input min-h-[52px] pl-12 !text-base font-semibold uppercase tracking-[0.3px]"
+                placeholder="DH-0000"
+                autoComplete="off"
+                value={code}
+                onChange={e => setCode(e.target.value)}
+              />
             </span>
-            <button type="submit" disabled={loading} className="dh-btn-primary sm:min-h-[52px] sm:px-[22px]">
-              Check Status {loading ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}
+            <button
+              type="submit"
+              disabled={loading}
+              className="dh-btn-primary sm:min-h-[52px] sm:px-[22px]"
+            >
+              Check Status{' '}
+              {loading ? <Loader2 size={18} className="animate-spin" /> : <ArrowRight size={18} />}
             </button>
           </div>
         </form>
@@ -77,16 +111,30 @@ export default function StatusPage ({ isAdmin }) {
 
       <div aria-live="polite">
         {loading && <SkeletonCards count={1} className="mt-[18px] sm:mt-6" />}
-        {error && <div className="mt-[18px] sm:mt-6"><ErrorNote>{error}</ErrorNote></div>}
+        {error && (
+          <div className="mt-[18px] sm:mt-6">
+            <ErrorNote>{error}</ErrorNote>
+          </div>
+        )}
         {team && (
-          <section className={`${CARD} mt-[18px] sm:mt-6 px-[19px] py-5 sm:px-9 sm:py-[30px] space-y-4 sm:space-y-[22px]`}>
+          <section
+            className={`${CARD} mt-[18px] sm:mt-6 px-[19px] py-5 sm:px-9 sm:py-[30px] space-y-4 sm:space-y-[22px]`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-[21px] leading-7 sm:text-2xl font-bold break-words">{team.team_name}</h2>
-                <p className="mt-1 text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">{team.tournament_name}</p>
+                <h2 className="text-[21px] leading-7 sm:text-2xl font-bold break-words">
+                  {team.team_name}
+                </h2>
+                <p className="mt-1 text-[13px] leading-[19px] sm:text-sm sm:leading-[22px] font-medium text-muted">
+                  {team.tournament_name}
+                </p>
               </div>
               <StatusBadge status={team.payment_status}>
-                {team.payment_status === 'PENDING' && <><Clock size={14} /> Pending</>}
+                {team.payment_status === 'PENDING' && (
+                  <>
+                    <Clock size={14} /> Pending
+                  </>
+                )}
               </StatusBadge>
             </div>
             <dl className="flex flex-col sm:grid sm:grid-cols-3 gap-2.5 sm:gap-[26px] border-t border-line pt-4 sm:pt-5 text-sm sm:text-[15px]">
@@ -103,25 +151,58 @@ export default function StatusPage ({ isAdmin }) {
             </dl>
             <TeamStatusNote team={team} isAdmin={isAdmin} onSent={() => lookUp(team.code)} />
             <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
-              <button type="button" onClick={() => { rememberTeam(team.code); navigate('/team') }} className="dh-btn-primary"><Users size={18} /> Open team page</button>
+              <button
+                type="button"
+                onClick={() => {
+                  rememberTeam(team.code)
+                  navigate('/team')
+                }}
+                className="dh-btn-primary"
+              >
+                <Users size={18} /> Open team page
+              </button>
               {['PENDING', 'APPROVED'].includes(team.payment_status) && (
-                <button type="button" onClick={() => setShowTicket(true)} className="dh-btn-outline"><Ticket size={18} /> View ticket</button>
+                <button
+                  type="button"
+                  onClick={() => setShowTicket(true)}
+                  className="dh-btn-outline"
+                >
+                  <Ticket size={18} /> View ticket
+                </button>
               )}
               {isAdmin && (
-                <Link to={`/admin?tab=teams&code=${encodeURIComponent(team.code)}`} className="dh-btn-green"><UserCheck size={18} /> Check in this team</Link>
+                <Link
+                  to={`/admin?tab=teams&code=${encodeURIComponent(team.code)}`}
+                  className="dh-btn-green"
+                >
+                  <UserCheck size={18} /> Check in this team
+                </Link>
               )}
             </div>
-            {showTicket && <TicketModal team={team.team_name} code={team.code} onClose={() => setShowTicket(false)} />}
+            {showTicket && (
+              <TicketModal
+                team={team.team_name}
+                code={team.code}
+                onClose={() => setShowTicket(false)}
+              />
+            )}
             <div className="flex items-center justify-between gap-3 text-sm">
-              <button type="button" onClick={clear} className="dh-link min-h-[44px]">Clear result</button>
-              <Link to="/brackets" className="dh-link min-h-[44px]">View live brackets <ArrowRight size={16} /></Link>
+              <button type="button" onClick={clear} className="dh-link min-h-[44px]">
+                Clear result
+              </button>
+              <Link to="/brackets" className="dh-link min-h-[44px]">
+                View live brackets <ArrowRight size={16} />
+              </Link>
             </div>
           </section>
         )}
       </div>
 
       <p className="mt-[18px] sm:mt-6 flex items-center justify-center gap-1.5 text-[13px] sm:text-sm text-muted">
-        Not registered yet? <Link to="/register" className="dh-link min-h-[44px]">Register your team <ArrowRight size={16} /></Link>
+        Not registered yet?{' '}
+        <Link to="/register" className="dh-link min-h-[44px]">
+          Register your team <ArrowRight size={16} />
+        </Link>
       </p>
     </div>
   )

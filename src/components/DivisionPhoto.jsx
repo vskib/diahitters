@@ -10,17 +10,21 @@ const PHOTOS = {
 }
 
 /** Fills its parent, which must be positioned. className adjusts the placeholder. */
-export default function DivisionPhoto ({ division, className = '' }) {
+export default function DivisionPhoto({ division, className = '' }) {
   const photo = PHOTOS[division]
   return (
     <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-royal to-midnight">
-      <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-white/70 ${className}`}>
+      <div
+        className={`absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-white/70 ${className}`}
+      >
         <ImageIcon size={34} />
         <span className="text-xs font-semibold">Photo coming soon</span>
       </div>
       {photo && (
-        <div className="absolute inset-0 bg-cover bg-no-repeat"
-          style={{ backgroundImage: photoUrl(photo.file), backgroundPosition: photo.position }} />
+        <div
+          className="absolute inset-0 bg-cover bg-no-repeat"
+          style={{ backgroundImage: photoUrl(photo.file), backgroundPosition: photo.position }}
+        />
       )}
     </div>
   )

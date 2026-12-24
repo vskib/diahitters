@@ -90,5 +90,4 @@ grant execute on function public.stat_leaders(uuid) to anon, authenticated;
 grant execute on function public.stat_sheet(uuid), public.add_stat(uuid, uuid, text), public.undo_stat(uuid),
   public.mvp_suggestion(uuid, text) to authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

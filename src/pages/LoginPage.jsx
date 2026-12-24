@@ -4,7 +4,7 @@ import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { ErrorNote, PhotoBanner } from '../components/ui.jsx'
 
-export default function LoginPage () {
+export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -31,11 +31,25 @@ export default function LoginPage () {
         <form onSubmit={submit} className="px-[19px] py-[22px] sm:p-8 space-y-5">
           <label className="block">
             <span className="dh-label">Email</span>
-            <input type="email" required autoComplete="email" className="dh-input" value={email} onChange={e => setEmail(e.target.value)} />
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              className="dh-input"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+            />
           </label>
           <label className="block">
             <span className="dh-label">Password</span>
-            <input type="password" required autoComplete="current-password" className="dh-input" value={password} onChange={e => setPassword(e.target.value)} />
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              className="dh-input"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+            />
           </label>
           <ErrorNote>{error}</ErrorNote>
           <button type="submit" disabled={loading} className="dh-btn-primary w-full">

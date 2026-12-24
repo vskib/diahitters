@@ -15,7 +15,7 @@ const weight = p => WEIGHT[p.skill_tier] ?? WEIGHT.B
 
 export const teamSkill = team => team.reduce((sum, p) => sum + weight(p), 0)
 
-function shuffled (list) {
+function shuffled(list) {
   const a = [...list]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -31,9 +31,16 @@ function shuffled (list) {
  * @param waitingIds    Set of player ids that sat out last time
  * @returns {{ teams: object[][], sitOut: object[] }}
  */
-export function generateTeams (players, {
-  teamSize = 6, mode = 'random', previousTeams = [], lockedIds = new Set(), waitingIds = new Set()
-} = {}) {
+export function generateTeams(
+  players,
+  {
+    teamSize = 6,
+    mode = 'random',
+    previousTeams = [],
+    lockedIds = new Set(),
+    waitingIds = new Set()
+  } = {}
+) {
   const present = players.filter(p => p.checked_in)
   const teamCount = Math.floor(present.length / (teamSize * 2)) * 2
   if (!teamCount) return { teams: [], sitOut: present }
@@ -47,8 +54,9 @@ export function generateTeams (players, {
   )
 
   const seated = new Set(teams.flat().map(p => p.id))
-  const free = shuffled(present.filter(p => !seated.has(p.id)))
-    .sort((a, b) => waitingIds.has(b.id) - waitingIds.has(a.id))
+  const free = shuffled(present.filter(p => !seated.has(p.id))).sort(
+    (a, b) => waitingIds.has(b.id) - waitingIds.has(a.id)
+  )
   const openSeats = teamCount * teamSize - seated.size
   const sitOut = free.slice(openSeats)
 
@@ -67,8 +75,9 @@ export function generateTeams (players, {
   }
 
   for (const player of drafting) {
-    const target = shuffled(teams.filter(t => t.length < teamSize))
-      .sort((a, b) => cost(a, player) - cost(b, player) || a.length - b.length)[0]
+    const target = shuffled(teams.filter(t => t.length < teamSize)).sort(
+      (a, b) => cost(a, player) - cost(b, player) || a.length - b.length
+    )[0]
     target.push(player)
   }
 

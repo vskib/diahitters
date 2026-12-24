@@ -5,7 +5,7 @@ const plays = (m, id) => m.team_a_id === id || m.team_b_id === id
  * One team's day: the match to play next, matches already decided, and what follows a win.
  * path holds the matches the team reaches by winning, with the slot it would fill.
  */
-export function teamRoad (matches, teamId) {
+export function teamRoad(matches, teamId) {
   const own = matches.filter(m => plays(m, teamId)).sort((a, b) => time(a) - time(b))
   const toPlay = own.filter(m => m.status !== 'FINISHED')
   const next = toPlay.find(m => m.status === 'LIVE') || toPlay[0] || null
@@ -20,14 +20,19 @@ export function teamRoad (matches, teamId) {
   }
   const last = played.at(-1)
   const champion = played.some(m => m.round_name === 'Final' && m.winner_id === teamId)
-  return { next, later: toPlay.filter(m => m !== next), played, path, champion, lost: Boolean(last && !next && last.winner_id !== teamId) }
+  return {
+    next,
+    later: toPlay.filter(m => m !== next),
+    played,
+    path,
+    champion,
+    lost: Boolean(last && !next && last.winner_id !== teamId)
+  }
 }
 
-/** The other side of a match, from one team's point of view. */
 export const opponentSlot = (m, teamId) => (m.team_a_id === teamId ? 'B' : 'A')
 
-/** "in 25 minutes", for matches in the next 12 hours; '' otherwise. */
-export function startsIn (at, now = Date.now()) {
+export function startsIn(at, now = Date.now()) {
   const minutes = Math.round((new Date(at).getTime() - now) / 60000)
   if (!at || minutes > 720 || minutes < -60) return ''
   if (minutes <= 0) return 'about to start'

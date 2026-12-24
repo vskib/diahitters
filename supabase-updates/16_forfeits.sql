@@ -127,5 +127,4 @@ revoke execute on function public.award_forfeit(uuid, uuid), public.unwind_forfe
   public.settle_withdrawn() from public, anon, authenticated;
 grant execute on function public.forfeit_match(uuid, uuid), public.set_withdrawn(uuid, boolean) to authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

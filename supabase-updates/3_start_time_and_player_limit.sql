@@ -30,5 +30,4 @@ create trigger team_players_limit after insert on public.team_players
   referencing new table as new_players
   for each statement execute function public.check_roster_limit();
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

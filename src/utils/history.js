@@ -6,8 +6,7 @@ const nameKey = name => name.trim().toLowerCase().replace(/\s+/g, ' ')
 const phoneKey = phone => (phone || '').replace(/\D/g, '').slice(-10)
 const pairKey = (a, b) => [a, b].sort().join()
 
-/** Teams grouped by historyKey. */
-export function groupTeams (teams) {
+export function groupTeams(teams) {
   const groups = new Map()
   for (const t of teams) groups.set(historyKey(t), [...(groups.get(historyKey(t)) || []), t])
   return groups
@@ -17,11 +16,14 @@ export function groupTeams (teams) {
  * Pairs of registrations that look like one team: same division, other tournament, and the same captain's
  * number or team name. dismissed holds the pairs an admin has turned down.
  */
-export function suggestLinks (teams, dismissed = []) {
+export function suggestLinks(teams, dismissed = []) {
   const groups = groupTeams(teams)
   const byId = new Map(teams.map(t => [t.id, t]))
-  const done = new Set(dismissed.filter(d => byId.has(d.team_a) && byId.has(d.team_b))
-    .map(d => pairKey(historyKey(byId.get(d.team_a)), historyKey(byId.get(d.team_b)))))
+  const done = new Set(
+    dismissed
+      .filter(d => byId.has(d.team_a) && byId.has(d.team_b))
+      .map(d => pairKey(historyKey(byId.get(d.team_a)), historyKey(byId.get(d.team_b))))
+  )
   const alike = new Map()
   for (const t of teams) {
     const phone = phoneKey(t.contact_number)
@@ -41,8 +43,11 @@ export function suggestLinks (teams, dismissed = []) {
         const events = groups.get(ka).map(t => t.tournament_id)
         if (groups.get(kb).some(t => events.includes(t.tournament_id))) continue
         found.push({
-          a, b,
-          samePhone: phoneKey(a.contact_number).length >= 7 && phoneKey(a.contact_number) === phoneKey(b.contact_number),
+          a,
+          b,
+          samePhone:
+            phoneKey(a.contact_number).length >= 7 &&
+            phoneKey(a.contact_number) === phoneKey(b.contact_number),
           sameName: nameKey(a.team_name) === nameKey(b.team_name)
         })
       }
@@ -53,17 +58,20 @@ export function suggestLinks (teams, dismissed = []) {
 
 const byDate = (a, b) => (b.tournament?.date || '').localeCompare(a.tournament?.date || '')
 
-/** The registrations of one team, newest event first, each with its tournament. */
-export const teamEvents = (group, tournaments) => group
-  .map(team => ({ team, tournament: tournaments.find(t => t.id === team.tournament_id) })).sort(byDate)
+export const teamEvents = (group, tournaments) =>
+  group
+    .map(team => ({ team, tournament: tournaments.find(t => t.id === team.tournament_id) }))
+    .sort(byDate)
 
-/** Wins, titles, results per event and head-to-head of one team. matches may hold other teams' matches too. */
-export function teamRecord (group, matches, teams, tournaments) {
+export function teamRecord(group, matches, teams, tournaments) {
   const byId = new Map(teams.map(t => [t.id, t]))
   const opponents = new Map()
   const totals = { wins: 0, losses: 0, titles: 0, runnerUp: 0 }
   const events = teamEvents(group, tournaments).map(({ team, tournament }) => {
-    const played = matches.filter(m => m.status === 'FINISHED' && m.winner_id && [m.team_a_id, m.team_b_id].includes(team.id))
+    const played = matches
+      .filter(
+        m => m.status === 'FINISHED' && m.winner_id && [m.team_a_id, m.team_b_id].includes(team.id)
+      )
       .sort((a, b) => (b.scheduled_at || '').localeCompare(a.scheduled_at || ''))
     for (const m of played) {
       const won = m.winner_id === team.id
@@ -82,8 +90,11 @@ export function teamRecord (group, matches, teams, tournaments) {
   })
   const groups = groupTeams(teams)
   return {
-    ...totals, events, name: events[0]?.team.team_name,
-    opponents: [...opponents.values()].map(o => ({ ...o, name: teamEvents(groups.get(o.key), tournaments)[0].team.team_name }))
-      .sort((a, b) => (b.wins + b.losses) - (a.wins + a.losses) || a.name.localeCompare(b.name))
+    ...totals,
+    events,
+    name: events[0]?.team.team_name,
+    opponents: [...opponents.values()]
+      .map(o => ({ ...o, name: teamEvents(groups.get(o.key), tournaments)[0].team.team_name }))
+      .sort((a, b) => b.wins + b.losses - (a.wins + a.losses) || a.name.localeCompare(b.name))
   }
 }

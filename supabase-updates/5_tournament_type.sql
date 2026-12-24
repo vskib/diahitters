@@ -5,5 +5,4 @@
 alter table public.tournaments add column if not exists type text not null default 'REGULAR'
   check (type in ('REGULAR','ODL','SHUFFLE'));
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

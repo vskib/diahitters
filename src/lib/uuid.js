@@ -1,5 +1,5 @@
 /** crypto.randomUUID only exists on https and localhost, not on http://192.168.x.x. */
-export function uuid () {
+export function uuid() {
   if (crypto.randomUUID) return crypto.randomUUID()
   const b = crypto.getRandomValues(new Uint8Array(16))
   b[6] = (b[6] & 0x0f) | 0x40

@@ -52,5 +52,4 @@ begin
 end $$;
 grant execute on function public.link_teams(uuid, uuid), public.unlink_team(uuid) to authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

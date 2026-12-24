@@ -47,5 +47,4 @@ create trigger teams_save_fee before insert or update of payment_status on publi
 update public.teams t set fee_amount = tr.registration_fee
 from public.tournaments tr where tr.id = t.tournament_id and t.payment_status = 'APPROVED' and t.fee_amount is null;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

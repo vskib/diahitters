@@ -18,14 +18,18 @@ const MORE = [
   { to: '/about', label: 'About' }
 ]
 
-const phoneLink = ({ isActive }) => `flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] ${
-  isActive ? 'bg-navy text-gold font-bold' : 'font-semibold hover:bg-navy'}`
+const phoneLink = ({ isActive }) =>
+  `flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] ${
+    isActive ? 'bg-navy text-gold font-bold' : 'font-semibold hover:bg-navy'
+  }`
 
-/** The public site's header. Signed-in admins get AdminNavbar on the dashboard instead. */
-export default function Navbar ({ session, onSignOut }) {
+export default function Navbar({ session, onSignOut }) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
-  const signOut = () => { close(); onSignOut() }
+  const signOut = () => {
+    close()
+    onSignOut()
+  }
 
   return (
     <header className="sticky top-0 z-40 bg-royal text-white dh-safe-top">
@@ -40,9 +44,16 @@ export default function Navbar ({ session, onSignOut }) {
         <nav aria-label="Main" className="hidden xl:flex h-full gap-7">
           {LINKS.map(l => (
             <NavLink
-              key={l.to} to={l.to} end
-              className={({ isActive }) => `flex items-center h-full pt-1 border-b-4 text-[15px] whitespace-nowrap ${
-                isActive ? 'border-gold text-gold font-bold' : 'border-transparent font-semibold hover:text-gold'}`}
+              key={l.to}
+              to={l.to}
+              end
+              className={({ isActive }) =>
+                `flex items-center h-full pt-1 border-b-4 text-[15px] whitespace-nowrap ${
+                  isActive
+                    ? 'border-gold text-gold font-bold'
+                    : 'border-transparent font-semibold hover:text-gold'
+                }`
+              }
             >
               {l.label}
             </NavLink>
@@ -53,34 +64,55 @@ export default function Navbar ({ session, onSignOut }) {
         <div className="hidden xl:flex items-center gap-1">
           <NavLink
             to="/admin"
-            className={({ isActive }) => `inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] border text-[15px] leading-5 font-bold ${
-              isActive ? 'bg-gold border-gold text-ink' : 'border-white/60 hover:bg-navy'}`}
+            className={({ isActive }) =>
+              `inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[10px] border text-[15px] leading-5 font-bold ${
+                isActive ? 'bg-gold border-gold text-ink' : 'border-white/60 hover:bg-navy'
+              }`
+            }
           >
             <ShieldCheck size={20} /> Admin
           </NavLink>
           {session && (
-            <button type="button" onClick={signOut} aria-label="Sign out" title="Sign out"
-              className="grid place-items-center w-11 h-11 rounded-[10px] hover:bg-navy">
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="grid place-items-center w-11 h-11 rounded-[10px] hover:bg-navy"
+            >
               <LogOut size={19} />
             </button>
           )}
         </div>
 
         <div className="flex xl:hidden items-center gap-2">
-          <Link to="/brackets" onClick={close} aria-label="Live brackets" className="flex items-center min-h-[44px]">
+          <Link
+            to="/brackets"
+            onClick={close}
+            aria-label="Live brackets"
+            className="flex items-center min-h-[44px]"
+          >
             <span className="flex items-center justify-center gap-1.5 w-[72px] h-9 rounded-[10px] bg-gold text-xs font-bold tracking-[0.3px] text-ink">
               <Radio size={17} /> LIVE
             </span>
           </Link>
-          <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu"
-            className="grid place-items-center w-11 h-11 rounded-lg hover:bg-navy">
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label="Menu"
+            className="grid place-items-center w-11 h-11 rounded-lg hover:bg-navy"
+          >
             {open ? <X size={26} /> : <Menu size={26} />}
           </button>
         </div>
       </div>
 
       {open && (
-        <nav aria-label="Mobile" className="xl:hidden flex flex-col gap-1 dh-safe-x pt-0.5 pb-4 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto [&>*]:shrink-0">
+        <nav
+          aria-label="Mobile"
+          className="xl:hidden flex flex-col gap-1 dh-safe-x pt-0.5 pb-4 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto [&>*]:shrink-0"
+        >
           {LINKS.map(({ to, label }) => (
             <NavLink key={to} to={to} end onClick={close} className={phoneLink}>
               <span className="flex-1">{label}</span>
@@ -89,17 +121,29 @@ export default function Navbar ({ session, onSignOut }) {
           <div className="grid grid-cols-2 gap-x-2 my-2 py-2 border-y border-white/20">
             {MORE.map(({ to, label }) => (
               <NavLink
-                key={to} to={to} end onClick={close}
-                className={({ isActive }) => `flex items-center min-h-[44px] px-3.5 rounded-[10px] text-sm ${
-                  isActive ? 'bg-navy text-gold font-bold' : 'font-medium hover:bg-navy'}`}
+                key={to}
+                to={to}
+                end
+                onClick={close}
+                className={({ isActive }) =>
+                  `flex items-center min-h-[44px] px-3.5 rounded-[10px] text-sm ${
+                    isActive ? 'bg-navy text-gold font-bold' : 'font-medium hover:bg-navy'
+                  }`
+                }
               >
                 {label}
               </NavLink>
             ))}
           </div>
-          <NavLink to="/admin" onClick={close} className={phoneLink}><ShieldCheck size={20} /> Admin</NavLink>
+          <NavLink to="/admin" onClick={close} className={phoneLink}>
+            <ShieldCheck size={20} /> Admin
+          </NavLink>
           {session && (
-            <button type="button" onClick={signOut} className="flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] font-semibold hover:bg-navy">
+            <button
+              type="button"
+              onClick={signOut}
+              className="flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] font-semibold hover:bg-navy"
+            >
               <LogOut size={20} /> Sign out
             </button>
           )}
@@ -109,19 +153,27 @@ export default function Navbar ({ session, onSignOut }) {
   )
 }
 
-/** The less used pages, on laptops. */
-function MoreMenu () {
+function MoreMenu() {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
   const button = useRef(null)
   const { pathname } = useLocation()
   const inside = MORE.some(l => l.to === pathname)
 
-  useEffect(() => { setOpen(false) }, [pathname])
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
   useEffect(() => {
     if (!open) return
-    const outside = e => { if (!box.current.contains(e.target)) setOpen(false) }
-    const escape = e => { if (e.key === 'Escape') { setOpen(false); button.current.focus() } }
+    const outside = e => {
+      if (!box.current.contains(e.target)) setOpen(false)
+    }
+    const escape = e => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        button.current.focus()
+      }
+    }
     document.addEventListener('pointerdown', outside)
     document.addEventListener('focusin', outside)
     document.addEventListener('keydown', escape)
@@ -135,19 +187,35 @@ function MoreMenu () {
   return (
     <div ref={box} className="relative h-full">
       <button
-        ref={button} type="button" aria-expanded={open} aria-controls="more-pages" onClick={() => setOpen(!open)}
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="more-pages"
+        onClick={() => setOpen(!open)}
         className={`flex items-center gap-1.5 h-full pt-1 border-b-4 text-[15px] focus-visible:outline-gold ${
-          inside ? 'border-gold text-gold font-bold' : 'border-transparent font-semibold hover:text-gold'}`}
+          inside
+            ? 'border-gold text-gold font-bold'
+            : 'border-transparent font-semibold hover:text-gold'
+        }`}
       >
         More <ChevronDown size={16} className={open ? 'rotate-180' : ''} />
       </button>
       {open && (
-        <div id="more-pages" className="absolute right-0 top-full w-52 p-2 bg-white text-ink border border-line rounded-b-[10px] shadow-[0_12px_28px_-8px_rgba(0,19,46,.35)]">
+        <div
+          id="more-pages"
+          className="absolute right-0 top-full w-52 p-2 bg-white text-ink border border-line rounded-b-[10px] shadow-[0_12px_28px_-8px_rgba(0,19,46,.35)]"
+        >
           {MORE.map(({ to, label }) => (
             <NavLink
-              key={to} to={to} end onClick={() => setOpen(false)}
-              className={({ isActive }) => `flex items-center min-h-[44px] px-3 rounded-md text-[15px] hover:bg-mist hover:text-royal ${
-                isActive ? 'text-royal font-bold' : 'font-semibold'}`}
+              key={to}
+              to={to}
+              end
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center min-h-[44px] px-3 rounded-md text-[15px] hover:bg-mist hover:text-royal ${
+                  isActive ? 'text-royal font-bold' : 'font-semibold'
+                }`
+              }
             >
               {label}
             </NavLink>

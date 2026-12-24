@@ -1,16 +1,11 @@
--- =====================================================================
 --  DIAMOND HITTERS - Supabase schema
 --  Paste the whole file into the SQL Editor and run it.
 --  Safe to run again, and safe to run over the first version of this file.
---
 --  AFTER RUNNING: make yourself an admin (see the last lines of this file).
--- =====================================================================
 
 create extension if not exists pgcrypto;
 
--- ---------------------------------------------------------------------
 -- TABLES
--- ---------------------------------------------------------------------
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
@@ -99,17 +94,13 @@ create table if not exists public.shuffle_players (
 );
 alter table public.shuffle_players add column if not exists games_played int not null default 0;
 
--- ---------------------------------------------------------------------
 -- WHO IS AN ADMIN
--- ---------------------------------------------------------------------
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.admins where user_id = auth.uid());
 $$;
 
--- ---------------------------------------------------------------------
 -- ROW LEVEL SECURITY
--- ---------------------------------------------------------------------
 alter table public.admins          enable row level security;
 alter table public.tournaments     enable row level security;
 alter table public.teams           enable row level security;
@@ -156,13 +147,10 @@ create policy shuffle_join on public.shuffle_players for insert
 create policy shuffle_admin on public.shuffle_players for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- ---------------------------------------------------------------------
 -- PUBLIC FUNCTIONS
--- ---------------------------------------------------------------------
 drop trigger if exists teams_tracking_code on public.teams;
 drop function if exists public.generate_tracking_code();
 
--- Registers a team and its roster in one step and returns the tracking code.
 -- A reused payment reference raises unique_violation (23505).
 create or replace function public.register_team(
   p_tournament_id uuid, p_division text, p_team_name text, p_captain_name text,
@@ -236,16 +224,13 @@ returns void language sql security definer set search_path = '' as $$
   update public.shuffle_players set checked_in = p_checked_in where id = p_player;
 $$;
 
--- ---------------------------------------------------------------------
 -- ADMIN FUNCTIONS
--- ---------------------------------------------------------------------
 create or replace function public.assert_admin()
 returns void language plpgsql stable set search_path = '' as $$
 begin
   if not public.is_admin() then raise exception 'Admins only.'; end if;
 end $$;
 
--- Swaps in a freshly generated bracket for one division, all or nothing.
 create or replace function public.replace_matches(
   p_tournament_id uuid, p_division text, p_matches jsonb, p_keep_pools boolean default false
 ) returns void language plpgsql set search_path = '' as $$
@@ -285,7 +270,6 @@ begin
   where id = p_match;
 end $$;
 
--- Marks the higher score as winner and moves teams to their next match.
 create or replace function public.finish_match(p_match uuid)
 returns void language plpgsql set search_path = '' as $$
 declare m public.matches; w uuid; l uuid;
@@ -346,9 +330,7 @@ begin
   where id = any (p_team_b);
 end $$;
 
--- ---------------------------------------------------------------------
 -- API ACCESS (the policies above still decide which rows are allowed)
--- ---------------------------------------------------------------------
 grant usage on schema public to anon, authenticated;
 grant select on public.tournaments, public.matches, public.shuffle_players to anon;
 grant insert on public.shuffle_players to anon;
@@ -356,9 +338,7 @@ grant select, insert, update, delete on public.tournaments, public.teams, public
   public.matches, public.shuffle_players to authenticated;
 grant execute on all functions in schema public to anon, authenticated;
 
--- ---------------------------------------------------------------------
 -- REALTIME
--- ---------------------------------------------------------------------
 do $$
 declare t text;
 begin
@@ -373,9 +353,7 @@ begin
   end loop;
 end $$;
 
--- ---------------------------------------------------------------------
 -- STORAGE: private bucket. Anyone can upload a receipt, only admins can view one.
--- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('payment-screenshots', 'payment-screenshots', false, 5242880,
         array['image/png','image/jpeg','image/webp'])
@@ -396,9 +374,7 @@ update public.teams
 set screenshot_url = regexp_replace(screenshot_url, '^.*/payment-screenshots/', '')
 where screenshot_url like 'http%';
 
--- =====================================================================
 --  MAKE YOURSELF AN ADMIN
 --  1. Authentication > Users > Add user (email + password).
 --  2. Put that email below, remove the two dashes, and run this statement:
--- =====================================================================
 -- insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;

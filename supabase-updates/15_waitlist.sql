@@ -206,5 +206,4 @@ grant execute on function public.division_spots(uuid),
   public.join_waitlist(uuid, text, text, text, text, jsonb) to anon, authenticated;
 grant execute on function public.offer_spot(uuid, int) to authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

@@ -35,6 +35,7 @@ Look: every new screen uses the current design. Direction A, Live courts, is pos
 ## Stage 1: fix what can go wrong now
 
 ### 1. One schedule for all divisions
+
 - Creating a bracket takes the tournament's other divisions into account and uses only free courts and times.
 - A round still starts only after the division's previous round is over.
 - Admins can change a match's court and time without touching scores.
@@ -45,6 +46,7 @@ Look: every new screen uses the current design. Direction A, Live courts, is pos
   get the time between their division's rounds, or 90 minutes when that can't be told.
 
 ### 2. Fix a rejected payment
+
 - The status page shows the reason and a form for a new reference number and screenshot.
 - Tracking codes are short enough to guess, so the form also asks for the captain's registered phone
   number. The server checks both and limits repeated wrong attempts.
@@ -56,6 +58,7 @@ Look: every new screen uses the current design. Direction A, Live courts, is pos
 ## Stage 2: My team
 
 ### Postponed: Live courts look
+
 - Home during an event: live courts, then what's next. Home between events: the next tournament and its
   open divisions, as now.
 - Bottom tabs on phones: Live, My team, Brackets, Events, Shuffle. Awards, registration and status stay
@@ -63,6 +66,7 @@ Look: every new screen uses the current design. Direction A, Live courts, is pos
 - Existing links and printed QR codes keep working.
 
 ### 3. My team
+
 - A captain enters the tracking code once; the device remembers it. Teams can be switched or removed.
 - Shows next match, court, time, opponent, ticket, status, results and the road to the final.
 - Updates live. Phone numbers and payment details never appear.
@@ -70,12 +74,14 @@ Look: every new screen uses the current design. Direction A, Live courts, is pos
 ## Stage 3: scoring
 
 ### 4. Scorekeeper accounts
+
 - Admins add and remove scorekeepers in the dashboard, by the email of an account created in Supabase.
 - Scorekeepers can start, score, finish and reopen matches. They see team names only: no payments, phone
   numbers, rosters or settings. The database enforces this, not only the screens.
 - They get the tap-to-score screen with undo. Admins can use it too.
 
 ### 5. Best-of-3 sets
+
 - Each tournament is one set (the default, as today) or best of 3.
 - The third set has its own points target, 15 by default. Win-by-2 applies to every set.
 - The match winner is whoever wins two sets. Every set score is kept and shown.
@@ -86,6 +92,7 @@ Look: every new screen uses the current design. Direction A, Live courts, is pos
 ## Stage 4: reach
 
 ### 6. Waitlist
+
 - A full division offers "Join the waitlist" with team details and roster, and takes no payment.
 - When a spot opens, an admin offers it to the next team. The spot is held for 24 hours, adjustable.
 - The team pays through the same form as feature 2. An unpaid offer lapses and frees the spot.
@@ -93,10 +100,12 @@ Look: every new screen uses the current design. Direction A, Live courts, is pos
   page shows the offer.
 
 ### 7. TV scoreboard
+
 - A full-screen page per tournament: live courts, next matches and announcements, readable across a gym.
 - Public, no controls, reconnects by itself and shows when it has lost connection.
 
 ### 8. Better sharing
+
 - Links show the Diamond Hitters name, picture and description in Messenger and Facebook.
 - The app can be added to a phone's home screen with the logo. Scores always need a connection.
 - Event-specific previews need support from the web host, because those apps don't run the site's code.

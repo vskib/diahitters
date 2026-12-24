@@ -49,7 +49,6 @@ begin
   if not public.is_admin() then raise exception 'Only organizers can keep score.'; end if;
 end $$;
 
--- Puts a match on court, or back to not started.
 create or replace function public.start_match(p_match uuid, p_live boolean)
 returns void language plpgsql set search_path = '' as $$
 begin
@@ -151,5 +150,4 @@ end $$;
 
 grant execute on function public.start_match(uuid, boolean), public.undo_set(uuid) to authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

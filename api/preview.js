@@ -3,12 +3,13 @@ import { divisionLabel, formatWhen, isAcceptingTeams } from '../src/utils/format
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const escape = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 
-async function findTournament (id) {
+async function findTournament(id) {
   const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key } = process.env
   if (!url || !key || !UUID.test(id || '')) return null
   try {
     const res = await fetch(`${url}/rest/v1/tournaments?id=eq.${id}&select=*`, {
-      headers: { apikey: key }, signal: AbortSignal.timeout(4000)
+      headers: { apikey: key },
+      signal: AbortSignal.timeout(4000)
     })
     return res.ok ? (await res.json())[0] || null : null
   } catch {
@@ -20,7 +21,7 @@ async function findTournament (id) {
  * The page Messenger, Facebook and similar apps read to build a link preview. They don't run the
  * site's code, so vercel.json sends only them here. Everyone else gets the site itself.
  */
-export default async function handler (req, res) {
+export default async function handler(req, res) {
   const one = value => (Array.isArray(value) ? value[0] : value)
   const id = one(req.query.tournament)
   const path = `/${one(req.query.path) || ''}`
@@ -29,7 +30,14 @@ export default async function handler (req, res) {
   const url = origin + path + (t ? `?tournament=${t.id}` : '')
   const title = t ? t.name : 'Diamond Hitters | Volleyball Tournaments'
   const text = t
-    ? [formatWhen(t), t.venue, t.divisions.map(divisionLabel).join(', '), isAcceptingTeams(t) ? 'Registration is open' : ''].filter(Boolean).join(' · ')
+    ? [
+        formatWhen(t),
+        t.venue,
+        t.divisions.map(divisionLabel).join(', '),
+        isAcceptingTeams(t) ? 'Registration is open' : ''
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : 'Register your team, follow live brackets and see when you play next.'
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8')

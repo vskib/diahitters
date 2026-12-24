@@ -5,7 +5,10 @@ import { OPENING, RALLY, passed } from '../src/about/cues.js'
 test('scrolling down plays each touch once, as it is reached', () => {
   const heard = []
   let last = null
-  for (let q = 0; q <= 100; q++) { heard.push(...passed(RALLY, last, q / 100)); last = q / 100 }
+  for (let q = 0; q <= 100; q++) {
+    heard.push(...passed(RALLY, last, q / 100))
+    last = q / 100
+  }
   assert.deepEqual(heard, ['pass', 'set', 'spike'])
 })
 

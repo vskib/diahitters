@@ -60,7 +60,6 @@ begin
   return null;
 end $$;
 
--- Changes the court and time of one match. The score stays as it is.
 create or replace function public.move_match(p_match uuid, p_court int, p_at timestamptz)
 returns void language plpgsql set search_path = '' as $$
 declare v_tournament uuid; v_problem text;
@@ -133,5 +132,4 @@ end $$;
 grant execute on function public.schedule_problem(uuid[], uuid[]), public.move_match(uuid, int, timestamptz),
   public.delay_matches(uuid, date, int) to authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

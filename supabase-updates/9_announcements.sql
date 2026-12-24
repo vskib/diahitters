@@ -27,5 +27,4 @@ begin
   end if;
 end $$;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

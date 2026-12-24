@@ -19,5 +19,4 @@ returns jsonb language sql stable security definer set search_path = '' as $$
 $$;
 grant execute on function public.my_team(text) to anon, authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

@@ -11,7 +11,7 @@ const isDecided = m => m.status === 'FINISHED' && Boolean(m.winner_id)
  * Third place goes to whoever lost the match before the final. Without a third-place
  * match that is both losing semifinalists, so they share it.
  */
-export function podium (matches) {
+export function podium(matches) {
   const final = matches.find(m => m.round_name === 'Final')
   if (!final || !isDecided(final)) return null
   const third = matches
@@ -21,5 +21,7 @@ export function podium (matches) {
     { place: 1, label: 'Champion', teams: [winnerOf(final)] },
     { place: 2, label: 'Runner-up', teams: [loserOf(final)] },
     { place: 3, label: 'Third place', teams: third }
-  ].map(p => ({ ...p, teams: p.teams.filter(t => t?.name) })).filter(p => p.teams.length)
+  ]
+    .map(p => ({ ...p, teams: p.teams.filter(t => t?.name) }))
+    .filter(p => p.teams.length)
 }

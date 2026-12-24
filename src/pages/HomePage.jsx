@@ -3,7 +3,14 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Clock } from '../components/icons.js'
 import { publicClient, supabase } from '../lib/supabaseClient.js'
 import { useTournaments } from '../lib/useTournaments.js'
-import { divisionLabel, formatDate, formatWhen, hasTeams, isAcceptingTeams, openShuffle } from '../utils/format.js'
+import {
+  divisionLabel,
+  formatDate,
+  formatWhen,
+  hasTeams,
+  isAcceptingTeams,
+  openShuffle
+} from '../utils/format.js'
 import DivisionPhoto from '../components/DivisionPhoto.jsx'
 import Hero from '../components/Hero.jsx'
 import SampleLink from '../components/SampleLink.jsx'
@@ -11,14 +18,14 @@ import TournamentCard from '../components/TournamentCard.jsx'
 import { Loading, Skeleton, SkeletonCards } from '../components/Skeleton.jsx'
 import { EmptyState, ErrorNote } from '../components/ui.jsx'
 
-export default function HomePage () {
+export default function HomePage() {
   const { tournaments, loading, error } = useTournaments()
   const [counts, setCounts] = useState({})
   const [spots, setSpots] = useState({}) // empty until 15_waitlist.sql has been run
 
   const byDate = [...tournaments].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
-  const featured = byDate.find(isAcceptingTeams) || byDate.find(t => hasTeams(t) && t.status === 'ONGOING')
-  // Every open tournament gets the same division cards; with none open, the one being played does.
+  const featured =
+    byDate.find(isAcceptingTeams) || byDate.find(t => hasTeams(t) && t.status === 'ONGOING')
   const open = byDate.filter(isAcceptingTeams)
   const shown = open.length ? open : featured ? [featured] : []
   const others = tournaments.filter(t => !shown.includes(t))
@@ -27,10 +34,20 @@ export default function HomePage () {
 
   useEffect(() => {
     if (!shownIds) return
-    Promise.all(shownIds.split(',').map(id => supabase.rpc('division_spots', { p_tournament: id })
-      .then(({ data }) => (data || []).map(s => [id + s.division, s])))).then(lists => setSpots(Object.fromEntries(lists.flat())))
-    publicClient.from('teams').select('tournament_id, division')
-      .in('tournament_id', shownIds.split(',')).eq('payment_status', 'APPROVED')
+    Promise.all(
+      shownIds
+        .split(',')
+        .map(id =>
+          supabase
+            .rpc('division_spots', { p_tournament: id })
+            .then(({ data }) => (data || []).map(s => [id + s.division, s]))
+        )
+    ).then(lists => setSpots(Object.fromEntries(lists.flat())))
+    publicClient
+      .from('teams')
+      .select('tournament_id, division')
+      .in('tournament_id', shownIds.split(','))
+      .eq('payment_status', 'APPROVED')
       .then(({ data }) => {
         const next = {}
         for (const { tournament_id: id, division } of data || []) {
@@ -42,7 +59,11 @@ export default function HomePage () {
 
   return (
     <>
-      {loading ? <HeroSkeleton /> : <Hero tournament={featured} shuffleOpen={Boolean(openShuffle(tournaments))} />}
+      {loading ? (
+        <HeroSkeleton />
+      ) : (
+        <Hero tournament={featured} shuffleOpen={Boolean(openShuffle(tournaments))} />
+      )}
       <div className="dh-page !px-[18px] sm:!px-6 pt-[26px] pb-[30px] sm:pt-[38px] sm:pb-12 space-y-10 sm:space-y-12">
         <ErrorNote>{error}</ErrorNote>
         {loading && <SkeletonCards className={GRID} />}
@@ -53,36 +74,53 @@ export default function HomePage () {
               <h2 className={HEADING}>Open divisions</h2>
               {!several && featured.registration_closes && (
                 <p className="flex items-center gap-[7px] sm:gap-2 text-[13px] leading-5 sm:text-sm sm:leading-[22px] font-medium text-muted">
-                  <Clock className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-royal" /> Registration closes {formatDate(featured.registration_closes)}
+                  <Clock className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-royal" /> Registration
+                  closes {formatDate(featured.registration_closes)}
                 </p>
               )}
             </div>
             <div className={GRID}>
-              {shown.flatMap(t => t.divisions.map(d => (
-                <DivisionCard key={t.id + d} division={d} tournament={t} count={counts[t.id + d] || 0} spots={spots[t.id + d]} showEvent={several} />
-              )))}
+              {shown.flatMap(t =>
+                t.divisions.map(d => (
+                  <DivisionCard
+                    key={t.id + d}
+                    division={d}
+                    tournament={t}
+                    count={counts[t.id + d] || 0}
+                    spots={spots[t.id + d]}
+                    showEvent={several}
+                  />
+                ))
+              )}
             </div>
           </section>
         )}
 
         {others.length > 0 && (
           <section>
-            <h2 className={`${HEADING} mb-[19px] sm:mb-[22px]`}>{featured ? 'More tournaments' : 'Tournaments'}</h2>
+            <h2 className={`${HEADING} mb-[19px] sm:mb-[22px]`}>
+              {featured ? 'More tournaments' : 'Tournaments'}
+            </h2>
             <div className={GRID}>
-              {others.map(t => <TournamentCard key={t.id} tournament={t} />)}
+              {others.map(t => (
+                <TournamentCard key={t.id} tournament={t} />
+              ))}
             </div>
           </section>
         )}
 
         {!loading && !error && !tournaments.length && (
-          <EmptyState>No tournaments yet. New ones will appear here as soon as they're announced. <SampleLink /></EmptyState>
+          <EmptyState>
+            No tournaments yet. New ones will appear here as soon as they're announced.{' '}
+            <SampleLink />
+          </EmptyState>
         )}
       </div>
     </>
   )
 }
 
-function HeroSkeleton () {
+function HeroSkeleton() {
   return (
     <Loading className="bg-[#00265D]">
       <div className="dh-page !px-5 sm:!px-6 pt-[164px] md:pt-[60px] pb-[26px] md:pb-[70px] space-y-5 [&_span]:!bg-white/15">
@@ -98,21 +136,28 @@ function HeroSkeleton () {
 const HEADING = 'dh-heading text-[28px] leading-[37px] sm:text-[38px] sm:leading-[50px]'
 const GRID = 'grid md:grid-cols-2 xl:grid-cols-3 gap-[14px] md:gap-[22px]'
 
-function DivisionCard ({ division, tournament: t, count, spots, showEvent }) {
+function DivisionCard({ division, tournament: t, count, spots, showEvent }) {
   const max = t.max_teams_per_division
   const full = spots ? !spots.can_register : count >= max
   const waitlist = Boolean(spots) && full && isAcceptingTeams(t)
   const accepting = isAcceptingTeams(t) && !full
   return (
     <article className="dh-card relative overflow-hidden flex items-center min-h-[150px] xl:min-h-[188px] py-3 pl-[18px] xl:pl-6">
-      <div className="absolute inset-y-0 right-0 w-[155px] xl:w-[194px]"
-        style={{ clipPath: 'polygon(22.7% 0, 100% 0, 100% 100%, 0 100%)' }}>
+      <div
+        className="absolute inset-y-0 right-0 w-[155px] xl:w-[194px]"
+        style={{ clipPath: 'polygon(22.7% 0, 100% 0, 100% 100%, 0 100%)' }}
+      >
         <DivisionPhoto division={division} className="pl-[14%]" />
       </div>
-      <div aria-hidden="true" className="absolute inset-y-0 right-[121px] xl:right-[152px] w-[41px] xl:w-[50px] bg-gold"
-        style={{ clipPath: 'polygon(86% 0, 100% 0, 14% 100%, 0 100%)' }} />
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 right-[121px] xl:right-[152px] w-[41px] xl:w-[50px] bg-gold"
+        style={{ clipPath: 'polygon(86% 0, 100% 0, 14% 100%, 0 100%)' }}
+      />
       <div className="relative">
-        <h3 className="dh-heading text-[27px] leading-[34px] xl:text-[32px] xl:leading-10">{divisionLabel(division)}</h3>
+        <h3 className="dh-heading text-[27px] leading-[34px] xl:text-[32px] xl:leading-10">
+          {divisionLabel(division)}
+        </h3>
         {showEvent && (
           <div className="mt-1 w-[165px] xl:w-[185px] text-xs leading-[17px] text-muted">
             <p className="font-semibold text-ink">{formatWhen(t)}</p>
@@ -121,16 +166,33 @@ function DivisionCard ({ division, tournament: t, count, spots, showEvent }) {
           </div>
         )}
         <p className="flex items-center gap-[5px] pt-[5px] xl:pt-[9px] text-[13px] leading-[22px] font-medium text-muted">
-          <b className="text-[15px] text-ink">{count}/{max}</b> Teams Confirmed
+          <b className="text-[15px] text-ink">
+            {count}/{max}
+          </b>{' '}
+          Teams Confirmed
         </p>
         <div className="mt-[7px] xl:mt-[9px] w-[170px] max-w-full h-[7px] rounded-[5px] bg-rule overflow-hidden">
-          <div className="h-full rounded-[5px] bg-royal" style={{ width: `${Math.min(100, (count / max) * 100)}%` }} />
+          <div
+            className="h-full rounded-[5px] bg-royal"
+            style={{ width: `${Math.min(100, (count / max) * 100)}%` }}
+          />
         </div>
         <Link
-          to={accepting || waitlist ? `/register?tournament=${t.id}&division=${division}` : `/brackets?tournament=${t.id}`}
+          to={
+            accepting || waitlist
+              ? `/register?tournament=${t.id}&division=${division}`
+              : `/brackets?tournament=${t.id}`
+          }
           className="dh-link gap-2 min-h-[44px] mt-0.5 -mb-3 xl:mt-2.5 text-sm xl:text-[15px] whitespace-nowrap"
         >
-          {accepting ? 'Register' : waitlist ? 'Full · Join waitlist' : full ? 'Full · Brackets' : 'View brackets'} <ArrowRight size={18} />
+          {accepting
+            ? 'Register'
+            : waitlist
+              ? 'Full · Join waitlist'
+              : full
+                ? 'Full · Brackets'
+                : 'View brackets'}{' '}
+          <ArrowRight size={18} />
         </Link>
       </div>
     </article>

@@ -1,43 +1,157 @@
 /* About page. Everything is under .about so nothing leaks into other pages. */
-.about { background: #001a40; color: #fff; }
-.about-arena { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
-.about-over { position: relative; margin-top: -100vh; margin-top: -100lvh; }
-
-/* Stays under the header while the scenes scroll, without taking up space. */
-.about-sound { position: sticky; top: calc(76px + env(safe-area-inset-top)); z-index: 10; height: 0; }
-
-.about-hero { height: calc(100vh - 64px); height: calc(100svh - 64px); min-height: 560px; display: flex; flex-direction: column; justify-content: center;
-  background: linear-gradient(90deg, #001a40d9, #001a4066 45%, transparent 62%); }
-.about-title { font-size: clamp(56px, 8vw, 112px); line-height: 1; text-shadow: 0 6px 30px #0009; }
-.about-title span { display: block; }
-.about-title.waiting { opacity: 0; }
-
-.about-story { position: relative; height: 380vh; }
-.about-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: space-between; padding-block: 112px 44px;
-  background: linear-gradient(#001a40b3, transparent 30%, transparent 52%, #001a40f2 80%); }
-.about-steps { display: grid; }
-.about-steps li { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; }
-.about-steps li.on { opacity: 1; visibility: visible; }
-
-.about-members { position: relative; }
-.about-stage { background: radial-gradient(ellipse 75% 65% at 50% 48%, #0047ab, #002e6e 60%, #001a40); }
-.about-jersey { position: relative; height: min(560px, 62vh); min-height: 400px; }
-.about-jersey::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 34px; border-radius: 50%; background: radial-gradient(closest-side, #000a, transparent); }
-/* Each member fades out together, then in one line at a time. */
-.about-fade { transition: opacity .7s var(--wait, 0s); }
-.about-out .about-fade { opacity: 0; transition: opacity .4s; }
-
-@media (min-width: 1280px) { .about-sound { top: calc(96px + env(safe-area-inset-top)); } .about-hero { height: calc(100vh - 80px); height: calc(100svh - 80px); } }
-@media (max-width: 820px) {
-  .about-hero { justify-content: flex-end; background: linear-gradient(transparent 45%, #001a40d9 70%); }
-  .about-title { font-size: clamp(48px, 16vw, 92px); }
-  .about-jersey { height: 380px; min-height: 0; }
+.about {
+  background: #001a40;
+  color: #fff;
+}
+.about-arena {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+}
+.about-over {
+  position: relative;
+  margin-top: -100vh;
+  margin-top: -100lvh;
 }
 
-/* With motion turned off, or where 3D can't run, the story is a plain list. */
-.about-flat .about-story { height: auto; }
-.about-flat .about-pin { position: static; height: auto; gap: 36px; padding-block: 64px; background: #001a40e6; }
-.about-flat .about-steps { gap: 32px; }
-.about-flat .about-steps li { grid-area: auto; opacity: 1; visibility: visible; }
-.about-no3d .about-stage, .about-no3d .about-hint { display: none; }
-@media (prefers-reduced-motion: reduce) { .about * { transition: none !important; } }
+.about-sound {
+  position: sticky;
+  top: calc(76px + env(safe-area-inset-top));
+  z-index: 10;
+  height: 0;
+}
+
+.about-hero {
+  height: calc(100vh - 64px);
+  height: calc(100svh - 64px);
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(90deg, #001a40d9, #001a4066 45%, transparent 62%);
+}
+.about-title {
+  font-size: clamp(56px, 8vw, 112px);
+  line-height: 1;
+  text-shadow: 0 6px 30px #0009;
+}
+.about-title span {
+  display: block;
+}
+.about-title.waiting {
+  opacity: 0;
+}
+
+.about-story {
+  position: relative;
+  height: 380vh;
+}
+.about-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 112px 44px;
+  background: linear-gradient(#001a40b3, transparent 30%, transparent 52%, #001a40f2 80%);
+}
+.about-steps {
+  display: grid;
+}
+.about-steps li {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+.about-steps li.on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.about-members {
+  position: relative;
+}
+.about-stage {
+  background: radial-gradient(ellipse 75% 65% at 50% 48%, #0047ab, #002e6e 60%, #001a40);
+}
+.about-jersey {
+  position: relative;
+  height: min(560px, 62vh);
+  min-height: 400px;
+}
+.about-jersey::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000a, transparent);
+}
+.about-fade {
+  transition: opacity 0.7s var(--wait, 0s);
+}
+.about-out .about-fade {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+@media (min-width: 1280px) {
+  .about-sound {
+    top: calc(96px + env(safe-area-inset-top));
+  }
+  .about-hero {
+    height: calc(100vh - 80px);
+    height: calc(100svh - 80px);
+  }
+}
+@media (max-width: 820px) {
+  .about-hero {
+    justify-content: flex-end;
+    background: linear-gradient(transparent 45%, #001a40d9 70%);
+  }
+  .about-title {
+    font-size: clamp(48px, 16vw, 92px);
+  }
+  .about-jersey {
+    height: 380px;
+    min-height: 0;
+  }
+}
+
+.about-flat .about-story {
+  height: auto;
+}
+.about-flat .about-pin {
+  position: static;
+  height: auto;
+  gap: 36px;
+  padding-block: 64px;
+  background: #001a40e6;
+}
+.about-flat .about-steps {
+  gap: 32px;
+}
+.about-flat .about-steps li {
+  grid-area: auto;
+  opacity: 1;
+  visibility: visible;
+}
+.about-no3d .about-stage,
+.about-no3d .about-hint {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .about * {
+    transition: none !important;
+  }
+}

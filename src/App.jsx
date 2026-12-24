@@ -25,20 +25,22 @@ import ScorePage from './pages/ScorePage.jsx'
 import TvPage from './pages/TvPage.jsx'
 
 /** 'admin', 'scorekeeper' or null. Works before 14_scorekeepers.sql has been run, too. */
-async function getRole () {
+async function getRole() {
   const { data, error } = await supabase.rpc('my_role')
   if (!isMissingFunction(error)) return data
   return (await supabase.rpc('is_admin')).data === true ? 'admin' : null
 }
 
-export default function App () {
+export default function App() {
   const [session, setSession] = useState(undefined)
   const [admin, setAdmin] = useState({ checked: false, role: null })
   const userId = session?.user.id
   const { pathname } = useLocation()
   const navigate = useNavigate()
 
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   const signOut = async () => {
     await supabase.auth.signOut()
@@ -55,16 +57,25 @@ export default function App () {
     let current = true
     setAdmin({ checked: false, role: null })
     if (userId) {
-      getRole().then(role => { if (current) setAdmin({ checked: true, role }) })
+      getRole().then(role => {
+        if (current) setAdmin({ checked: true, role })
+      })
     }
-    return () => { current = false }
+    return () => {
+      current = false
+    }
   }, [userId])
 
   const isAdmin = admin.role === 'admin'
   let adminPage
   let scorePage
   if (session === null) adminPage = scorePage = <Navigate to="/login" replace />
-  else if (!session || !admin.checked) adminPage = scorePage = <div className="dh-page py-10"><SkeletonCards /></div>
+  else if (!session || !admin.checked)
+    adminPage = scorePage = (
+      <div className="dh-page py-10">
+        <SkeletonCards />
+      </div>
+    )
   else if (admin.role) {
     adminPage = isAdmin ? <AdminDashboard /> : <Navigate to="/score" replace />
     scorePage = <ScorePage />
@@ -73,27 +84,39 @@ export default function App () {
       <div className="dh-page py-16 text-center">
         <h1 className="dh-h1">Not an organizer account</h1>
         <p className="mt-3 text-slate-600">
-          {session.user.email} is signed in but isn't an admin or a scorekeeper. Ask an admin to add it under Scorekeepers. To make it an admin, see the last lines of SUPABASE_SCHEMA.sql.
+          {session.user.email} is signed in but isn't an admin or a scorekeeper. Ask an admin to add
+          it under Scorekeepers. To make it an admin, see the last lines of SUPABASE_SCHEMA.sql.
         </p>
-        <button type="button" onClick={signOut} className="dh-btn-primary mt-6">Sign out</button>
+        <button type="button" onClick={signOut} className="dh-btn-primary mt-6">
+          Sign out
+        </button>
       </div>
     )
   }
 
-  // Organizers get their own shell: a different header and no public footer.
   const inAdminArea = /^\/(admin|score)/.test(pathname) && Boolean(session) && Boolean(admin.role)
 
-  if (pathname.replace(/\/$/, '') === '/tv') return <ErrorBoundary><TvPage /></ErrorBoundary>
+  if (pathname.replace(/\/$/, '') === '/tv')
+    return (
+      <ErrorBoundary>
+        <TvPage />
+      </ErrorBoundary>
+    )
 
   return (
-    <div className={`min-h-[100dvh] flex flex-col ${inAdminArea ? 'dh-safe-bottom bg-[#EEF2F8]' : ''}`}>
+    <div
+      className={`min-h-[100dvh] flex flex-col ${inAdminArea ? 'dh-safe-bottom bg-[#EEF2F8]' : ''}`}
+    >
       <PullToRefresh />
-      {inAdminArea
-        ? <AdminNavbar isAdmin={isAdmin} email={session.user.email} onSignOut={signOut} />
-        : <Navbar session={session} onSignOut={signOut} />}
+      {inAdminArea ? (
+        <AdminNavbar isAdmin={isAdmin} email={session.user.email} onSignOut={signOut} />
+      ) : (
+        <Navbar session={session} onSignOut={signOut} />
+      )}
       {!isConfigured && (
         <p className="bg-gold px-4 py-2 text-center text-sm font-semibold">
-          Supabase isn't connected yet. Add your project URL and anon key to .env, then restart the app.
+          Supabase isn't connected yet. Add your project URL and anon key to .env, then restart the
+          app.
         </p>
       )}
       {!inAdminArea && isConfigured && <AnnouncementBanner />}
@@ -110,7 +133,10 @@ export default function App () {
             <Route path="/awards" element={<AwardsPage />} />
             <Route path="/demo" element={<SamplePage />} />
             <Route path="/history" element={<HistoryPage />} />
-            <Route path="/login" element={session ? <Navigate to="/admin" replace /> : <LoginPage />} />
+            <Route
+              path="/login"
+              element={session ? <Navigate to="/admin" replace /> : <LoginPage />}
+            />
             <Route path="/admin" element={adminPage} />
             <Route path="/score" element={scorePage} />
             <Route path="/privacy" element={<LegalPage page="privacy" />} />

@@ -2,41 +2,63 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Link2, Unlink } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
-import { isMissingFunction, isMissingTable, readAll, setupStep, supabase } from '../../lib/supabaseClient.js'
+import {
+  isMissingFunction,
+  isMissingTable,
+  readAll,
+  setupStep,
+  supabase
+} from '../../lib/supabaseClient.js'
 import { divisionLabel } from '../../utils/format.js'
 import { groupTeams, suggestLinks, teamEvents } from '../../utils/history.js'
 import { SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote } from '../ui.jsx'
 
-/** Joins registrations of the same team from different tournaments. */
-export default function HistoryTab ({ tournaments, loading: loadingTournaments }) {
+export default function HistoryTab({ tournaments, loading: loadingTournaments }) {
   const [state, setState] = useState({ teams: [], dismissed: [], loading: true, error: '' })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(async () => {
     const [teams, dismissed] = await Promise.all([
-      readAll(() => supabase.from('teams').select('*').eq('payment_status', 'APPROVED').order('id')),
-      readAll(() => supabase.from('team_link_dismissals').select('*').order('team_a').order('team_b'))
+      readAll(() =>
+        supabase.from('teams').select('*').eq('payment_status', 'APPROVED').order('id')
+      ),
+      readAll(() =>
+        supabase.from('team_link_dismissals').select('*').order('team_a').order('team_b')
+      )
     ])
     const problem = teams.error || dismissed.error
     setState({
-      teams: teams.data || [], dismissed: dismissed.data || [], loading: false,
-      error: isMissingTable(dismissed.error) ? setupStep('18_team_history.sql') : plainError(problem)
+      teams: teams.data || [],
+      dismissed: dismissed.data || [],
+      loading: false,
+      error: isMissingTable(dismissed.error)
+        ? setupStep('18_team_history.sql')
+        : plainError(problem)
     })
   }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
 
   const suggestions = useMemo(() => suggestLinks(state.teams, state.dismissed), [state])
-  const linked = useMemo(() => [...groupTeams(state.teams).entries()].filter(([, group]) => group.length > 1)
-    .map(([key, group]) => ({ key, events: teamEvents(group, tournaments) })), [state.teams, tournaments])
+  const linked = useMemo(
+    () =>
+      [...groupTeams(state.teams).entries()]
+        .filter(([, group]) => group.length > 1)
+        .map(([key, group]) => ({ key, events: teamEvents(group, tournaments) })),
+    [state.teams, tournaments]
+  )
 
   const run = async request => {
     setSaving(true)
     const { error } = await request
     await load()
     setSaving(false)
-    setError(error ? (isMissingFunction(error) ? setupStep('18_team_history.sql') : plainError(error)) : '')
+    setError(
+      error ? (isMissingFunction(error) ? setupStep('18_team_history.sql') : plainError(error)) : ''
+    )
   }
 
   if (loadingTournaments || state.loading) return <SkeletonRows />
@@ -46,8 +68,12 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
   return (
     <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <p className="text-sm leading-[22px] text-muted">Linking joins a team's results from different tournaments on its public page.</p>
-        <Link to="/history" className="dh-link min-h-[44px] text-sm">View public page <ArrowRight size={16} /></Link>
+        <p className="text-sm leading-[22px] text-muted">
+          Linking joins a team's results from different tournaments on its public page.
+        </p>
+        <Link to="/history" className="dh-link min-h-[44px] text-sm">
+          View public page <ArrowRight size={16} />
+        </Link>
       </div>
       <ErrorNote>{error}</ErrorNote>
       <section>
@@ -65,15 +91,45 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
                     </div>
                   ))}
                 </div>
-                <p className="text-sm">{divisionLabel(a.division)} · {samePhone && sameName ? "Same name and captain's number" : samePhone ? "Same captain's number" : 'Same name'}</p>
+                <p className="text-sm">
+                  {divisionLabel(a.division)} ·{' '}
+                  {samePhone && sameName
+                    ? "Same name and captain's number"
+                    : samePhone
+                      ? "Same captain's number"
+                      : 'Same name'}
+                </p>
                 <div className="flex gap-2.5">
-                  <button type="button" disabled={saving} onClick={() => run(supabase.from('team_link_dismissals').insert({ team_a: a.id, team_b: b.id }))} className="dh-btn-outline dh-btn-sm flex-1">Different teams</button>
-                  <button type="button" disabled={saving} onClick={() => run(supabase.rpc('link_teams', { p_a: a.id, p_b: b.id }))} className="dh-btn-primary dh-btn-sm flex-1"><Link2 size={17} /> Link them</button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() =>
+                      run(
+                        supabase.from('team_link_dismissals').insert({ team_a: a.id, team_b: b.id })
+                      )
+                    }
+                    className="dh-btn-outline dh-btn-sm flex-1"
+                  >
+                    Different teams
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => run(supabase.rpc('link_teams', { p_a: a.id, p_b: b.id }))}
+                    className="dh-btn-primary dh-btn-sm flex-1"
+                  >
+                    <Link2 size={17} /> Link them
+                  </button>
                 </div>
               </li>
             ))}
           </ul>
-        ) : <EmptyState>No matches to check. Suggestions appear when a captain's number or team name comes back in another tournament.</EmptyState>}
+        ) : (
+          <EmptyState>
+            No matches to check. Suggestions appear when a captain's number or team name comes back
+            in another tournament.
+          </EmptyState>
+        )}
       </section>
       {linked.length > 0 && (
         <section>
@@ -81,12 +137,31 @@ export default function HistoryTab ({ tournaments, loading: loadingTournaments }
           <ul className="grid lg:grid-cols-2 gap-4 items-start">
             {linked.map(({ key, events }) => (
               <li key={key} className="dh-card min-w-0">
-                <Link to={`/history?team=${key}`} className="dh-link px-4 sm:px-6 py-3 min-h-[44px] break-words">{events[0].team.team_name} <ArrowRight size={16} /></Link>
+                <Link
+                  to={`/history?team=${key}`}
+                  className="dh-link px-4 sm:px-6 py-3 min-h-[44px] break-words"
+                >
+                  {events[0].team.team_name} <ArrowRight size={16} />
+                </Link>
                 <ul>
                   {events.map(({ team }) => (
-                    <li key={team.id} className="flex items-center gap-3 pl-4 pr-2 sm:pl-6 sm:pr-4 py-2 border-t border-rule">
-                      <p className="flex-1 min-w-0 text-sm break-words"><b className="font-semibold">{team.team_name}</b> · {event(team)}</p>
-                      <button type="button" disabled={saving} onClick={() => run(supabase.rpc('unlink_team', { p_team: team.id }))} aria-label={`Unlink ${team.team_name} in ${event(team)}`} title="Unlink" className="dh-icon-btn"><Unlink size={18} /></button>
+                    <li
+                      key={team.id}
+                      className="flex items-center gap-3 pl-4 pr-2 sm:pl-6 sm:pr-4 py-2 border-t border-rule"
+                    >
+                      <p className="flex-1 min-w-0 text-sm break-words">
+                        <b className="font-semibold">{team.team_name}</b> · {event(team)}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => run(supabase.rpc('unlink_team', { p_team: team.id }))}
+                        aria-label={`Unlink ${team.team_name} in ${event(team)}`}
+                        title="Unlink"
+                        className="dh-icon-btn"
+                      >
+                        <Unlink size={18} />
+                      </button>
                     </li>
                   ))}
                 </ul>

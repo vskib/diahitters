@@ -6,7 +6,6 @@ alter table public.tournaments add column if not exists points_to_win int
   check (points_to_win between 1 and 99);
 -- When true, a match goes on past the limit until a team leads by 2.
 alter table public.tournaments add column if not exists win_by_two boolean not null default true;
--- Any other rules, one per entry.
 alter table public.tournaments add column if not exists rules text[] not null default '{}';
 
 -- Refuses more points once a match has been won, even when two people keep score at once.
@@ -29,5 +28,4 @@ drop trigger if exists matches_score_limit on public.matches;
 create trigger matches_score_limit before update of score_a, score_b on public.matches
   for each row execute function public.check_score_limit();
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

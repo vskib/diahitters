@@ -2,18 +2,16 @@
 
 const FADE = 0.25 // Seconds to fade in or out, so switching never clicks.
 
-function makeNoise (ctx) {
+function makeNoise(ctx) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
   const data = buffer.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
   return buffer
 }
 
-/** Everything the scenes can play, sent to `output`. */
-export function createEffects (ctx, output) {
+export function createEffects(ctx, output) {
   const noise = makeNoise(ctx)
 
-  // Rises to `gain` over `rise` seconds, then dies away by `length`.
   const envelope = (at, gain, rise, length) => {
     const g = ctx.createGain()
     g.gain.setValueAtTime(0.0001, at)
@@ -50,7 +48,12 @@ export function createEffects (ctx, output) {
       tone(at, 170, 45, 0.9, 0.4)
       tone(at, 520, 180, 0.5, 0.14)
       air(at, 1100, 500, 0.9, 0.002, 0.1)
-      for (const [pitch, gain, length] of [[1320, 0.12, 1.8], [2093, 0.07, 1.4], [3270, 0.04, 1]]) tone(at, pitch, pitch, gain, length)
+      for (const [pitch, gain, length] of [
+        [1320, 0.12, 1.8],
+        [2093, 0.07, 1.4],
+        [3270, 0.04, 1]
+      ])
+        tone(at, pitch, pitch, gain, length)
     },
     title: at => air(at, 2600, 500, 0.45, 0.06, 0.4),
     pass: at => {
@@ -69,8 +72,7 @@ export function createEffects (ctx, output) {
   }
 }
 
-/** The page's sound. It is heard only while switched on, with the scenes on screen and the tab showing. */
-export function createSound () {
+export function createSound() {
   let ctx, master, effects, timer
   let on = false
   let onScreen = true
@@ -95,7 +97,9 @@ export function createSound () {
     if (!audible()) timer = setTimeout(() => ctx.suspend(), FADE * 1000)
   }
   // A phone can refuse to resume after a call. The next tap on the button tries again.
-  const refresh = () => { update().catch(() => {}) }
+  const refresh = () => {
+    update().catch(() => {})
+  }
   document.addEventListener('visibilitychange', refresh)
 
   return {
@@ -105,8 +109,13 @@ export function createSound () {
       if (on && !ctx) start()
       return update()
     },
-    show: value => { onScreen = value; refresh() },
-    play: name => { if (ctx?.state === 'running' && audible()) effects[name](ctx.currentTime) },
+    show: value => {
+      onScreen = value
+      refresh()
+    },
+    play: name => {
+      if (ctx?.state === 'running' && audible()) effects[name](ctx.currentTime)
+    },
     dispose: () => {
       on = false
       clearTimeout(timer)

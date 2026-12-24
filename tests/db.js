@@ -21,11 +21,11 @@ const SUPABASE = `
   alter default privileges in schema public grant all on tables to anon, authenticated;
   insert into auth.users values ('${ADMIN}', 'admin@example.com'), ('${KEEPER}', 'keeper@example.com');`
 
-/** A fresh in-memory database with the schema and every update, plus one tournament. */
-export async function createDb () {
+export async function createDb() {
   const db = await PGlite.create({ extensions: { pgcrypto } })
   await db.exec(SUPABASE)
-  const updates = readdirSync(new URL('supabase-updates/', root)).filter(f => f.endsWith('.sql'))
+  const updates = readdirSync(new URL('supabase-updates/', root))
+    .filter(f => f.endsWith('.sql'))
     .sort((a, b) => parseInt(a) - parseInt(b))
   const runAll = async () => {
     await db.exec(read('SUPABASE_SCHEMA.sql'))
@@ -35,12 +35,25 @@ export async function createDb () {
   await db.exec(`insert into public.admins (user_id) values ('${ADMIN}')`)
 
   const one = async (sql, args) => (await db.query(sql, args)).rows[0]
-  /** Runs a query with a visitor's or admin's rights, as the site does. */
   const as = async (who, sql, args) => {
-    await db.exec(`set role ${who === 'anon' ? 'anon' : 'authenticated'}; set test.uid = '${USERS[who] || ''}'`)
-    try { return await one(sql, args) } finally { await db.exec("reset role; set test.uid = ''") }
+    await db.exec(
+      `set role ${who === 'anon' ? 'anon' : 'authenticated'}; set test.uid = '${USERS[who] || ''}'`
+    )
+    try {
+      return await one(sql, args)
+    } finally {
+      await db.exec("reset role; set test.uid = ''")
+    }
   }
   const { id: tournament } = await one(
-    "insert into public.tournaments (name, date, max_teams_per_division) values ('Open', current_date + 30, 2) returning id")
-  return { db, one, as, tournament, runAll, rerun: file => db.exec(read(`supabase-updates/${file}`)) }
+    "insert into public.tournaments (name, date, max_teams_per_division) values ('Open', current_date + 30, 2) returning id"
+  )
+  return {
+    db,
+    one,
+    as,
+    tournament,
+    runAll,
+    rerun: file => db.exec(read(`supabase-updates/${file}`))
+  }
 }

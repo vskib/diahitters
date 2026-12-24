@@ -3,25 +3,32 @@ import { MAX_PLAYERS } from './format.js'
 const NAME_LIMIT = 80
 
 /** An old tournament's settings and rules for the create form, without its dates. It has no id, so the form creates a new one. */
-export function copyTournament ({ id, created_at: _created, ...t }) {
+export function copyTournament({ id, created_at: _created, ...t }) {
   const mark = ' (copy)'
-  return { ...t, name: t.name.slice(0, NAME_LIMIT - mark.length) + mark, date: null, end_date: null, registration_closes: null, status: 'OPEN' }
+  return {
+    ...t,
+    name: t.name.slice(0, NAME_LIMIT - mark.length) + mark,
+    date: null,
+    end_date: null,
+    registration_closes: null,
+    status: 'OPEN'
+  }
 }
 
 const ODL_POINTS = '25'
 
-/** The form after choosing a type. A new ODL starts with first to 25, win by 2, unless a limit is already set. */
-export function withType (form, type, editing) {
+export function withType(form, type, editing) {
   const next = { ...form, type }
   if (editing || type === form.type) return next
-  if (type === 'ODL' && !form.points_to_win) return { ...next, points_to_win: ODL_POINTS, win_by_two: true }
-  // Leaving ODL takes its limit away again.
-  if (form.type === 'ODL' && form.points_to_win === ODL_POINTS) return { ...next, points_to_win: '' }
+  if (type === 'ODL' && !form.points_to_win)
+    return { ...next, points_to_win: ODL_POINTS, win_by_two: true }
+  if (form.type === 'ODL' && form.points_to_win === ODL_POINTS)
+    return { ...next, points_to_win: '' }
   return next
 }
 
 /** The row to save from the form. source is the tournament being edited (it has an id) or copied, if any. */
-export function tournamentRow (form, source) {
+export function tournamentRow(form, source) {
   const row = {
     ...form,
     name: form.name.trim(),
@@ -49,8 +56,9 @@ export function tournamentRow (form, source) {
     delete row.best_of
     delete row.third_set_points
   }
-  const saved = source?.id ? source : {} // what the database already holds for this tournament
+  const saved = source?.id ? source : {}
   if (!row.start_time && !saved.start_time) delete row.start_time
-  if (row.max_players_per_team === (saved.max_players_per_team ?? MAX_PLAYERS)) delete row.max_players_per_team
+  if (row.max_players_per_team === (saved.max_players_per_team ?? MAX_PLAYERS))
+    delete row.max_players_per_team
   return row
 }

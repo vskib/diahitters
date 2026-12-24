@@ -4,5 +4,4 @@
 -- When the organizers marked the team as arrived. Only admins can see or change it.
 alter table public.teams add column if not exists arrived_at timestamptz;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

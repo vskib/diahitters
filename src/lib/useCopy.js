@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** Copies text and reports "copied" for two seconds. Browsers can refuse clipboard access, so failure is quiet. */
-export function useCopy () {
+export function useCopy() {
   const [copied, setCopied] = useState(false)
   const timer = useRef()
   useEffect(() => () => clearTimeout(timer.current), [])

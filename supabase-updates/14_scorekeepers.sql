@@ -66,5 +66,4 @@ end $$;
 grant execute on function public.my_role(), public.list_scorekeepers(), public.add_scorekeeper(text),
   public.remove_scorekeeper(uuid) to authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

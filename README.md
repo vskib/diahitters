@@ -22,11 +22,11 @@ SQL Editor, after `SUPABASE_SCHEMA.sql`. All are safe to run again. If you ever 
 
 ## Images
 
-| File in `public/images` | Used for |
-| --- | --- |
-| `logo.png` | Logo (square, shown in a circle) |
-| `hero.jpg` | Home page hero |
-| `team.jpg` | Banners and the admin seeding panel |
+| File in `public/images`               | Used for                                                    |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `logo.png`                            | Logo (square, shown in a circle)                            |
+| `hero.jpg`                            | Home page hero                                              |
+| `team.jpg`                            | Banners and the admin seeding panel                         |
 | `mens.jpg`, `womens.jpg`, `mixed.jpg` | Division cards. A placeholder shows until you add each file |
 
 The hero and banner photos come from Wikimedia Commons. Sources and licences are in `PHOTO_CREDITS` in `src/lib/site.js` and on
@@ -153,20 +153,20 @@ Shuffle Game tournament is OPEN.
 
 ## Who can do what
 
-| | Public | Admin |
-| --- | --- | --- |
-| Match scores | View | Edit, and so can scorekeepers |
-| Tournaments, match schedule, shuffle players | View | Edit |
-| Teams | View name and division of approved teams | Everything |
-| Phone numbers, payment references, screenshots | No access | View |
-| Rosters | Award winners and top five in each stat | View. Scorekeepers see names and jersey numbers when recording stats |
-| Refunds and expenses | No access | Everything |
-| Arrivals, waitlist position | Own team, with its tracking code | View |
-| Register a team | Through the form | |
-| Look up a status | With the tracking code | |
-| Fix a rejected payment | With the tracking code and the captain's number | |
-| Shuffle check-in | Yes | Yes |
-| Shuffle attendance, teams, scores, removing players | View | Everything |
+|                                                     | Public                                          | Admin                                                                |
+| --------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
+| Match scores                                        | View                                            | Edit, and so can scorekeepers                                        |
+| Tournaments, match schedule, shuffle players        | View                                            | Edit                                                                 |
+| Teams                                               | View name and division of approved teams        | Everything                                                           |
+| Phone numbers, payment references, screenshots      | No access                                       | View                                                                 |
+| Rosters                                             | Award winners and top five in each stat         | View. Scorekeepers see names and jersey numbers when recording stats |
+| Refunds and expenses                                | No access                                       | Everything                                                           |
+| Arrivals, waitlist position                         | Own team, with its tracking code                | View                                                                 |
+| Register a team                                     | Through the form                                |                                                                      |
+| Look up a status                                    | With the tracking code                          |                                                                      |
+| Fix a rejected payment                              | With the tracking code and the captain's number |                                                                      |
+| Shuffle check-in                                    | Yes                                             | Yes                                                                  |
+| Shuffle attendance, teams, scores, removing players | View                                            | Everything                                                           |
 
 ## Tournament formats
 

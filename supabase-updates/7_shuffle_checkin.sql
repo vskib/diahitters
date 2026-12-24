@@ -10,5 +10,4 @@ create policy shuffle_join on public.shuffle_players for insert
     and exists (select 1 from public.tournaments t where t.type = 'SHUFFLE' and t.status = 'OPEN')
   );
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

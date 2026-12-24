@@ -3,5 +3,4 @@
 
 alter table public.shuffle_players alter column skill_tier drop not null;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

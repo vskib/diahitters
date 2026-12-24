@@ -86,5 +86,4 @@ end $$;
 grant execute on function public.payment_fix_info(text),
   public.resubmit_payment(text, text, text, text, text) to anon, authenticated;
 
--- Makes the change visible to the site straight away.
 notify pgrst, 'reload schema';

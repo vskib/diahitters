@@ -11,7 +11,7 @@ const PLAIN_ERRORS = {
  * The shuffle game's players and current draw, kept up to date in real time.
  * `missing` is true until 2_shuffle_draw.sql has been run; a draw then stays on this screen only.
  */
-export function useShuffle () {
+export function useShuffle() {
   const [players, setPlayers] = useState([])
   const [draw, setDraw] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -30,7 +30,11 @@ export function useShuffle () {
 
   const loadDraw = useCallback(async () => {
     const { version } = saves.current
-    const { data, error } = await supabase.from('shuffle_draw').select('draw').eq('id', 1).maybeSingle()
+    const { data, error } = await supabase
+      .from('shuffle_draw')
+      .select('draw')
+      .eq('id', 1)
+      .maybeSingle()
     setLoading(false)
     // A change made here in the meantime is newer than this answer.
     if (saves.current.pending || version !== saves.current.version) return
@@ -50,7 +54,6 @@ export function useShuffle () {
     return () => stops.forEach(stop => stop())
   }, [loadPlayers, loadDraw])
 
-  /** Runs a database call, shows its error if any, and refreshes the players. */
   const run = async request => {
     setError('')
     const { error } = await request
@@ -59,7 +62,6 @@ export function useShuffle () {
     return !error
   }
 
-  /** Shows the changed draw at once and saves it, one save after another. */
   const updateDraw = change => {
     const next = change(latest.current)
     latest.current = next
@@ -69,7 +71,8 @@ export function useShuffle () {
     s.version++
     s.pending++
     s.queue = s.queue.then(async () => {
-      const { error } = await supabase.from('shuffle_draw')
+      const { error } = await supabase
+        .from('shuffle_draw')
         .upsert({ id: 1, draw: next, updated_at: new Date().toISOString() })
       s.pending--
       if (error) setError(`The teams weren't saved. ${plainError(error)}`)

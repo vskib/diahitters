@@ -23,6 +23,7 @@ quickly, and fans should have results, records and player stats to follow and sh
 ## Features, in build order
 
 ### 1. Forfeits and withdrawals
+
 - **Forfeit** on a match: pick the team that didn't show. The opponent wins and advances.
 - The bracket says "Won by forfeit". Points already played stay; none are invented.
 - In pool play it counts as a win with no bonus points.
@@ -30,21 +31,26 @@ quickly, and fans should have results, records and player stats to follow and sh
 - Reopening a forfeited match undoes the forfeit.
 
 ### 2. Copy a tournament
+
 - Opens the create form filled with the old settings and rules. Dates are blank. No teams or matches carry over.
 
 ### 3. Result cards
+
 - **Share result** on finished matches and champions makes a picture with logo, teams and score, to save or post.
 
 ### 4. Money report
+
 - Admin-only section: fees, refunds, expenses and what's left, per tournament. Downloads as CSV.
 - The fee is saved when a team is approved, so later price changes don't alter old totals.
 
 ### 5. Team history
+
 - Public page: a team's results, titles and head-to-head records across tournaments.
 - The app suggests links between registrations by captain's phone number or team name. An admin confirms each.
   The phone number is never public.
 
 ### 6. Player stats
+
 - Separate screen for a stats helper: tap a player, then Ace, Kill or Block, with undo.
 - Top five per category on the Awards page.
 - The MVP suggestion is the highest total. An admin still chooses.
