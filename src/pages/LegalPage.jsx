@@ -93,7 +93,7 @@ const PAGES = {
       ],
       [
         'Payments',
-        'Payments are made outside this site through GCash, Maya or a bank, or in cash to the organizers. The site only records the reference number and screenshot you submit. Check the account name before you send money. For refunds or a payment mistake, speak to the organizers. Nothing here limits the rights you have under consumer law.'
+        'Payments are made outside this site through GCash or a bank, or in cash to the organizers. The site only records the reference number and screenshot you submit. Check the account name before you send money. For refunds or a payment mistake, speak to the organizers. Nothing here limits the rights you have under consumer law.'
       ],
       [
         'Playing',

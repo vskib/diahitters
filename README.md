@@ -154,7 +154,7 @@ similar apps an event's name, date and venue. They use `public/images/share.png`
 ## Shuffle Game
 
 Create a tournament with the type Shuffle Game and a fee per player. While it is OPEN, players register and pay one by
-one on the Register page, with a wallet receipt or cash in person. Approve them in **Pending Payments**, where **Cash
+one on the Register page, with a GCash receipt or cash in person. Approve them in **Pending Payments**, where **Cash
 received** confirms cash. Approving puts the player in that game's pool. A free game needs no approval.
 
 In the dashboard's **Shuffle Game** tab, mark who is present, draw teams and save scores. **Add a player** is for people who

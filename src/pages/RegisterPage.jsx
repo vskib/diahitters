@@ -523,7 +523,7 @@ function PaymentStep({ agreed, setAgreed, ...fields }) {
   return (
     <>
       <StepTitle title="Payment">
-        Pay with a wallet and upload the receipt, or pay in cash in person.
+        Pay online and upload the receipt, or pay in cash in person.
       </StepTitle>
       <PaymentFields {...fields} />
       <Agreement agreed={agreed} setAgreed={setAgreed} />

@@ -163,7 +163,7 @@ export default function ShuffleForm({ tournament, tournaments, onTournament, onD
         ) : (
           <>
             <StepTitle title="Payment">
-              Pay with a wallet and upload the receipt, or pay in cash at the venue.
+              Pay online and upload the receipt, or pay in cash at the venue.
             </StepTitle>
             <PaymentFields {...{ form, set, file, setFile, setError, fee }} />
           </>

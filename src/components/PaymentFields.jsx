@@ -34,7 +34,7 @@ export default function PaymentFields({ form, set, file, setFile, setError, fee 
           key={m}
           selected={m === form.method}
           onClick={() => set({ method: m })}
-          className={`flex-1 sm:flex-none sm:min-w-[106px] !min-h-[44px] !rounded-lg !text-sm !font-bold ${m === form.method ? 'text-royal' : m === 'Maya' ? 'text-[#006344]' : 'text-royal'}`}
+          className={`flex-1 sm:flex-none sm:min-w-[106px] !min-h-[44px] !rounded-lg !text-sm !font-bold text-royal`}
         >
           {m === 'Cash' ? 'Cash in person' : m}
         </ChoiceButton>
@@ -79,7 +79,7 @@ export default function PaymentFields({ form, set, file, setFile, setError, fee 
           )}
           {account.qr && (
             <p className="order-3 text-[13px] sm:text-sm text-muted">
-              Scan the QR code in your wallet app.
+              Scan the QR code in your {form.method} app.
             </p>
           )}
           {!account.qr && !account.number && (

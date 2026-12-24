@@ -9,11 +9,6 @@ const accounts = {
     number: real(env.VITE_PAYMENT_GCASH_NUMBER),
     qr: env.VITE_PAYMENT_QR_URL
   },
-  Maya: {
-    name: env.VITE_PAYMENT_MAYA_NAME || 'Diamond Hitters',
-    number: real(env.VITE_PAYMENT_MAYA_NUMBER),
-    qr: env.VITE_PAYMENT_MAYA_QR_URL
-  },
   Bank: {
     name: env.VITE_PAYMENT_BANK_NAME || 'Bank transfer',
     number: real(env.VITE_PAYMENT_BANK_NUMBER)
@@ -21,4 +16,4 @@ const accounts = {
 }
 
 export const paymentAccounts = accounts
-export const paymentMethods = accounts.Bank.number ? ['GCash', 'Maya', 'Bank'] : ['GCash', 'Maya']
+export const paymentMethods = accounts.Bank.number ? ['GCash', 'Bank'] : ['GCash']
