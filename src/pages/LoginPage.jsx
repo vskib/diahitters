@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, LogIn, ShieldCheck } from '../components/icons.js'
+import { Loader2, LogIn } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { ErrorNote, PhotoBanner } from '../components/ui.jsx'
@@ -23,9 +23,6 @@ export default function LoginPage() {
     <div className="max-w-lg mx-auto px-4 sm:px-6 py-7 sm:py-16">
       <div className="dh-card overflow-hidden">
         <PhotoBanner className="flex flex-col gap-2.5 px-[19px] py-[22px] sm:px-8 sm:py-7">
-          <p className="dh-eyebrow">
-            <ShieldCheck size={21} className="text-gold" /> Organizers only
-          </p>
           <h1 className="dh-heading text-[34px] leading-[42px]">Organizer sign in</h1>
         </PhotoBanner>
         <form onSubmit={submit} className="px-[19px] py-[22px] sm:p-8 space-y-5">

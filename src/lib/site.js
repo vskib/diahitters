@@ -36,3 +36,26 @@ export const TEAM_CREDITS = [
 ]
 
 export const photoUrl = name => (SHOW_ATHLETE_PHOTOS ? `url(/images/${name}.jpg)` : 'none')
+
+export const EFFECT_CREDITS = [
+  {
+    name: 'Transitions.dev',
+    use: 'Pop-up, menu, icon and form motion',
+    url: 'https://transitions.dev'
+  },
+  {
+    name: 'affectUI',
+    use: 'Switch highlight and loading sheen (MIT)',
+    url: 'https://www.affectui.com'
+  },
+  {
+    name: 'Archivo',
+    use: 'The typeface, by Omnibus-Type (SIL Open Font License)',
+    url: 'https://www.fontshare.com/fonts/archivo'
+  },
+  {
+    name: 'Elastic Mesh, HorizonX',
+    use: 'The net on the page not found screen (MIT)',
+    url: 'https://horizonx.so/tools/elastic-mesh'
+  }
+]

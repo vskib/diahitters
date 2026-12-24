@@ -1,0 +1,210 @@
+/* Motion only, no colors or sizes. Resting states are the visible ones, so nothing hides when motion is off. */
+
+/* Pop-ups, menus, icon swap, shake and success check: transitions.dev (free set), adapted.
+   Durations are written out for ::backdrop, which older browsers don't let read variables. */
+:root {
+  --t-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-modal[open] {
+  animation: t-modal-in 250ms var(--t-ease);
+}
+.t-modal[open]::backdrop {
+  animation: t-fade-in 250ms ease-out;
+}
+.t-modal.is-closing {
+  pointer-events: none;
+  animation: t-modal-out 150ms ease-out forwards;
+}
+.t-modal.is-closing::backdrop {
+  animation: t-fade-out 150ms ease-out forwards;
+}
+@keyframes t-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes t-modal-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes t-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes t-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.t-dropdown {
+  transform-origin: top right;
+  animation: t-drop-in 250ms var(--t-ease);
+}
+.t-dropdown.is-closing {
+  pointer-events: none;
+  animation: t-drop-out 150ms ease-out forwards;
+}
+@keyframes t-drop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes t-drop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+.t-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: t-panel-in 250ms var(--t-ease);
+}
+.t-panel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.t-panel.is-closing {
+  pointer-events: none;
+  animation: t-panel-out 150ms ease-out forwards;
+}
+@keyframes t-panel-in {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@keyframes t-panel-out {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.t-icon-swap {
+  display: inline-grid;
+  flex-shrink: 0;
+}
+.t-icon-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 250ms ease-in-out,
+    filter 250ms ease-in-out,
+    transform 250ms ease-in-out;
+}
+.t-icon-swap > [data-hidden] {
+  opacity: 0;
+  filter: blur(2px);
+  transform: scale(0.25);
+}
+
+:is(form, dialog) .t-shake,
+.t-shake-always {
+  animation: t-shake 280ms linear;
+}
+@keyframes t-shake {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: var(--t-ease);
+  }
+  28.57% {
+    transform: translateX(6px);
+    animation-timing-function: var(--t-ease);
+  }
+  57.14% {
+    transform: translateX(-6px);
+    animation-timing-function: var(--t-ease);
+  }
+  78.57% {
+    transform: translateX(4px);
+    animation-timing-function: var(--t-ease);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.t-success-check {
+  display: inline-block;
+  flex-shrink: 0;
+}
+.t-success-check[data-state='wait'] {
+  opacity: 0;
+}
+.t-success-check[data-state='in'] {
+  animation: t-check-in 500ms cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.t-success-check[data-state='in'] path {
+  stroke-dasharray: 1;
+  animation: t-check-draw 500ms var(--t-ease) 200ms backwards;
+}
+@keyframes t-check-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(80deg);
+    filter: blur(6px);
+  }
+}
+@keyframes t-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* The gliding highlight and the placeholder sheen: ideas and timing from affectUI (MIT). */
+.dh-glide {
+  opacity: 0;
+  transition:
+    left 380ms var(--t-ease),
+    right 380ms var(--t-ease);
+}
+.dh-glide[data-dir='right'] {
+  transition-duration: 400ms, 270ms;
+}
+.dh-glide[data-dir='left'] {
+  transition-duration: 270ms, 400ms;
+}
+
+.dh-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.dh-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--dh-sheen, rgba(255, 255, 255, 0.7)),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: dh-sweep 1.6s var(--t-ease) infinite;
+}
+@keyframes dh-sweep {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  .t-success-check[data-state='wait'] {
+    opacity: 1;
+  }
+}

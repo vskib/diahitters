@@ -1,9 +1,6 @@
 export function Skeleton({ className = '' }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`block animate-pulse rounded-md bg-[#DFE7F1] ${className}`}
-    />
+    <span aria-hidden="true" className={`dh-sheen block rounded-md bg-[#DFE7F1] ${className}`} />
   )
 }
 

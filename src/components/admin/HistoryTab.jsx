@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Link2, Unlink } from '../icons.js'
+import { Link2, Unlink } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import {
   isMissingFunction,
@@ -72,7 +72,7 @@ export default function HistoryTab({ tournaments, loading: loadingTournaments })
           Linking joins a team's results from different tournaments on its public page.
         </p>
         <Link to="/history" className="dh-link min-h-[44px] text-sm">
-          View public page <ArrowRight size={16} />
+          View public page
         </Link>
       </div>
       <ErrorNote>{error}</ErrorNote>
@@ -141,7 +141,7 @@ export default function HistoryTab({ tournaments, loading: loadingTournaments })
                   to={`/history?team=${key}`}
                   className="dh-link px-4 sm:px-6 py-3 min-h-[44px] break-words"
                 >
-                  {events[0].team.team_name} <ArrowRight size={16} />
+                  {events[0].team.team_name}
                 </Link>
                 <ul>
                   {events.map(({ team }) => (

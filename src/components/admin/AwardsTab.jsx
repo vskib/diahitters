@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Award, Loader2, Trash2 } from '../icons.js'
+import { Award, Loader2, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAwards } from '../../lib/useAwards.js'
@@ -84,7 +84,7 @@ export default function AwardsTab({ tournaments, loading }) {
         <div className="flex flex-wrap items-center justify-between gap-x-4 mb-3">
           <h2 className="dh-h2">Team awards</h2>
           <Link to={`/awards?tournament=${tournament.id}`} className="dh-link min-h-[44px] text-sm">
-            View public page <ArrowRight size={16} />
+            View public page
           </Link>
         </div>
         {loadingMatches && !matchError ? (

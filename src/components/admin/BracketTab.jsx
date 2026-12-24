@@ -31,7 +31,7 @@ import { bookings, findClashes } from '../../utils/schedule.js'
 import { isWon, mainScore, resultText, scoringText } from '../../utils/scoring.js'
 import ForfeitModal from '../ForfeitModal.jsx'
 import { SkeletonCards } from '../Skeleton.jsx'
-import { EmptyState, ErrorNote, Modal, Segmented, StatusBadge } from '../ui.jsx'
+import { EmptyState, ErrorNote, Modal, ModalCancel, Segmented, StatusBadge } from '../ui.jsx'
 import { daysToPlay, MoveMatchModal, RunningLateModal } from './ScheduleModals.jsx'
 
 export default function BracketTab({ tournaments, loading }) {
@@ -301,9 +301,7 @@ function SeedPanel({ eyebrow, title, detail, label, disabled, onClick }) {
           />
         )}
         <div className="min-w-0">
-          <p className="text-[11px] leading-4 font-bold uppercase tracking-[0.1em] text-royal">
-            {eyebrow}
-          </p>
+          <p className="text-[13px] leading-[18px] font-semibold text-royal">{eyebrow}</p>
           <h3 className="mt-[5px] text-xl leading-[26px] sm:text-[22px] sm:leading-[30px] font-bold break-words">
             {title}
           </h3>
@@ -564,9 +562,7 @@ function SeedModal({
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className="dh-btn-outline !text-ink">
-            Cancel
-          </button>
+          <ModalCancel />
           <button
             type="submit"
             form="seed-form"

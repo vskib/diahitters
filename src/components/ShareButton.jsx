@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Check, Copy, ExternalLink, Share2 } from './icons.js'
+import { ExternalLink, Share2 } from './icons.js'
 import { useCopy } from '../lib/useCopy.js'
+import { CopyIcon } from './Swap.jsx'
 import { Modal } from './ui.jsx'
 
 export default function ShareButton({
@@ -49,15 +50,7 @@ export default function ShareButton({
                   className="dh-input min-w-0"
                 />
                 <button type="button" onClick={() => copy(url)} className="dh-btn-outline shrink-0">
-                  {copied ? (
-                    <>
-                      <Check size={18} /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={18} /> Copy
-                    </>
-                  )}
+                  <CopyIcon copied={copied} size={18} /> {copied ? 'Copied' : 'Copy'}
                 </button>
               </span>
             </label>

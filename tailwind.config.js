@@ -19,9 +19,8 @@ export default {
         thead: '#EEF3F9'
       },
       fontFamily: {
-        display: ['"Barlow Semi Condensed"', 'Impact', 'sans-serif'],
-        // -apple-system is San Francisco. Only Apple devices know that name; the rest use Inter.
-        sans: ['-apple-system', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+        display: ['"Archivo Display"', 'Impact', 'sans-serif'],
+        sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif']
       }
     }
   },

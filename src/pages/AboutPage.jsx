@@ -4,16 +4,13 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  History,
   Pause,
   Play,
   RotateCcw,
   Shirt as ShirtIcon,
-  Users,
   Volume,
   VolumeOff
 } from '../components/icons.js'
-import Logo from '../components/Logo.jsx'
 import { DUTIES, MEMBERS, SHOW_MEMBERS, STORY } from '../about/club.js'
 import { createSound } from '../about/sound.js'
 import '../about/about.css'
@@ -95,7 +92,7 @@ export default function AboutPage() {
     }, 2500)
     Promise.all([
       import('../about/scene.js'),
-      document.fonts.load('italic 900 40px "Barlow Semi Condensed"').catch(() => {})
+      document.fonts.load('italic 900 40px "Archivo Display"').catch(() => {})
     ])
       .then(([scene]) => {
         if (gone) return
@@ -202,12 +199,9 @@ export default function AboutPage() {
           )}
           <section ref={hero} className="about-hero">
             <div className="dh-page relative pb-7 md:pb-12">
-              <div className="flex items-center gap-[9px] md:gap-3 text-[11px] leading-4 md:text-[13px] md:leading-5 font-bold uppercase tracking-[0.15em]">
-                <Logo size={36} className="w-[27px] h-[27px] md:w-9 md:h-9" /> About the club
-              </div>
               <h1
                 ref={title}
-                className={`dh-heading !font-black mt-2.5 md:mt-4 about-title ${waiting ? 'waiting' : ''}`}
+                className={`dh-heading !font-black about-title ${waiting ? 'waiting' : ''}`}
               >
                 <span>Diamond</span>
                 <span className="text-gold">Hitters</span>
@@ -246,10 +240,7 @@ export default function AboutPage() {
           <section ref={story} className="about-story">
             <div className="about-pin">
               <div className="dh-page">
-                <p className="dh-eyebrow">
-                  <History size={21} className="text-gold" /> Our story
-                </p>
-                <h2 className={`${HEADING} mt-2`}>How we started</h2>
+                <h2 className={HEADING}>How we started</h2>
               </div>
               <ol className="dh-page about-steps">
                 {STORY.map((s, i) => (
@@ -276,12 +267,7 @@ export default function AboutPage() {
         >
           <div className="dh-page">
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 mb-[19px] sm:mb-[22px]">
-              <div>
-                <p className="dh-eyebrow text-royal">
-                  <Users size={21} /> Our team
-                </p>
-                <h2 className={`${HEADING} mt-1`}>The members</h2>
-              </div>
+              <h2 className={HEADING}>The members</h2>
               <p className="about-hint text-sm leading-[22px] font-medium text-muted">
                 Drag the jersey to turn it around.
               </p>

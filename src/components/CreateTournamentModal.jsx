@@ -11,7 +11,7 @@ import {
 } from '../utils/format.js'
 import { tournamentRow, withType } from '../utils/tournament.js'
 import RulesFields, { newRule } from './RulesFields.jsx'
-import { ChoiceButton, ErrorNote, Modal } from './ui.jsx'
+import { ChoiceButton, ErrorNote, Modal, ModalCancel } from './ui.jsx'
 
 export const FORMATS = ['Single Elimination', 'Double Elimination', 'Round Robin + Knockout']
 export const STATUSES = ['OPEN', 'CLOSED', 'ONGOING', 'COMPLETED']
@@ -87,9 +87,7 @@ export default function CreateTournamentModal({ tournament, onClose, onSaved }) 
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className="dh-btn-outline !text-ink">
-            Cancel
-          </button>
+          <ModalCancel />
           <button type="submit" form="tournament-form" disabled={saving} className="dh-btn-primary">
             {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
             {editing ? 'Save changes' : 'Create tournament'}

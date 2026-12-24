@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Award, Calendar, MapPin, Trophy } from '../components/icons.js'
+import { Award, Calendar, MapPin, Trophy } from '../components/icons.js'
 import { divisionLabel, formatWhen, typeLabel } from '../utils/format.js'
 import { asDemoResult, SAMPLE, SAMPLE_ODL, sampleAwards, sampleMatches } from '../utils/sample.js'
 import BracketView from '../components/BracketView.jsx'
@@ -75,7 +75,7 @@ export default function SamplePage() {
         <DivisionAwards {...sampleAwards(tournament, matches)} tournament={shared} />
       )}
       <Link to="/" className="dh-link min-h-[44px] mt-6">
-        Real tournaments <ArrowRight size={18} />
+        Real tournaments
       </Link>
     </div>
   )

@@ -18,6 +18,7 @@ import ShufflePage from './pages/ShufflePage.jsx'
 import AwardsPage from './pages/AwardsPage.jsx'
 import SamplePage from './pages/SamplePage.jsx'
 import LegalPage from './pages/LegalPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import MyTeamPage from './pages/MyTeamPage.jsx'
@@ -142,7 +143,7 @@ export default function App() {
             <Route path="/privacy" element={<LegalPage page="privacy" />} />
             <Route path="/terms" element={<LegalPage page="terms" />} />
             <Route path="/credits" element={<LegalPage page="credits" />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </ErrorBoundary>
       </main>

@@ -1,4 +1,10 @@
-import { ORGANIZER_CONTACT, PHOTO_CREDITS, SHOW_ATHLETE_PHOTOS, TEAM_CREDITS } from '../lib/site.js'
+import {
+  EFFECT_CREDITS,
+  ORGANIZER_CONTACT,
+  PHOTO_CREDITS,
+  SHOW_ATHLETE_PHOTOS,
+  TEAM_CREDITS
+} from '../lib/site.js'
 
 const CONTACT = ORGANIZER_CONTACT ? (
   <>
@@ -164,6 +170,24 @@ const PAGES = {
             matches, scores, player numbers and awards in the demo are made up.
           </p>
         </>
+      ],
+      [
+        'Typeface and motion',
+        <ul className="divide-y divide-rule">
+          {EFFECT_CREDITS.map(({ name, use, url }) => (
+            <li key={name} className="py-3">
+              <a
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-royal underline"
+              >
+                {name}
+              </a>{' '}
+              · {use}
+            </li>
+          ))}
+        </ul>
       ],
       [
         'Ask for a removal',

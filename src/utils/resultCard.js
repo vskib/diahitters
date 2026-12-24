@@ -3,7 +3,7 @@ import { mainScore, scoreText, setsText } from './scoring.js'
 import { loadImage, NAME_FONT, wrap } from './ticket.js'
 
 const SIZE = 1080
-const TEXT_FONT = 'Inter, system-ui, sans-serif'
+const TEXT_FONT = 'Archivo, system-ui, sans-serif'
 
 export function matchCard(m, tournament) {
   const [a, b] = mainScore(m)

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight } from '../components/icons.js'
 import { publicClient } from '../lib/supabaseClient.js'
 import { useAwards } from '../lib/useAwards.js'
 import { useMatches } from '../lib/useMatches.js'
@@ -96,7 +95,7 @@ export default function AwardsPage() {
         </EmptyState>
       )}
       <Link to="/history" className="dh-link min-h-[44px] mt-6">
-        Team history <ArrowRight size={18} />
+        Team history
       </Link>
     </div>
   )

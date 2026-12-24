@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Flag, Loader2 } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
-import { ChoiceButton, ErrorNote, Modal } from './ui.jsx'
+import { ChoiceButton, ErrorNote, Modal, ModalCancel } from './ui.jsx'
 
 export default function ForfeitModal({ match: m, onClose, onSaved }) {
   const [loser, setLoser] = useState('')
@@ -29,9 +29,7 @@ export default function ForfeitModal({ match: m, onClose, onSaved }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className="dh-btn-outline !text-ink">
-            Cancel
-          </button>
+          <ModalCancel />
           <button type="button" disabled={!loser || saving} onClick={save} className="dh-btn-red">
             {saving ? <Loader2 size={18} className="animate-spin" /> : <Flag size={18} />} Record
             forfeit

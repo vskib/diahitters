@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown, LogOut, Menu, Radio, ShieldCheck, X } from './icons.js'
+import { useExit } from '../lib/useExit.js'
 import Logo from './Logo.jsx'
 
 const LINKS = [
@@ -24,6 +25,7 @@ const phoneLink = ({ isActive }) =>
 
 export default function Navbar({ session, onSignOut }) {
   const [open, setOpen] = useState(false)
+  const menu = useExit(open)
   const close = () => setOpen(false)
   const signOut = () => {
     close()
@@ -40,7 +42,7 @@ export default function Navbar({ session, onSignOut }) {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:flex h-full gap-7">
+        <nav aria-label="Main" className="hidden xl:flex h-full gap-7 ml-auto mr-3">
           {LINKS.map(l => (
             <NavLink
               key={l.to}
@@ -107,46 +109,53 @@ export default function Navbar({ session, onSignOut }) {
         </div>
       </div>
 
-      {open && (
-        <nav
-          aria-label="Mobile"
-          className="xl:hidden flex flex-col gap-1 dh-safe-x pt-0.5 pb-4 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto [&>*]:shrink-0"
+      {menu.mounted && (
+        <div
+          className={`t-panel xl:hidden ${menu.closing ? 'is-closing' : ''}`}
+          inert={menu.closing ? '' : undefined}
         >
-          {LINKS.map(({ to, label }) => (
-            <NavLink key={to} to={to} end onClick={close} className={phoneLink}>
-              <span className="flex-1">{label}</span>
-            </NavLink>
-          ))}
-          <div className="grid grid-cols-2 gap-x-2 my-2 py-2 border-y border-white/20">
-            {MORE.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end
-                onClick={close}
-                className={({ isActive }) =>
-                  `flex items-center min-h-[44px] px-3.5 rounded-[10px] text-sm ${
-                    isActive ? 'bg-navy text-gold font-bold' : 'font-medium hover:bg-navy'
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </div>
-          <NavLink to="/admin" onClick={close} className={phoneLink}>
-            <ShieldCheck size={20} /> Admin
-          </NavLink>
-          {session && (
-            <button
-              type="button"
-              onClick={signOut}
-              className="flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] font-semibold hover:bg-navy"
+          <div>
+            <nav
+              aria-label="Mobile"
+              className="flex flex-col gap-1 dh-safe-x pt-0.5 pb-4 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto [&>*]:shrink-0"
             >
-              <LogOut size={20} /> Sign out
-            </button>
-          )}
-        </nav>
+              {LINKS.map(({ to, label }) => (
+                <NavLink key={to} to={to} end onClick={close} className={phoneLink}>
+                  <span className="flex-1">{label}</span>
+                </NavLink>
+              ))}
+              <div className="grid grid-cols-2 gap-x-2 my-2 py-2 border-y border-white/20">
+                {MORE.map(({ to, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end
+                    onClick={close}
+                    className={({ isActive }) =>
+                      `flex items-center min-h-[44px] px-3.5 rounded-[10px] text-sm ${
+                        isActive ? 'bg-navy text-gold font-bold' : 'font-medium hover:bg-navy'
+                      }`
+                    }
+                  >
+                    {label}
+                  </NavLink>
+                ))}
+              </div>
+              <NavLink to="/admin" onClick={close} className={phoneLink}>
+                <ShieldCheck size={20} /> Admin
+              </NavLink>
+              {session && (
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="flex items-center gap-2.5 h-12 px-3.5 rounded-[10px] text-[15px] font-semibold hover:bg-navy"
+                >
+                  <LogOut size={20} /> Sign out
+                </button>
+              )}
+            </nav>
+          </div>
+        </div>
       )}
     </header>
   )
@@ -154,6 +163,7 @@ export default function Navbar({ session, onSignOut }) {
 
 function MoreMenu() {
   const [open, setOpen] = useState(false)
+  const menu = useExit(open)
   const box = useRef(null)
   const button = useRef(null)
   const { pathname } = useLocation()
@@ -197,12 +207,14 @@ function MoreMenu() {
             : 'border-transparent font-semibold hover:text-gold'
         }`}
       >
-        More <ChevronDown size={16} className={open ? 'rotate-180' : ''} />
+        More{' '}
+        <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
+      {menu.mounted && (
         <div
           id="more-pages"
-          className="absolute right-0 top-full w-52 p-2 bg-white text-ink border border-line rounded-b-[10px] shadow-[0_12px_28px_-8px_rgba(0,19,46,.35)]"
+          inert={menu.closing ? '' : undefined}
+          className={`t-dropdown ${menu.closing ? 'is-closing' : ''} absolute right-0 top-full w-52 p-2 bg-white text-ink border border-line rounded-b-[10px] shadow-[0_12px_28px_-8px_rgba(0,19,46,.35)]`}
         >
           {MORE.map(({ to, label }) => (
             <NavLink

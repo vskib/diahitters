@@ -701,7 +701,7 @@ export function createJersey(box, { still, onDrag }) {
       }
     c.globalAlpha = 1
     const put = (txt, x, y, size, col) => {
-      c.font = `italic 900 ${size}px "Barlow Semi Condensed",Impact`
+      c.font = `italic 900 ${size}px "Archivo Display",Impact`
       c.textAlign = 'center'
       c.lineJoin = 'round'
       c.lineWidth = size * 0.09

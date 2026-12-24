@@ -5,10 +5,8 @@ import {
   ArrowRight,
   Calendar,
   Check,
-  CheckCircle,
   ChevronDown,
   Clock,
-  Copy,
   Loader2,
   MapPin,
   Phone,
@@ -42,6 +40,7 @@ import PaymentFields from '../components/PaymentFields.jsx'
 import { Agreement, Stepper, StepTitle, TournamentSelect } from '../components/RegisterParts.jsx'
 import ShuffleForm from '../components/ShuffleForm.jsx'
 import ShareButton from '../components/ShareButton.jsx'
+import { CopyIcon, SuccessCheck } from '../components/Swap.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
 import {
@@ -608,7 +607,7 @@ function Summary({ tournament: t, division }) {
       <p className="mt-3.5 flex items-center justify-center gap-2 text-sm text-muted">
         Already registered?{' '}
         <Link to="/status" className="dh-link min-h-[44px]">
-          Check Status <ArrowRight size={16} />
+          Check Status
         </Link>
       </p>
     </aside>
@@ -618,12 +617,13 @@ function Summary({ tournament: t, division }) {
 function Submitted({ code, name, tournament, detail, status, note, next }) {
   const [copied, copy] = useCopy()
   const [showTicket, setShowTicket] = useState(status === 'PENDING')
+  const [celebrate, setCelebrate] = useState(!showTicket) // the ticket covers the check, so it waits
   return (
     <div className="max-w-[744px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[70px] sm:pb-16">
       <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
         <PhotoBanner className="flex flex-col gap-3 px-[19px] py-[22px] sm:px-9 sm:py-8">
-          <p className="dh-eyebrow">
-            <CheckCircle size={21} className="text-gold" />{' '}
+          <p className="flex items-center gap-2.5 text-[15px] leading-[22px] font-semibold sm:text-base">
+            <SuccessCheck size={21} play={celebrate} className="text-gold" />{' '}
             {status === 'WAITLISTED'
               ? "You're on the waitlist"
               : status === 'APPROVED'
@@ -651,9 +651,7 @@ function Submitted({ code, name, tournament, detail, status, note, next }) {
             </StatusBadge>
           </div>
           <div className="rounded-xl border border-dashed border-[#9EB9DD] bg-haze px-3.5 py-[19px] sm:px-5 sm:py-[25px] text-center">
-            <p className="text-[11px] leading-4 sm:text-xs sm:leading-[18px] font-bold uppercase tracking-[0.11em] text-royal">
-              Your tracking code
-            </p>
+            <p className="text-sm leading-5 font-semibold text-royal">Your tracking code</p>
             <p className="mt-1 flex items-center justify-center gap-1.5 text-[34px] leading-[42px] sm:text-[39px] sm:leading-[48px] font-bold text-navy">
               {code}
               <button
@@ -662,7 +660,7 @@ function Submitted({ code, name, tournament, detail, status, note, next }) {
                 aria-label="Copy tracking code"
                 className="dh-icon-btn text-royal"
               >
-                {copied ? <Check size={21} /> : <Copy size={21} />}
+                <CopyIcon copied={copied} size={21} />
               </button>
             </p>
             <p className="text-sm leading-[22px] text-muted" aria-live="polite">
@@ -689,7 +687,16 @@ function Submitted({ code, name, tournament, detail, status, note, next }) {
           </Link>
         </div>
       </div>
-      {showTicket && <TicketModal team={name} code={code} onClose={() => setShowTicket(false)} />}
+      {showTicket && (
+        <TicketModal
+          team={name}
+          code={code}
+          onClose={() => {
+            setShowTicket(false)
+            setCelebrate(true)
+          }}
+        />
+      )}
     </div>
   )
 }

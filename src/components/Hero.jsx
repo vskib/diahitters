@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Calendar, MapPin, Shuffle } from './icons.js'
 import { SHOW_ATHLETE_PHOTOS } from '../lib/site.js'
 import { formatWhen, isAcceptingTeams, splitTitle } from '../utils/format.js'
-import Logo from './Logo.jsx'
 import ShareButton from './ShareButton.jsx'
 
 const BUTTON =
@@ -25,15 +24,7 @@ export default function Hero({ tournament: t, shuffle }) {
       <div
         className={`dh-page !px-5 sm:!px-6 pb-[26px] md:pt-[38px] md:pb-[52px] ${SHOW_ATHLETE_PHOTOS ? 'pt-[164px]' : 'pt-10'}`}
       >
-        <div className="flex items-center gap-[9px] md:gap-3 text-[11px] leading-4 md:text-[13px] md:leading-5 font-bold uppercase tracking-[0.15em]">
-          <Logo size={36} className="w-[27px] h-[27px] md:w-9 md:h-9" />
-          {!t
-            ? 'Community volleyball'
-            : t.status === 'ONGOING'
-              ? 'Happening now'
-              : 'Upcoming tournament'}
-        </div>
-        <h1 className="dh-heading !font-black mt-2.5 md:mt-4 text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(46vw,640px)] break-words">
+        <h1 className="dh-heading !font-black text-[clamp(34px,12vw,54px)] leading-[1.06] md:text-[clamp(40px,5.4vw,76px)] md:max-w-[min(46vw,640px)] break-words">
           {first}
           <br />
           <span className="text-gold">{second}</span>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calendar, MapPin } from './icons.js'
+import { Calendar, MapPin } from './icons.js'
 import {
   divisionLabel,
   formatWhen,
@@ -20,7 +20,7 @@ export default function TournamentCard({ tournament: t }) {
         <div className="flex h-[150px] -mx-[18px] -mt-[18px] mb-[18px] sm:-mx-6 sm:-mt-6 sm:mb-5 border-b-4 border-gold">
           {t.divisions.map(d => (
             <div key={d} className="relative flex-1">
-              <DivisionPhoto division={d} className="px-1" />
+              <DivisionPhoto division={d} label={divisionLabel(d)} />
             </div>
           ))}
         </div>
@@ -47,8 +47,7 @@ export default function TournamentCard({ tournament: t }) {
           to={`${accepting ? '/register' : hasTeams(t) ? '/brackets' : '/shuffle'}?tournament=${t.id}`}
           className="dh-link min-h-[44px] text-[15px]"
         >
-          {accepting ? 'Register' : hasTeams(t) ? 'View brackets' : 'View game'}{' '}
-          <ArrowRight size={18} />
+          {accepting ? 'Register' : hasTeams(t) ? 'View brackets' : 'View game'}
         </Link>
       </div>
     </article>

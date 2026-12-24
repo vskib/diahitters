@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, X } from './icons.js'
+import { Check, X } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { screenshotLink, supabase } from '../lib/supabaseClient.js'
 import { useCopy } from '../lib/useCopy.js'
 import { divisionLabel, peso } from '../utils/format.js'
 import { Skeleton } from './Skeleton.jsx'
+import { CopyIcon } from './Swap.jsx'
 import { ErrorNote, Modal, StatusBadge } from './ui.jsx'
 
 export default function ReviewPaymentModal({ team, onClose, onDecided }) {
@@ -158,7 +159,7 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
                   title="Copy"
                   className="dh-icon-btn text-royal"
                 >
-                  {copied ? <Check size={18} /> : <Copy size={18} />}
+                  <CopyIcon copied={copied} size={18} />
                 </button>
               </div>
             </div>

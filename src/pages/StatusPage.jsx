@@ -75,9 +75,6 @@ export default function StatusPage({ isAdmin }) {
     <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[86px] sm:pb-[60px]">
       <div className={CARD}>
         <PhotoBanner className="flex flex-col gap-3 sm:gap-2.5 px-[19px] py-[22px] sm:px-9 sm:py-8">
-          <p className="dh-eyebrow">
-            <Ticket size={21} className="text-gold" /> Registration
-          </p>
           <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">
             Check status
           </h1>
@@ -121,7 +118,7 @@ export default function StatusPage({ isAdmin }) {
         {loading && <SkeletonCards count={1} className="mt-[18px] sm:mt-6" />}
         {error && (
           <div className="mt-[18px] sm:mt-6">
-            <ErrorNote>{error}</ErrorNote>
+            <ErrorNote shake>{error}</ErrorNote>
           </div>
         )}
         {player && (
@@ -209,7 +206,7 @@ export default function StatusPage({ isAdmin }) {
                 Clear result
               </button>
               <Link to="/brackets" className="dh-link min-h-[44px]">
-                View live brackets <ArrowRight size={16} />
+                View live brackets
               </Link>
             </div>
           </section>
@@ -219,7 +216,7 @@ export default function StatusPage({ isAdmin }) {
       <p className="mt-[18px] sm:mt-6 flex items-center justify-center gap-1.5 text-[13px] sm:text-sm text-muted">
         Not registered yet?{' '}
         <Link to="/register" className="dh-link min-h-[44px]">
-          Register <ArrowRight size={16} />
+          Register
         </Link>
       </p>
     </div>

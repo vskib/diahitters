@@ -10,7 +10,7 @@ import {
   manilaInput,
   manilaToday
 } from '../../utils/format.js'
-import { ErrorNote, Modal } from '../ui.jsx'
+import { ErrorNote, Modal, ModalCancel } from '../ui.jsx'
 
 const message = error =>
   error.code === 'PGRST202'
@@ -31,12 +31,10 @@ function useSave(onSaved) {
   return { error, saving, save }
 }
 
-function Footer({ form, saving, onClose, children }) {
+function Footer({ form, saving, children }) {
   return (
     <>
-      <button type="button" onClick={onClose} className="dh-btn-outline !text-ink">
-        Cancel
-      </button>
+      <ModalCancel />
       <button
         type="submit"
         form={form}
@@ -63,7 +61,7 @@ export function MoveMatchModal({ match: m, onClose, onSaved }) {
       title="Change court and time"
       onClose={onClose}
       footer={
-        <Footer form="move-form" {...{ saving, onClose }}>
+        <Footer form="move-form" saving={saving}>
           Save change
         </Footer>
       }
@@ -128,7 +126,7 @@ export function RunningLateModal({ tournament, matches, onClose, onSaved }) {
       title="Running late"
       onClose={onClose}
       footer={
-        <Footer form="late-form" {...{ saving, onClose }}>
+        <Footer form="late-form" saving={saving}>
           Move {count} {count === 1 ? 'match' : 'matches'}
         </Footer>
       }

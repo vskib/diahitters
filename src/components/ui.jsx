@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertCircle, Check, X, filled } from './icons.js'
 import { photoUrl } from '../lib/site.js'
 
@@ -58,12 +58,15 @@ export function PageTitle({ children, aside }) {
   )
 }
 
-export function ErrorNote({ children }) {
+/** Shakes when it appears in a form or a pop-up. Standing warnings, which aren't plain text, stay still. */
+export function ErrorNote({ children, shake }) {
   if (!children) return null
+  const text = typeof children === 'string'
   return (
     <div
+      key={text ? children : undefined}
       role="alert"
-      className="flex items-start gap-2 rounded-[9px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-[21px] text-red-800"
+      className={`${shake ? 't-shake-always' : text ? 't-shake' : ''} flex items-start gap-2 rounded-[9px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-[21px] text-red-800`}
     >
       <AlertCircle size={17} className="mt-0.5 shrink-0" /> <span>{children}</span>
     </div>
@@ -87,24 +90,64 @@ export function IconInput({ icon: Icon, className = '', ...props }) {
   )
 }
 
+/** Slides the gold highlight under the chosen option. The edge facing it leads, so it stretches a little. */
+function useGlide(value, options) {
+  const box = useRef(null)
+  const pill = useRef(null)
+  const place = glide => {
+    const p = pill.current
+    const on = box.current.querySelector('[aria-pressed="true"]')
+    if (!on?.offsetWidth) {
+      p.style.opacity = 0
+      return
+    }
+    const left = on.offsetLeft
+    const before = parseFloat(p.style.left) || 0
+    const jump = !glide || p.style.opacity !== '1'
+    if (jump) p.style.transition = 'none'
+    else if (left !== before) p.dataset.dir = left > before ? 'right' : 'left'
+    Object.assign(p.style, {
+      opacity: 1,
+      left: `${left}px`,
+      right: `${box.current.clientWidth - left - on.offsetWidth}px`,
+      top: `${on.offsetTop}px`,
+      height: `${on.offsetHeight}px`
+    })
+    if (jump) {
+      void p.offsetWidth
+      p.style.transition = ''
+    }
+  }
+  useLayoutEffect(() => place(true), [value, options.length])
+  useEffect(() => {
+    const observer = new ResizeObserver(() => place(false))
+    observer.observe(box.current)
+    return () => observer.disconnect()
+  }, [])
+  return { box, pill }
+}
+
 export function Segmented({ options, value, onChange, label, full }) {
+  const { box, pill } = useGlide(value, options)
   return (
     <div
+      ref={box}
       role="group"
       aria-label={label}
-      className={`flex gap-[5px] w-full rounded-xl border border-line p-1 ${
+      className={`relative flex gap-[5px] w-full rounded-xl border border-line p-1 ${
         full ? 'bg-paper' : 'bg-white sm:p-[5px] sm:inline-flex sm:w-auto'
       }`}
     >
+      <span ref={pill} aria-hidden="true" className="dh-glide absolute rounded-lg bg-gold" />
       {options.map(o => (
         <button
           key={o.value}
           type="button"
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`flex-1 min-h-[42px] sm:min-h-[40px] rounded-lg text-sm max-[359px]:!px-1 max-[359px]:text-[13px] sm:text-[15px] whitespace-nowrap ${
+          className={`relative flex-1 min-h-[42px] sm:min-h-[40px] rounded-lg text-sm max-[359px]:!px-1 max-[359px]:text-[13px] sm:text-[15px] whitespace-nowrap ${
             full ? 'px-2 font-bold' : 'px-3 font-semibold sm:min-w-[110px]'
-          } ${value === o.value ? 'bg-gold text-ink' : 'text-ink hover:text-royal'}`}
+          } ${value === o.value ? 'text-ink' : 'text-ink hover:text-royal'}`}
         >
           {o.label}
         </button>
@@ -181,8 +224,38 @@ export function PhotoBanner({ children, className = '' }) {
   )
 }
 
+const CloseModal = createContext(null)
+
+/** A pop-up's Cancel button, which lets it animate out first. */
+export function ModalCancel({ children = 'Cancel' }) {
+  return (
+    <button type="button" onClick={useContext(CloseModal)} className="dh-btn-outline !text-ink">
+      {children}
+    </button>
+  )
+}
+
 export function Modal({ title, badge, onClose, children, footer, wide }) {
   const ref = useRef(null)
+  const timer = useRef(null)
+  const [closing, setClosing] = useState(false)
+  const close = () => {
+    if (timer.current) return
+    setClosing(true)
+    timer.current = setTimeout(() => {
+      timer.current = null
+      setClosing(false)
+      onClose()
+    }, 150)
+  }
+  // If a finished save closes the pop-up first, onClose must not run again.
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      timer.current = null
+    },
+    []
+  )
   useEffect(() => {
     if (!ref.current.open) ref.current.showModal()
   }, [])
@@ -192,22 +265,22 @@ export function Modal({ title, badge, onClose, children, footer, wide }) {
       aria-label={title}
       onCancel={e => {
         e.preventDefault()
-        onClose()
+        close()
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-[840px]' : 'max-w-2xl'} max-h-[92dvh] overscroll-contain rounded-2xl sm:rounded-[20px] bg-white text-ink shadow-[0_16px_64px_rgba(0,19,46,.24)] backdrop:bg-midnight/70`}
+      className={`t-modal ${closing ? 'is-closing' : ''} m-auto w-[calc(100%-2rem)] ${wide ? 'max-w-[840px]' : 'max-w-2xl'} max-h-[92dvh] overscroll-contain rounded-2xl sm:rounded-[20px] bg-white text-ink shadow-[0_16px_64px_rgba(0,19,46,.24)] backdrop:bg-midnight/70`}
     >
       <div className="flex items-center justify-between gap-3 pl-[17px] pr-2 py-[9px] sm:pl-8 sm:pr-6 sm:py-[18px] border-b border-slate-200">
         <h2 className="flex items-center gap-[9px] sm:gap-3.5 text-[19px] leading-[26px] sm:text-[25px] sm:leading-[34px] font-bold">
           {title} {badge}
         </h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="dh-icon-btn">
+        <button type="button" onClick={close} aria-label="Close" className="dh-icon-btn">
           <X size={22} />
         </button>
       </div>
       <div className="px-[17px] py-[14px] sm:px-8 sm:py-[26px]">{children}</div>
       {footer && (
         <div className="flex gap-2.5 sm:gap-3 px-[17px] py-[13px] sm:px-8 sm:py-5 border-t border-slate-200 [&>*]:flex-1 [&>*]:min-w-0 max-[359px]:[&>*]:px-2 [&_svg]:shrink-0 sm:justify-end sm:[&>*]:flex-none">
-          {footer}
+          <CloseModal.Provider value={close}>{footer}</CloseModal.Provider>
         </div>
       )}
     </dialog>

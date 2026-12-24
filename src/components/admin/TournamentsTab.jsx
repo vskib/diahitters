@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy, Pencil, Trash2 } from '../icons.js'
+import { Copy, Pencil, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useCopy } from '../../lib/useCopy.js'
@@ -18,6 +18,7 @@ import {
 import { scoringText } from '../../utils/scoring.js'
 import { copyTournament } from '../../utils/tournament.js'
 import { SkeletonCards } from '../Skeleton.jsx'
+import { CopyIcon } from '../Swap.jsx'
 import { STATUSES } from '../CreateTournamentModal.jsx'
 import { EmptyState, ErrorNote } from '../ui.jsx'
 
@@ -165,7 +166,7 @@ function RegistrationLink({ tournament: t }) {
             aria-label={`Copy the registration link of ${t.name}`}
             className="dh-btn-primary shrink-0"
           >
-            {copied ? <Check size={18} /> : <Copy size={18} />} {copied ? 'Copied' : 'Copy link'}
+            <CopyIcon copied={copied} size={18} /> {copied ? 'Copied' : 'Copy link'}
           </button>
         </span>
       </label>

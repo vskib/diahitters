@@ -141,9 +141,6 @@ function AddTeam({ onAdd, onCancel }) {
     <div className="max-w-[784px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[86px] sm:pb-[60px]">
       <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
         <PhotoBanner className="flex flex-col gap-3 sm:gap-2.5 px-[19px] py-[22px] sm:px-9 sm:py-8">
-          <p className="dh-eyebrow">
-            <Ticket size={21} className="text-gold" /> For captains and players
-          </p>
           <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">
             My team
           </h1>
@@ -179,7 +176,7 @@ function AddTeam({ onAdd, onCancel }) {
       <p className="mt-[18px] sm:mt-6 text-center text-[13px] sm:text-sm text-muted">
         The code is on your ticket. Not registered yet?{' '}
         <Link to="/register" className="dh-link min-h-[44px]">
-          Register your team <ArrowRight size={16} />
+          Register your team
         </Link>
       </p>
     </div>
@@ -280,10 +277,10 @@ function Team({ team, isAdmin, reload }) {
             to={`/brackets?tournament=${team.tournament_id}&division=${team.division}`}
             className="dh-link min-h-[44px] mr-6"
           >
-            See the full bracket <ArrowRight size={18} />
+            See the full bracket
           </Link>
           <Link to={`/history?team=${team.team_id}`} className="dh-link min-h-[44px]">
-            Team history <ArrowRight size={18} />
+            Team history
           </Link>
         </div>
       )}

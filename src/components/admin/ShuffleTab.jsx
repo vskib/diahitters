@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Shuffle } from '../icons.js'
+import { Shuffle } from '../icons.js'
 import { useShuffle } from '../../lib/useShuffle.js'
 import { currentShuffle, hasTeams, isAccepting } from '../../utils/format.js'
 import { generateTeams } from '../../utils/shuffleAlgorithm.js'
@@ -64,7 +64,7 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
           to={event ? `/shuffle?tournament=${event.id}` : '/shuffle'}
           className="dh-link min-h-[44px] text-sm"
         >
-          View public page <ArrowRight size={16} />
+          View public page
         </Link>
       </div>
       {games.length > 1 && (

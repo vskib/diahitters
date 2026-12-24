@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Clock } from '../components/icons.js'
+import { Clock } from '../components/icons.js'
 import { publicClient, supabase } from '../lib/supabaseClient.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import {
@@ -123,7 +123,7 @@ export default function HomePage() {
 function HeroSkeleton() {
   return (
     <Loading className="bg-[#00265D]">
-      <div className="dh-page !px-5 sm:!px-6 pt-[164px] md:pt-[60px] pb-[26px] md:pb-[70px] space-y-5 [&_span]:!bg-white/15">
+      <div className="dh-page !px-5 sm:!px-6 pt-[164px] md:pt-[60px] pb-[26px] md:pb-[70px] space-y-5 [&_span]:!bg-white/15 [--dh-sheen:rgba(255,255,255,.12)]">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-12 md:h-[72px] w-4/5 md:w-[520px]" />
         <Skeleton className="h-12 md:h-[72px] w-3/5 md:w-[400px]" />
@@ -147,7 +147,7 @@ function DivisionCard({ division, tournament: t, count, spots, showEvent }) {
         className="absolute inset-y-0 right-0 w-[155px] xl:w-[194px]"
         style={{ clipPath: 'polygon(22.7% 0, 100% 0, 100% 100%, 0 100%)' }}
       >
-        <DivisionPhoto division={division} className="pl-[14%]" />
+        <DivisionPhoto division={division} />
       </div>
       <div
         aria-hidden="true"
@@ -171,7 +171,15 @@ function DivisionCard({ division, tournament: t, count, spots, showEvent }) {
           </b>{' '}
           Teams Confirmed
         </p>
-        <div className="mt-[7px] xl:mt-[9px] w-[170px] max-w-full h-[7px] rounded-[5px] bg-rule overflow-hidden">
+        <div
+          role="meter"
+          aria-label="Teams confirmed"
+          aria-valuemin={0}
+          aria-valuemax={max}
+          aria-valuenow={Math.min(count, max)}
+          aria-valuetext={`${count} of ${max} teams`}
+          className="mt-[7px] xl:mt-[9px] w-[170px] max-w-full h-[7px] rounded-[5px] bg-rule overflow-hidden"
+        >
           <div
             className="h-full rounded-[5px] bg-royal"
             style={{ width: `${Math.min(100, (count / max) * 100)}%` }}
@@ -191,8 +199,7 @@ function DivisionCard({ division, tournament: t, count, spots, showEvent }) {
               ? 'Full · Join waitlist'
               : full
                 ? 'Full · Brackets'
-                : 'View brackets'}{' '}
-          <ArrowRight size={18} />
+                : 'View brackets'}
         </Link>
       </div>
     </article>
