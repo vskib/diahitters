@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { plainError } from './errors.js'
+import { pop } from './pop.js'
 import { isMissingTable, setupStep, supabase, watchTable } from './supabaseClient.js'
 
 const PLAIN_ERRORS = {
@@ -66,15 +67,16 @@ export function useShuffle(event) {
     return ours ? d : null
   }
 
-  const run = async request => {
+  const run = async (request, done) => {
     setError('')
     const { error } = await request
+    if (!error && done) pop(...done)
     if (error) setError(PLAIN_ERRORS[error.code] || plainError(error))
     await loadPlayers()
     return !error
   }
 
-  const updateDraw = change => {
+  const updateDraw = (change, done) => {
     const next = { ...change(forEvent(latest.current)), event: event?.id }
     latest.current = next
     setDraw(next)
@@ -88,6 +90,7 @@ export function useShuffle(event) {
         .upsert({ id: 1, draw: next, updated_at: new Date().toISOString() })
       s.pending--
       if (error) setError(`The teams weren't saved. ${plainError(error)}`)
+      else if (done) pop(...done)
       if (!s.pending) loadDraw()
     })
   }

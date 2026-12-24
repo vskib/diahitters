@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarClock, Loader2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { matchCode } from '../../utils/bracket.js'
 import {
@@ -20,13 +21,16 @@ const message = error =>
 function useSave(onSaved) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  const save = async (name, args) => {
+  const save = async (name, args, done) => {
     setError('')
     setSaving(true)
     const { error } = await supabase.rpc(name, args)
     setSaving(false)
     if (error) setError(message(error))
-    else onSaved()
+    else {
+      pop('clock', ...done)
+      onSaved()
+    }
   }
   return { error, saving, save }
 }
@@ -54,7 +58,10 @@ export function MoveMatchModal({ match: m, onClose, onSaved }) {
   const { error, saving, save } = useSave(onSaved)
   const submit = e => {
     e.preventDefault()
-    save('move_match', { p_match: m.id, p_court: Number(court), p_at: `${at}:00+08:00` })
+    save('move_match', { p_match: m.id, p_court: Number(court), p_at: `${at}:00+08:00` }, [
+      'Match moved',
+      `${matchCode(m)} is now on court ${court}`
+    ])
   }
   return (
     <Modal
@@ -119,7 +126,10 @@ export function RunningLateModal({ tournament, matches, onClose, onSaved }) {
   ).length
   const submit = e => {
     e.preventDefault()
-    save('delay_matches', { p_tournament: tournament.id, p_day: day, p_minutes: Number(minutes) })
+    save('delay_matches', { p_tournament: tournament.id, p_day: day, p_minutes: Number(minutes) }, [
+      'Schedule changed',
+      `${count} ${count === 1 ? 'match' : 'matches'} moved`
+    ])
   }
   return (
     <Modal

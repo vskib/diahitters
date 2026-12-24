@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, Pencil, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useCopy } from '../../lib/useCopy.js'
 import {
@@ -25,8 +26,9 @@ import { EmptyState, ErrorNote } from '../ui.jsx'
 export default function TournamentsTab({ tournaments, loading, reload, onEdit }) {
   const [error, setError] = useState('')
 
-  const run = async request => {
+  const run = async (request, done) => {
     const { error } = await request
+    if (!error && done) pop(...done)
     setError(plainError(error))
     reload()
   }
@@ -36,7 +38,11 @@ export default function TournamentsTab({ tournaments, loading, reload, onEdit })
         `Delete ${t.name}? This also deletes its teams, rosters, matches, player stats and money records, and can't be undone.`
       )
     ) {
-      run(supabase.from('tournaments').delete().eq('id', t.id))
+      run(supabase.from('tournaments').delete().eq('id', t.id), [
+        'trash',
+        'Tournament deleted',
+        t.name
+      ])
     }
   }
 
@@ -69,7 +75,8 @@ export default function TournamentsTab({ tournaments, loading, reload, onEdit })
                         supabase
                           .from('tournaments')
                           .update({ status: e.target.value })
-                          .eq('id', t.id)
+                          .eq('id', t.id),
+                        ['check', `Status set to ${e.target.value}`, t.name]
                       )
                     }
                   >

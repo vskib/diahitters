@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { Loader2, Megaphone, Trash2 } from '../icons.js'
+import { Megaphone, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAnnouncements } from '../../lib/useAnnouncements.js'
+import { useSaved } from '../../lib/useLater.js'
 import { formatDateTime } from '../../utils/format.js'
+import { ExitList, SaveIcon } from '../Motion.jsx'
 import { SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote } from '../ui.jsx'
 
@@ -14,6 +17,7 @@ export default function AnnouncementsTab() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saved, showSaved] = useSaved()
 
   const post = async e => {
     e.preventDefault()
@@ -25,12 +29,15 @@ export default function AnnouncementsTab() {
     setError(plainError(error))
     if (!error) {
       setMessage('')
+      showSaved()
+      pop('megaphone', 'Announcement posted')
       reload()
     }
   }
 
   const remove = async a => {
     const { error } = await supabase.from('announcements').delete().eq('id', a.id)
+    if (!error) pop('trash', 'Announcement removed')
     setError(plainError(error))
     reload()
   }
@@ -63,8 +70,7 @@ export default function AnnouncementsTab() {
             Everyone sees it at the top of every page until you remove it. {message.length}/{MAX}
           </p>
           <button type="submit" disabled={saving} className="dh-btn-primary">
-            {saving ? <Loader2 size={18} className="animate-spin" /> : <Megaphone size={18} />} Post
-            announcement
+            <SaveIcon icon={Megaphone} {...{ saving, saved }} /> Post announcement
           </button>
         </div>
       </form>
@@ -73,12 +79,13 @@ export default function AnnouncementsTab() {
         <h2 className="dh-h2">Showing now</h2>
         {loading ? (
           <SkeletonRows />
-        ) : !announcements.length ? (
-          <EmptyState>No announcements are showing.</EmptyState>
         ) : (
-          <ul className="dh-card divide-y divide-rule">
-            {announcements.map(a => (
-              <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <ExitList
+            items={announcements}
+            empty={<EmptyState>No announcements are showing.</EmptyState>}
+          >
+            {a => (
+              <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
                 <div className="min-w-0">
                   <p className="font-semibold break-words">{a.message}</p>
                   <p className="text-[13px] text-muted">Posted {formatDateTime(a.created_at)}</p>
@@ -91,9 +98,9 @@ export default function AnnouncementsTab() {
                 >
                   <Trash2 size={17} /> Remove
                 </button>
-              </li>
-            ))}
-          </ul>
+              </div>
+            )}
+          </ExitList>
         )}
       </section>
     </div>

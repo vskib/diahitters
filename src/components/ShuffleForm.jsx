@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Loader2, Phone, User } from './icons.js'
+import { pop } from '../lib/pop.js'
 import { plainError } from '../lib/errors.js'
 import { supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import { peso, POSITIONS } from '../utils/format.js'
@@ -79,6 +80,7 @@ export default function ShuffleForm({ tournament, tournaments, onTournament, onD
         )
       }
       if (error) throw new Error(plainError(error))
+      pop('check', fee > 0 ? 'Registration sent' : "You're in", form.name.trim())
       onDone({
         code,
         name: form.name.trim(),

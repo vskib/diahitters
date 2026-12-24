@@ -17,6 +17,7 @@ import {
   Users,
   Trophy
 } from '../components/icons.js'
+import { pop } from '../lib/pop.js'
 import { plainError } from '../lib/errors.js'
 import { supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'
@@ -180,6 +181,7 @@ export default function RegisterPage() {
       }
       if (error) throw new Error(plainError(error))
       rememberTeam(code)
+      pop('check', waitlist ? 'Added to the waitlist' : 'Registration sent', form.teamName.trim())
       setDone({
         code,
         name: form.teamName.trim(),

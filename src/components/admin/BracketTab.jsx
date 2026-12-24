@@ -16,6 +16,7 @@ import {
   Undo2
 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { supabase, watchTable } from '../../lib/supabaseClient.js'
 import { photoUrl, SHOW_ATHLETE_PHOTOS } from '../../lib/site.js'
 import { useMatches } from '../../lib/useMatches.js'
@@ -28,7 +29,7 @@ import {
 } from '../../utils/bracket.js'
 import { divisionLabel, formatDates, formatTime } from '../../utils/format.js'
 import { bookings, findClashes } from '../../utils/schedule.js'
-import { isWon, mainScore, resultText, scoringText } from '../../utils/scoring.js'
+import { endPop, isWon, mainScore, resultText, scoringText } from '../../utils/scoring.js'
 import ForfeitModal from '../ForfeitModal.jsx'
 import { SkeletonCards } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, Modal, ModalCancel, Segmented, StatusBadge } from '../ui.jsx'
@@ -88,8 +89,9 @@ export default function BracketTab({ tournaments, loading }) {
   const clashes = findClashes(allMatches)
   const isReady = m => m.team_a_id && m.team_b_id
 
-  const run = async request => {
+  const run = async (request, done) => {
     const { error } = await request
+    if (!error && done) pop(...done)
     setError(plainError(error))
     reload()
   }
@@ -334,9 +336,13 @@ function ScoreCard({ match: m, tournament, matches, ready, run, onMove, onForfei
       )
     )
       return
-    run(supabase.rpc('finish_match', { p_match: m.id }))
+    run(
+      supabase.rpc('finish_match', { p_match: m.id }),
+      endPop(m, tournament, m.score_a, m.score_b)
+    )
   }
-  const setStatus = status => run(supabase.from('matches').update({ status }).eq('id', m.id))
+  const setStatus = (status, ...done) =>
+    run(supabase.from('matches').update({ status }).eq('id', m.id), done)
   const sides = [
     { slot: 'A', id: m.team_a_id, team: m.team_a, score: scoreA },
     { slot: 'B', id: m.team_b_id, team: m.team_b, score: scoreB }
@@ -428,7 +434,9 @@ function ScoreCard({ match: m, tournament, matches, ready, run, onMove, onForfei
                 <button
                   type="button"
                   disabled={m.score_a + m.score_b > 0}
-                  onClick={() => run(supabase.rpc('undo_set', { p_match: m.id }))}
+                  onClick={() =>
+                    run(supabase.rpc('undo_set', { p_match: m.id }), ['undo', 'Set undone'])
+                  }
                   className="dh-btn-outline px-3.5"
                 >
                   <Undo2 size={18} /> Undo set
@@ -436,7 +444,7 @@ function ScoreCard({ match: m, tournament, matches, ready, run, onMove, onForfei
               ) : (
                 <button
                   type="button"
-                  onClick={() => setStatus('SCHEDULED')}
+                  onClick={() => setStatus('SCHEDULED', 'undo', 'Match set to not started')}
                   className="dh-btn-outline px-3.5"
                 >
                   Not started
@@ -464,7 +472,13 @@ function ScoreCard({ match: m, tournament, matches, ready, run, onMove, onForfei
             </>
           )}
           {m.status === 'SCHEDULED' && ready && (
-            <button type="button" onClick={() => setStatus('LIVE')} className="dh-btn-soft flex-1">
+            <button
+              type="button"
+              onClick={() =>
+                setStatus('LIVE', 'play', 'Match started', `Court ${m.court_number || 'TBA'}`)
+              }
+              className="dh-btn-soft flex-1"
+            >
               <Play size={18} /> Start match
             </button>
           )}
@@ -481,7 +495,12 @@ function ScoreCard({ match: m, tournament, matches, ready, run, onMove, onForfei
           {m.status === 'FINISHED' && (
             <button
               type="button"
-              onClick={() => run(supabase.rpc('reopen_match', { p_match: m.id }))}
+              onClick={() =>
+                run(supabase.rpc('reopen_match', { p_match: m.id }), [
+                  'undo',
+                  m.by_forfeit ? 'Forfeit undone' : 'Match reopened'
+                ])
+              }
               className="dh-btn-outline flex-1"
             >
               <RotateCcw size={18} /> {m.by_forfeit ? 'Undo forfeit' : 'Reopen to fix the score'}
@@ -553,6 +572,7 @@ function SeedModal({
     })
     setSaving(false)
     if (error) return setError(plainError(error))
+    pop('shuffle', 'Bracket ready', `${rows.length} matches created`)
     onSeeded()
   }
 

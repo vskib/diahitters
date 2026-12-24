@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Check, X } from './icons.js'
 import { plainError } from '../lib/errors.js'
+import { pop } from '../lib/pop.js'
 import { screenshotLink, supabase } from '../lib/supabaseClient.js'
 import { useCopy } from '../lib/useCopy.js'
 import { divisionLabel, peso } from '../utils/format.js'
@@ -44,6 +45,9 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
     if (error?.code === '23505')
       return setError('Another registration already uses this reference number.')
     if (error) return setError(plainError(error))
+    if (payment_status === 'REJECTED') pop('x', 'Registration rejected', team.team_name)
+    else if (cash) pop('coin', 'Cash received', team.team_name)
+    else pop('check', 'Payment approved', team.team_name)
     onDecided()
   }
 

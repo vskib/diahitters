@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Flag, Loader2 } from './icons.js'
 import { plainError } from '../lib/errors.js'
+import { pop } from '../lib/pop.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { ChoiceButton, ErrorNote, Modal, ModalCancel } from './ui.jsx'
 
@@ -20,6 +21,7 @@ export default function ForfeitModal({ match: m, onClose, onSaved }) {
     setSaving(false)
     if (error)
       return setError(isMissingFunction(error) ? setupStep('16_forfeits.sql') : plainError(error))
+    pop('flag', 'Forfeit recorded', `${winner.name} wins`)
     onSaved()
   }
 

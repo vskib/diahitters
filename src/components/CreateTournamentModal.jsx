@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Loader2, Save } from './icons.js'
 import { plainError } from '../lib/errors.js'
+import { pop } from '../lib/pop.js'
 import { supabase } from '../lib/supabaseClient.js'
 import {
   DIVISIONS,
@@ -78,6 +79,8 @@ export default function CreateTournamentModal({ tournament, onClose, onSaved }) 
       )
     }
     if (error) return setError(plainError(error))
+    if (editing) pop('check', 'Changes saved', row.name)
+    else pop('trophy', 'Tournament created', row.name)
     onSaved()
   }
 

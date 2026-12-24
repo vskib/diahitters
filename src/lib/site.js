@@ -44,6 +44,11 @@ export const EFFECT_CREDITS = [
     url: 'https://transitions.dev'
   },
   {
+    name: 'Motion',
+    use: 'Drawn checks and list animations (MIT)',
+    url: 'https://motion.dev'
+  },
+  {
     name: 'affectUI',
     use: 'Switch highlight and loading sheen (MIT)',
     url: 'https://www.affectui.com'

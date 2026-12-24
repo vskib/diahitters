@@ -34,25 +34,30 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
       )
     }
     setError('')
-    updateDraw(last => {
-      const byId = new Map(players.map(p => [p.id, p]))
-      const result = generateTeams(players, {
-        teamSize: size,
-        mode,
-        previousTeams: (last?.teams || []).map(ids => ids.map(id => byId.get(id)).filter(Boolean)),
-        lockedIds: new Set(last?.locked),
-        waitingIds: new Set(last?.sitOut)
-      })
-      return {
-        id: Date.now(),
-        size,
-        mode,
-        recorded: [],
-        locked: last?.locked || [],
-        teams: result.teams.map(t => t.map(p => p.id)),
-        sitOut: result.sitOut.map(p => p.id)
-      }
-    })
+    updateDraw(
+      last => {
+        const byId = new Map(players.map(p => [p.id, p]))
+        const result = generateTeams(players, {
+          teamSize: size,
+          mode,
+          previousTeams: (last?.teams || []).map(ids =>
+            ids.map(id => byId.get(id)).filter(Boolean)
+          ),
+          lockedIds: new Set(last?.locked),
+          waitingIds: new Set(last?.sitOut)
+        })
+        return {
+          id: Date.now(),
+          size,
+          mode,
+          recorded: [],
+          locked: last?.locked || [],
+          teams: result.teams.map(t => t.map(p => p.id)),
+          sitOut: result.sitOut.map(p => p.id)
+        }
+      },
+      ['shuffle', 'Teams drawn', `${present} players present`]
+    )
     setView('teams')
   }
 

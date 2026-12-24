@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Loader2, LogIn } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
+import { pop } from '../lib/pop.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { ErrorNote, PhotoBanner } from '../components/ui.jsx'
 
@@ -17,6 +18,7 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setLoading(false)
     if (error) setError(plainError(error))
+    else pop('check', 'Signed in')
   }
 
   return (

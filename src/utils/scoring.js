@@ -40,3 +40,15 @@ export const resultText = m =>
 
 export const totalPoints = m =>
   (m.set_scores || []).reduce(([a, b], set) => [a + set[0], b + set[1]], [m.score_a, m.score_b])
+
+/** What pop() says when a set or a match is ended at this score. */
+export function endPop(m, t, a, b) {
+  const [team, sets, others] =
+    a > b ? [m.team_a, m.sets_a, m.sets_b] : [m.team_b, m.sets_b, m.sets_a]
+  const name = team?.team_name || 'The winner'
+  const score = `${Math.max(a, b)}–${Math.min(a, b)}`
+  const won = (sets || 0) + 1
+  if (t.best_of !== 3) return ['trophy', `${name} wins`, score]
+  if (won === 2) return ['trophy', `${name} wins`, `2–${others || 0} in sets`]
+  return ['check', `Set ${(m.set_scores?.length || 0) + 1} finished`, `${name} won it ${score}`]
+}

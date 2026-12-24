@@ -12,12 +12,21 @@ import {
   Undo2
 } from '../components/icons.js'
 import { plainError } from '../lib/errors.js'
+import { pop } from '../lib/pop.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { useMatches } from '../lib/useMatches.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { matchCode } from '../utils/bracket.js'
 import { divisionLabel, formatDateTime, hasTeams } from '../utils/format.js'
-import { isWon, mainScore, resultText, scoreText, scoringText, setsText } from '../utils/scoring.js'
+import {
+  endPop,
+  isWon,
+  mainScore,
+  resultText,
+  scoreText,
+  scoringText,
+  setsText
+} from '../utils/scoring.js'
 import ForfeitModal from '../components/ForfeitModal.jsx'
 import StatSheet from '../components/StatSheet.jsx'
 import { SkeletonRows } from '../components/Skeleton.jsx'
@@ -43,6 +52,7 @@ export default function ScorePage() {
     const { error } = await supabase.rpc('start_match', { p_match: m.id, p_live: true })
     setError(error ? message(error) : '')
     if (error) return
+    pop('play', 'Match started', m.court_number && `Court ${m.court_number}`)
     await reload()
     open(m.id)
   }
@@ -205,11 +215,12 @@ function TapScore({ match: m, tournament, reload, onClose }) {
     setLocal(score)
   }
 
-  const send = async (name, args) => {
+  const send = async (name, args, done) => {
     sending.current++
     const { error } = await supabase.rpc(name, { p_match: m.id, ...args })
     setError(error ? message(error) : '')
     if (error) setTaps([])
+    else if (done) pop(...done)
     sending.current--
     if (!sending.current) {
       await reload()
@@ -232,7 +243,7 @@ function TapScore({ match: m, tournament, reload, onClose }) {
     if (taps.length) {
       change(taps.at(-1), -1)
       setTaps(taps.slice(0, -1))
-    } else send('undo_set')
+    } else send('undo_set', {}, ['undo', 'Set undone'])
   }
 
   const best3 = tournament.best_of === 3
@@ -248,7 +259,7 @@ function TapScore({ match: m, tournament, reload, onClose }) {
     )
       return
     setTaps([])
-    send('finish_match')
+    send('finish_match', {}, endPop(m, tournament, a, b))
   }
 
   const finished = m.status === 'FINISHED'

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Clock, Phone, Trash2, UserCheck } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { divisionLabel, formatDateTime } from '../../utils/format.js'
 import { ErrorNote, StatusBadge } from '../ui.jsx'
@@ -41,16 +42,21 @@ export default function Waitlist({ teams, tournaments, tournamentId, reload }) {
       ).length
     )
   }
-  const run = async request => {
+  const run = async (request, done) => {
     setSaving(true)
     const { error } = await request
+    if (!error && done) pop(...done)
     setError(plainError(error))
     await reload()
     setSaving(false)
   }
   const remove = t => {
     if (window.confirm(`Remove ${t.team_name} from the waitlist? Their roster is deleted too.`))
-      run(supabase.from('teams').delete().eq('id', t.id))
+      run(supabase.from('teams').delete().eq('id', t.id), [
+        'trash',
+        'Removed from waitlist',
+        t.team_name
+      ])
   }
 
   return (
@@ -119,7 +125,13 @@ export default function Waitlist({ teams, tournaments, tournamentId, reload }) {
                 <button
                   type="button"
                   disabled={saving || !free}
-                  onClick={() => run(supabase.rpc('offer_spot', { p_team: t.id, p_hours: hours }))}
+                  onClick={() =>
+                    run(supabase.rpc('offer_spot', { p_team: t.id, p_hours: hours }), [
+                      'check',
+                      offered ? 'More time given' : 'Spot offered',
+                      `Call or text ${t.captain_name}`
+                    ])
+                  }
                   className="dh-btn-primary dh-btn-sm flex-1"
                 >
                   <UserCheck size={17} />{' '}

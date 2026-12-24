@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createKnockoutFromPools, poolStandings, tieNotes } from '../src/utils/bracket.js'
 import {
+  endPop,
   isWon,
   mainScore,
   resultText,
@@ -241,4 +242,20 @@ test('the knockout skips withdrawn teams and never hangs with too few', () => {
   const [final] = createKnockoutFromPools(pool, timing, ['a'])
   assert.deepEqual([final.round_name, final.team_a_id, final.team_b_id], ['Final', 'b', 'c'])
   assert.deepEqual(createKnockoutFromPools(pool, timing, ['a', 'b']), [])
+})
+
+test('the pop-up after a finish tells a finished set from a won match', () => {
+  const m = {
+    team_a: { team_name: 'Aces' },
+    team_b: { team_name: 'Diggers' },
+    sets_a: 1,
+    sets_b: 0,
+    set_scores: [[25, 20]]
+  }
+  const best3 = { best_of: 3 }
+  assert.deepEqual(endPop(m, best3, 18, 25), ['check', 'Set 2 finished', 'Diggers won it 25–18'])
+  assert.deepEqual(endPop(m, best3, 25, 18), ['trophy', 'Aces wins', '2–0 in sets'])
+  const first = { ...m, sets_a: undefined, set_scores: null }
+  assert.deepEqual(endPop(first, best3, 25, 9), ['check', 'Set 1 finished', 'Aces won it 25–9'])
+  assert.deepEqual(endPop(first, { best_of: 1 }, 19, 21), ['trophy', 'Diggers wins', '21–19'])
 })

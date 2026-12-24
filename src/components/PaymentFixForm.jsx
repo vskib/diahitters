@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Loader2, Phone } from './icons.js'
 import { plainError } from '../lib/errors.js'
+import { pop } from '../lib/pop.js'
 import { isMissingFunction, setupStep, supabase, uploadScreenshot } from '../lib/supabaseClient.js'
 import PaymentFields from './PaymentFields.jsx'
 import { ErrorNote, IconInput } from './ui.jsx'
@@ -52,6 +53,7 @@ export default function PaymentFixForm({ code, isAdmin, offered, onSent }) {
         )
       if (error) throw new Error(plainError(error))
       if (data !== 'OK') throw new Error(REPLIES[data])
+      pop('check', 'Sent for review', 'The organizers will check your payment.')
       onSent()
     } catch (err) {
       setError(err.message)

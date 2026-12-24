@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FileDown, Loader2, Plus, Trash2 } from '../icons.js'
+import { FileDown, Plus, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { isMissingTable, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
+import { useSaved } from '../../lib/useLater.js'
 import { formatDate, hasTeams, manilaToday, peso } from '../../utils/format.js'
 import { moneyCsv, moneyTotals, playerAsTeam, refundable } from '../../utils/money.js'
 import { download } from '../../utils/ticket.js'
+import { ExitList, SaveIcon } from '../Motion.jsx'
 import { SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, Segmented } from '../ui.jsx'
 
@@ -71,6 +74,7 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
   const remove = async e => {
     if (!window.confirm(`Delete "${e.note}" (${peso(e.amount)})?`)) return
     const { error } = await supabase.from('money_entries').delete().eq('id', e.id)
+    if (!error) pop('trash', 'Entry deleted', `${e.note} · ${peso(e.amount)}`)
     setError(plainError(error))
     load()
   }
@@ -134,42 +138,41 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
             <EntryForm key={id} {...{ tournament, teams, entries }} onSaved={load} />
             <section>
               <h2 className="dh-h2 mb-3">Refunds and expenses</h2>
-              {entries.length ? (
-                <ul className="dh-card divide-y divide-rule">
-                  {entries.map(e => (
-                    <li
-                      key={e.id}
-                      className="flex items-center gap-3 pl-4 pr-2 sm:pl-6 sm:pr-4 py-3"
+              <ExitList
+                key={id}
+                items={entries}
+                empty={
+                  <EmptyState>
+                    Nothing recorded yet. Fees are counted on their own when you approve a {who}.
+                  </EmptyState>
+                }
+              >
+                {e => (
+                  <div className="flex items-center gap-3 pl-4 pr-2 sm:pl-6 sm:pr-4 py-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold break-words">{e.note}</p>
+                      <p className="text-[13px] leading-5 text-muted break-words">
+                        {[
+                          e.kind === 'REFUND' ? 'Refund' : 'Expense',
+                          teams.find(t => t.id === e.team_id)?.team_name,
+                          formatDate(e.spent_on)
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                    <b className="shrink-0 tabular-nums">{peso(e.amount)}</b>
+                    <button
+                      type="button"
+                      onClick={() => remove(e)}
+                      aria-label={`Delete ${e.note}`}
+                      className="dh-icon-btn hover:!text-red-700"
                     >
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold break-words">{e.note}</p>
-                        <p className="text-[13px] leading-5 text-muted break-words">
-                          {[
-                            e.kind === 'REFUND' ? 'Refund' : 'Expense',
-                            teams.find(t => t.id === e.team_id)?.team_name,
-                            formatDate(e.spent_on)
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                      </div>
-                      <b className="shrink-0 tabular-nums">{peso(e.amount)}</b>
-                      <button
-                        type="button"
-                        onClick={() => remove(e)}
-                        aria-label={`Delete ${e.note}`}
-                        className="dh-icon-btn hover:!text-red-700"
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState>
-                  Nothing recorded yet. Fees are counted on their own when you approve a {who}.
-                </EmptyState>
-              )}
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                )}
+              </ExitList>
             </section>
           </>
         )
@@ -184,6 +187,7 @@ function EntryForm({ tournament, teams, entries, onSaved }) {
   const [form, setForm] = useState({ ...empty, spent_on: manilaToday() })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saved, showSaved] = useSaved()
   const set = name => e => setForm(f => ({ ...f, [name]: e.target.value }))
   const refund = kind === 'REFUND'
   const shuffle = !hasTeams(tournament)
@@ -208,6 +212,8 @@ function EntryForm({ tournament, teams, entries, onSaved }) {
     setError(plainError(error))
     if (error) return
     setForm(f => ({ ...f, ...empty }))
+    showSaved()
+    pop('coin', refund ? 'Refund added' : 'Expense added', peso(form.amount))
     onSaved()
   }
 
@@ -277,8 +283,7 @@ function EntryForm({ tournament, teams, entries, onSaved }) {
       </div>
       <ErrorNote>{error}</ErrorNote>
       <button type="submit" disabled={saving} className="dh-btn-primary w-full sm:w-auto">
-        {saving ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />} Add{' '}
-        {refund ? 'refund' : 'expense'}
+        <SaveIcon icon={Plus} {...{ saving, saved }} /> Add {refund ? 'refund' : 'expense'}
       </button>
     </form>
   )

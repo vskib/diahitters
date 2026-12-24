@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Link2, Unlink } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import {
   isMissingFunction,
   isMissingTable,
@@ -51,9 +52,10 @@ export default function HistoryTab({ tournaments, loading: loadingTournaments })
     [state.teams, tournaments]
   )
 
-  const run = async request => {
+  const run = async (request, done) => {
     setSaving(true)
     const { error } = await request
+    if (!error && done) pop(...done)
     await load()
     setSaving(false)
     setError(
@@ -105,7 +107,10 @@ export default function HistoryTab({ tournaments, loading: loadingTournaments })
                     disabled={saving}
                     onClick={() =>
                       run(
-                        supabase.from('team_link_dismissals').insert({ team_a: a.id, team_b: b.id })
+                        supabase
+                          .from('team_link_dismissals')
+                          .insert({ team_a: a.id, team_b: b.id }),
+                        ['check', 'Kept as different teams']
                       )
                     }
                     className="dh-btn-outline dh-btn-sm flex-1"
@@ -115,7 +120,13 @@ export default function HistoryTab({ tournaments, loading: loadingTournaments })
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => run(supabase.rpc('link_teams', { p_a: a.id, p_b: b.id }))}
+                    onClick={() =>
+                      run(supabase.rpc('link_teams', { p_a: a.id, p_b: b.id }), [
+                        'check',
+                        'Teams linked',
+                        b.team_name
+                      ])
+                    }
                     className="dh-btn-primary dh-btn-sm flex-1"
                   >
                     <Link2 size={17} /> Link them
@@ -155,7 +166,13 @@ export default function HistoryTab({ tournaments, loading: loadingTournaments })
                       <button
                         type="button"
                         disabled={saving}
-                        onClick={() => run(supabase.rpc('unlink_team', { p_team: team.id }))}
+                        onClick={() =>
+                          run(supabase.rpc('unlink_team', { p_team: team.id }), [
+                            'undo',
+                            'Team unlinked',
+                            team.team_name
+                          ])
+                        }
                         aria-label={`Unlink ${team.team_name} in ${event(team)}`}
                         title="Unlink"
                         className="dh-icon-btn"

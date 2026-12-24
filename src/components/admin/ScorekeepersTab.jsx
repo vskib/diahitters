@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Loader2, Trash2, UserPlus } from '../icons.js'
+import { Trash2, UserPlus } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { isMissingFunction, supabase } from '../../lib/supabaseClient.js'
+import { useSaved } from '../../lib/useLater.js'
+import { ExitList, SaveIcon } from '../Motion.jsx'
 import { SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote } from '../ui.jsx'
 
@@ -11,6 +14,7 @@ export default function ScorekeepersTab() {
   const [email, setEmail] = useState('')
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [saved, showSaved] = useSaved()
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('list_scorekeepers')
@@ -21,9 +25,10 @@ export default function ScorekeepersTab() {
     load()
   }, [load])
 
-  const change = async (name, args) => {
+  const change = async (name, args, done) => {
     setSaving(true)
     const { error } = await supabase.rpc(name, args)
+    if (!error) pop(...done)
     setError(error)
     await load()
     setSaving(false)
@@ -31,7 +36,11 @@ export default function ScorekeepersTab() {
   }
   const add = async e => {
     e.preventDefault()
-    if (await change('add_scorekeeper', { p_email: email })) setEmail('')
+    const done = ['person', 'Scorekeeper added', email]
+    if (await change('add_scorekeeper', { p_email: email }, done)) {
+      setEmail('')
+      showSaved()
+    }
   }
 
   if (isMissingFunction(error))
@@ -63,8 +72,7 @@ export default function ScorekeepersTab() {
             start, score and finish matches. They can't see payments, phone numbers or rosters.
           </p>
           <button type="submit" disabled={saving} className="dh-btn-primary">
-            {saving ? <Loader2 size={18} className="animate-spin" /> : <UserPlus size={18} />} Add
-            scorekeeper
+            <SaveIcon icon={UserPlus} {...{ saving, saved }} /> Add scorekeeper
           </button>
         </div>
       </form>
@@ -73,28 +81,33 @@ export default function ScorekeepersTab() {
         <h2 className="dh-h2">Scorekeepers</h2>
         {!people ? (
           <SkeletonRows count={2} />
-        ) : !people.length ? (
-          <EmptyState>No scorekeepers yet. Admins can always keep score.</EmptyState>
         ) : (
-          <ul className="dh-card divide-y divide-rule">
-            {people.map(p => (
-              <li
-                key={p.user_id}
-                className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6"
-              >
+          <ExitList
+            items={people}
+            itemKey="user_id"
+            empty={<EmptyState>No scorekeepers yet. Admins can always keep score.</EmptyState>}
+          >
+            {p => (
+              <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
                 <span className="min-w-0 break-all font-semibold">{p.email}</span>
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => change('remove_scorekeeper', { p_user: p.user_id })}
+                  onClick={() =>
+                    change('remove_scorekeeper', { p_user: p.user_id }, [
+                      'trash',
+                      'Scorekeeper removed',
+                      p.email
+                    ])
+                  }
                   aria-label={`Remove ${p.email}`}
                   className="dh-btn-outline dh-btn-sm"
                 >
                   <Trash2 size={17} /> Remove
                 </button>
-              </li>
-            ))}
-          </ul>
+              </div>
+            )}
+          </ExitList>
         )}
         <p className="text-sm text-muted">
           They sign in from the same page as you and go straight to scoring.{' '}

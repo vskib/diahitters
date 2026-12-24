@@ -56,7 +56,8 @@ export function AddPlayer({ run, event }) {
         ? supabase
             .from('shuffle_registrations')
             .insert({ ...player, payment_method: 'Cash', payment_status: 'APPROVED' })
-        : supabase.from('shuffle_players').insert(player)
+        : supabase.from('shuffle_players').insert(player),
+      ['person', 'Player added', player.player_name]
     )
     setSaving(false)
     if (ok) {
@@ -127,7 +128,11 @@ export function PlayerPool({ players, present, run, isAdmin, loading }) {
   const columns = players.length > 1 ? [players.slice(0, half), players.slice(half)] : [players]
   const remove = p => {
     if (window.confirm(`Remove ${p.player_name} and their results?`)) {
-      run(supabase.from('shuffle_players').delete().eq('id', p.id))
+      run(supabase.from('shuffle_players').delete().eq('id', p.id), [
+        'trash',
+        'Player removed',
+        p.player_name
+      ])
     }
   }
   return (
@@ -434,7 +439,12 @@ export function Teams({ draw, updateDraw, players, generate, run, isAdmin, onLea
                           p_team_b: draw.teams[pair[1]],
                           p_score_a: a,
                           p_score_b: b
-                        })
+                        }),
+                        [
+                          'trophy',
+                          a === b ? 'Game recorded' : `${teamName(pair[a > b ? 0 : 1])} wins`,
+                          `${Math.max(a, b)}–${Math.min(a, b)}`
+                        ]
                       )
                       if (ok)
                         updateDraw(d =>
@@ -542,7 +552,8 @@ export function Leaderboard({ players, run, isAdmin, loading }) {
           .in(
             'id',
             players.map(p => p.id)
-          )
+          ),
+        ['undo', 'Leaderboard reset']
       )
     }
   }

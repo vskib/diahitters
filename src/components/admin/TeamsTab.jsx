@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CheckCircle, ChevronDown, Flag, Phone, Printer, Search, Undo2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { isMissingFunction, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
 import { useMatches } from '../../lib/useMatches.js'
 import { divisionLabel, formatDate, formatDateTime, manilaToday } from '../../utils/format.js'
+import { DrawnCheck, Leaving, SwapBlocks } from '../Motion.jsx'
 import { SkeletonCards } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, IconInput, StatusBadge } from '../ui.jsx'
 import { PrintPage, ScoreSheets, TeamSheets } from './PrintSheets.jsx'
@@ -55,6 +57,8 @@ export default function TeamsTab({ tournaments, loading: loadingTournaments }) {
       .from('teams')
       .update({ arrived_at: arrived ? new Date().toISOString() : null })
       .eq('id', team.id)
+    if (!error)
+      pop(arrived ? 'check' : 'undo', arrived ? 'Team arrived' : 'Arrival undone', team.team_name)
     await load()
     setSaving('')
     if (error) setError(plainError(error))
@@ -73,6 +77,12 @@ export default function TeamsTab({ tournaments, loading: loadingTournaments }) {
       p_team: team.id,
       p_withdrawn: withdrawn
     })
+    if (!error)
+      pop(
+        withdrawn ? 'flag' : 'undo',
+        withdrawn ? 'Team withdrawn' : 'Withdrawal undone',
+        team.team_name
+      )
     await load()
     setSaving('')
     setError(
@@ -243,32 +253,40 @@ function TeamCard({ team: t, open, elsewhere, disabled, onArrived, onWithdrawn }
           <Phone size={16} /> {t.contact_number}
         </a>
       </p>
-      {approved &&
-        !t.withdrawn_at &&
-        (t.arrived_at ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="flex items-center gap-2 text-sm font-semibold text-[#006444]">
-              <CheckCircle size={18} /> Arrived {formatDateTime(t.arrived_at)}
-            </p>
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => onArrived(t, false)}
-              className="dh-btn-outline dh-btn-sm"
+      {approved && !t.withdrawn_at && (
+        <SwapBlocks>
+          {t.arrived_at ? (
+            <Leaving
+              key="arrived"
+              delay={0.14}
+              className="flex flex-wrap items-center justify-between gap-3"
             >
-              <Undo2 size={17} /> Undo
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => onArrived(t, true)}
-            className="dh-btn-green w-full"
-          >
-            <CheckCircle size={18} /> Mark as arrived
-          </button>
-        ))}
+              <p className="flex items-center gap-2 text-sm font-semibold text-[#006444]">
+                <DrawnCheck /> Arrived {formatDateTime(t.arrived_at)}
+              </p>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onArrived(t, false)}
+                className="dh-btn-outline dh-btn-sm"
+              >
+                <Undo2 size={17} /> Undo
+              </button>
+            </Leaving>
+          ) : (
+            <Leaving key="mark">
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onArrived(t, true)}
+                className="dh-btn-green w-full"
+              >
+                <CheckCircle size={18} /> Mark as arrived
+              </button>
+            </Leaving>
+          )}
+        </SwapBlocks>
+      )}
       <details open={open} className="group border-t border-rule pt-1">
         <summary className="flex items-center justify-between min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden text-sm font-semibold text-royal">
           {t.players.length} players{' '}

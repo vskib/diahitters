@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Award, Loader2, Trash2 } from '../icons.js'
+import { Award, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
+import { pop } from '../../lib/pop.js'
 import { supabase } from '../../lib/supabaseClient.js'
 import { useAwards } from '../../lib/useAwards.js'
+import { useSaved } from '../../lib/useLater.js'
 import { useMatches } from '../../lib/useMatches.js'
 import { divisionLabel } from '../../utils/format.js'
 import { podium } from '../../utils/podium.js'
+import { ExitList, SaveIcon } from '../Motion.jsx'
 import Podium from '../Podium.jsx'
 import { SkeletonCards, SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, Segmented } from '../ui.jsx'
@@ -52,6 +55,7 @@ export default function AwardsTab({ tournaments, loading }) {
   const remove = async a => {
     if (!window.confirm(`Remove ${a.title} from ${a.player_name}?`)) return
     const { error } = await supabase.from('awards').delete().eq('id', a.id)
+    if (!error) pop('trash', 'Award removed', a.title)
     setError(plainError(error))
     reload()
   }
@@ -118,34 +122,32 @@ export default function AwardsTab({ tournaments, loading }) {
               {...{ tournament, division, given }}
               onSaved={reload}
             />
-            {given.length > 0 && (
-              <ul className="dh-card divide-y divide-rule">
-                {given.map(a => (
-                  <li key={a.id} className="flex items-center gap-3 pl-4 pr-2 sm:pl-6 sm:pr-4 py-3">
-                    <Award size={21} className="shrink-0 text-royal" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] leading-5 font-semibold text-royal break-words">
-                        {a.title}
-                      </p>
-                      <p className="font-semibold break-words">
-                        {a.player_name}
-                        {a.team_name && (
-                          <span className="font-medium text-muted"> · {a.team_name}</span>
-                        )}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => remove(a)}
-                      aria-label={`Remove ${a.title}`}
-                      className="dh-icon-btn hover:!text-red-700"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ExitList key={'given' + tournament.id + division} items={given}>
+              {a => (
+                <div className="flex items-center gap-3 pl-4 pr-2 sm:pl-6 sm:pr-4 py-3">
+                  <Award size={21} className="shrink-0 text-royal" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] leading-5 font-semibold text-royal break-words">
+                      {a.title}
+                    </p>
+                    <p className="font-semibold break-words">
+                      {a.player_name}
+                      {a.team_name && (
+                        <span className="font-medium text-muted"> · {a.team_name}</span>
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => remove(a)}
+                    aria-label={`Remove ${a.title}`}
+                    className="dh-icon-btn hover:!text-red-700"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              )}
+            </ExitList>
           </>
         )}
       </section>
@@ -188,6 +190,7 @@ function AwardForm({ tournament, division, given, onSaved }) {
   const [teams, setTeams] = useState([])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saved, showSaved] = useSaved()
 
   useEffect(() => {
     let current = true
@@ -236,6 +239,8 @@ function AwardForm({ tournament, division, given, onSaved }) {
     setCustom('')
     setTeamId('')
     setPlayer('')
+    showSaved()
+    pop('award', name, `${player} · ${team.team_name}`)
     onSaved()
   }
 
@@ -312,7 +317,7 @@ function AwardForm({ tournament, division, given, onSaved }) {
           The player's name and team appear on the public Awards page.
         </p>
         <button type="submit" disabled={saving} className="dh-btn-primary w-full sm:w-auto">
-          {saving ? <Loader2 size={18} className="animate-spin" /> : <Award size={18} />} Give award
+          <SaveIcon icon={Award} {...{ saving, saved }} /> Give award
         </button>
       </div>
     </form>
