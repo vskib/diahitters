@@ -4,6 +4,22 @@
    Durations are written out for ::backdrop, which older browsers don't let read variables. */
 :root {
   --t-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  interpolate-size: allow-keywords;
+}
+
+/* Hover, focus and chosen states fade everywhere. :where() lets any class on the element override this. */
+:where(a, button, summary, input, select, textarea) {
+  transition:
+    color 200ms var(--t-ease),
+    background-color 200ms var(--t-ease),
+    border-color 200ms var(--t-ease),
+    box-shadow 200ms var(--t-ease),
+    opacity 200ms var(--t-ease);
+}
+
+/* A new page, section or step. Opacity only, so fixed parts inside stay where they are. */
+.t-page {
+  animation: t-fade-in 220ms ease-out;
 }
 
 .t-modal[open] {
@@ -89,6 +105,75 @@
   }
 }
 
+/* Content that opens and closes in place. It stays on the page, but can't be reached while closed. */
+.t-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--t-ease);
+}
+.t-fold > * {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 280ms;
+}
+.t-fold[data-open] {
+  grid-template-rows: 1fr;
+}
+.t-fold[data-open] > * {
+  visibility: visible;
+}
+@media (min-width: 1024px) {
+  .t-fold-phone {
+    grid-template-rows: 1fr;
+  }
+  .t-fold-phone > * {
+    visibility: visible;
+  }
+}
+
+/* <details>. Browsers without ::details-content open and close it at once, as before. */
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 280ms var(--t-ease),
+    content-visibility 280ms allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+
+/* The panel that slides up from the bottom on phones. Older browsers show and hide it at once. */
+.t-sheet,
+.t-sheet::backdrop {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    display 280ms allow-discrete,
+    overlay 280ms allow-discrete;
+}
+.t-sheet {
+  transform: translateY(100%);
+}
+.t-sheet::backdrop {
+  opacity: 0;
+}
+.t-sheet[open] {
+  transform: none;
+}
+.t-sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .t-sheet[open] {
+    transform: translateY(100%);
+  }
+  .t-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
 .t-icon-swap {
   display: inline-grid;
   flex-shrink: 0;
@@ -96,9 +181,9 @@
 .t-icon-swap > * {
   grid-area: 1 / 1;
   transition:
-    opacity 250ms ease-in-out,
-    filter 250ms ease-in-out,
-    transform 250ms ease-in-out;
+    opacity 250ms var(--t-ease),
+    filter 250ms var(--t-ease),
+    transform 250ms var(--t-ease);
 }
 .t-icon-swap > [data-hidden] {
   opacity: 0;
@@ -206,5 +291,11 @@
   }
   .t-success-check[data-state='wait'] {
     opacity: 1;
+  }
+}
+/* On its own, because a browser that doesn't know the name would skip every rule it is listed with. */
+@media (prefers-reduced-motion: reduce) {
+  details::details-content {
+    transition: none !important;
   }
 }

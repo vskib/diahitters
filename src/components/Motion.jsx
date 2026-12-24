@@ -94,12 +94,15 @@ export function Leaving({ children, delay = 0, className }) {
   )
 }
 
+/** Opens a gap when it is added, and closes it when it is removed. */
 function Row({ children }) {
   const present = useIsPresent()
   return (
     <m.li
       inert={present ? undefined : ''}
-      style={{ overflow: present ? 'visible' : 'hidden' }}
+      className="overflow-hidden"
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
       exit={{ opacity: 0, height: 0 }}
       transition={{ duration: 0.28, ease: EASE, opacity: { duration: 0.16 } }}
     >
@@ -108,7 +111,7 @@ function Row({ children }) {
   )
 }
 
-/** A card of rows. A removed row fades and the rest close the gap. `empty` waits for the last one to go. */
+/** A card of rows. Rows slide open when added and closed when removed. `empty` waits for the last one to go. */
 export function ExitList({ items, itemKey = 'id', empty = null, children }) {
   const [cleared, setCleared] = useState(!items.length)
   if (cleared && items.length) setCleared(false)

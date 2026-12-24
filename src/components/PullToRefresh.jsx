@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ArrowDown, RefreshCw } from './icons.js'
+import { useExit } from '../lib/useExit.js'
 
 const READY = 70
 const MAX = 96
@@ -16,6 +17,7 @@ export default function PullToRefresh() {
   const [distance, setDistance] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const typed = useRef(new Set())
+  const { mounted } = useExit(distance > 0, 250)
 
   useEffect(() => {
     typed.current.clear()
@@ -91,9 +93,9 @@ export default function PullToRefresh() {
       role="status"
       className="fixed inset-x-0 top-[calc(12px+env(safe-area-inset-top))] z-30 flex justify-center pointer-events-none print:hidden"
     >
-      {distance > 0 && (
+      {mounted && (
         <span
-          className={`flex items-center gap-2 h-11 px-4 rounded-full border border-line bg-white text-sm font-semibold shadow-[0_6px_20px_rgba(0,19,46,.22)] ${ready ? 'text-royal' : 'text-muted'}`}
+          className={`flex items-center gap-2 h-11 px-4 rounded-full border border-line bg-white text-sm font-semibold shadow-[0_6px_20px_rgba(0,19,46,.22)] ${ready ? 'text-royal' : 'text-muted'} ${refreshing || !distance ? 'transition duration-[250ms]' : ''}`}
           style={{ transform: `translateY(${distance}px)`, opacity: Math.min(1, distance / 40) }}
         >
           {refreshing ? (

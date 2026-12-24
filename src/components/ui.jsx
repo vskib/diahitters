@@ -90,7 +90,7 @@ export function IconInput({ icon: Icon, className = '', ...props }) {
   )
 }
 
-/** Slides the gold highlight under the chosen option. The edge facing it leads, so it stretches a little. */
+/** Slides the gold highlight to the chosen option. The edge facing it leads, so it stretches a little. */
 function useGlide(value, options) {
   const box = useRef(null)
   const pill = useRef(null)
@@ -187,18 +187,25 @@ export function NavIcon({ icon, active, ...props }) {
 }
 
 export function Tabs({ tabs, value, onChange }) {
+  const { box, pill } = useGlide(value, tabs)
   return (
-    <div className="flex justify-between sm:justify-start gap-3 sm:gap-8 border-b border-line mb-5 sm:mb-7 overflow-x-auto">
+    <div
+      ref={box}
+      className="relative flex justify-between sm:justify-start gap-3 sm:gap-8 border-b border-line mb-5 sm:mb-7 overflow-x-auto"
+    >
+      <span
+        ref={pill}
+        aria-hidden="true"
+        className="dh-glide absolute border-b-4 border-gold pointer-events-none"
+      />
       {tabs.map(({ value: v, label, icon }) => (
         <button
           key={v}
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
-          className={`flex flex-col sm:flex-row items-center gap-[5px] sm:gap-2.5 px-0.5 sm:px-[3px] pt-2.5 pb-1.5 sm:pt-4 sm:pb-3 border-b-4 text-[13px] leading-[19px] sm:text-base sm:leading-[23px] whitespace-nowrap ${
-            value === v
-              ? 'border-gold text-royal font-bold'
-              : 'border-transparent text-muted font-semibold hover:text-royal'
+          className={`flex flex-col sm:flex-row items-center gap-[5px] sm:gap-2.5 px-0.5 sm:px-[3px] pt-2.5 pb-1.5 sm:pt-4 sm:pb-3 border-b-4 border-transparent text-[13px] leading-[19px] sm:text-base sm:leading-[23px] whitespace-nowrap ${
+            value === v ? 'text-royal font-bold' : 'text-muted font-semibold hover:text-royal'
           }`}
         >
           <NavIcon icon={icon} active={value === v} className="w-[18px] h-[18px] sm:w-5 sm:h-5" />{' '}

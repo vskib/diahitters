@@ -114,46 +114,48 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
       )}
       <ErrorNote>{error}</ErrorNote>
 
-      {view === 'players' && (
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_398px] lg:grid-rows-[auto_1fr] gap-4 sm:gap-x-6 sm:gap-y-5 items-start">
-          <AddPlayer key={event?.id} run={run} event={event} />
-          <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 xl:col-auto xl:row-auto 2xl:col-start-2 2xl:row-start-1 2xl:row-span-2">
-            <DrawSettings {...{ size, setSize, mode, setMode, present, generate }} />
+      <div key={view} className="t-page">
+        {view === 'players' && (
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_398px] lg:grid-rows-[auto_1fr] gap-4 sm:gap-x-6 sm:gap-y-5 items-start">
+            <AddPlayer key={event?.id} run={run} event={event} />
+            <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 xl:col-auto xl:row-auto 2xl:col-start-2 2xl:row-start-1 2xl:row-span-2">
+              <DrawSettings {...{ size, setSize, mode, setMode, present, generate }} />
+            </div>
+            <PlayerPool
+              players={players}
+              present={present}
+              run={run}
+              isAdmin
+              loading={loadingPlayers || loadingEvents}
+            />
           </div>
-          <PlayerPool
+        )}
+        {view === 'teams' &&
+          (loading || loadingPlayers || loadingEvents ? (
+            <SkeletonCards />
+          ) : draw ? (
+            <Teams
+              {...{ draw, updateDraw, players, generate, run }}
+              isAdmin
+              onLeaderboard={() => setView('leaderboard')}
+            />
+          ) : (
+            <EmptyState>
+              <p>No teams drawn yet.</p>
+              <button type="button" onClick={generate} className="dh-btn-primary mt-4">
+                <Shuffle size={20} /> Generate Teams
+              </button>
+            </EmptyState>
+          ))}
+        {view === 'leaderboard' && (
+          <Leaderboard
             players={players}
-            present={present}
             run={run}
             isAdmin
             loading={loadingPlayers || loadingEvents}
           />
-        </div>
-      )}
-      {view === 'teams' &&
-        (loading || loadingPlayers || loadingEvents ? (
-          <SkeletonCards />
-        ) : draw ? (
-          <Teams
-            {...{ draw, updateDraw, players, generate, run }}
-            isAdmin
-            onLeaderboard={() => setView('leaderboard')}
-          />
-        ) : (
-          <EmptyState>
-            <p>No teams drawn yet.</p>
-            <button type="button" onClick={generate} className="dh-btn-primary mt-4">
-              <Shuffle size={20} /> Generate Teams
-            </button>
-          </EmptyState>
-        ))}
-      {view === 'leaderboard' && (
-        <Leaderboard
-          players={players}
-          run={run}
-          isAdmin
-          loading={loadingPlayers || loadingEvents}
-        />
-      )}
+        )}
+      </div>
     </div>
   )
 }

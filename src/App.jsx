@@ -121,8 +121,9 @@ export default function App() {
         </p>
       )}
       {!inAdminArea && isConfigured && <AnnouncementBanner />}
-      <main className="flex-1">
-        <ErrorBoundary key={pathname}>
+      {/* The scoring page covers the header, which would show through a fade. */}
+      <main key={pathname} className={`flex-1 ${pathname === '/score' ? '' : 't-page'}`}>
+        <ErrorBoundary>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />

@@ -105,7 +105,7 @@ export default function ShuffleForm({ tournament, tournaments, onTournament, onD
   return (
     <form onSubmit={submit} noValidate className="dh-card min-w-0">
       {fee > 0 && <Stepper step={step} labels={['Player details', 'Payment']} />}
-      <div className="px-4 py-5 sm:p-8 space-y-[19px] sm:space-y-[23px]">
+      <div key={step} className="t-page px-4 py-5 sm:p-8 space-y-[19px] sm:space-y-[23px]">
         {step === 1 ? (
           <>
             <StepTitle title="Player details">

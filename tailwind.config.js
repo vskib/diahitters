@@ -21,7 +21,10 @@ export default {
       fontFamily: {
         display: ['"Archivo Display"', 'Impact', 'sans-serif'],
         sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif']
-      }
+      },
+      // The same easing as --t-ease in transitions.css, for every transition-* class.
+      transitionDuration: { DEFAULT: '200ms' },
+      transitionTimingFunction: { DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)' }
     }
   },
   plugins: []

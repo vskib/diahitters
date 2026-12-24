@@ -104,24 +104,26 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {tab === 'payments' && <PaymentsTab tournaments={tournaments} />}
-        {tab === 'teams' && (
-          <TeamsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
-        )}
-        {tab === 'bracket' && (
-          <BracketTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
-        )}
-        {tab === 'money' && <MoneyTab tournaments={tournaments} loading={loading} />}
-        {tab === 'history' && <HistoryTab tournaments={tournaments} loading={loading} />}
-        {tab === 'scorekeepers' && <ScorekeepersTab />}
-        {tab === 'shuffle' && <ShuffleTab tournaments={tournaments} loadingEvents={loading} />}
-        {tab === 'awards' && (
-          <AwardsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
-        )}
-        {tab === 'news' && <AnnouncementsTab />}
-        {tab === 'tournaments' && (
-          <TournamentsTab {...{ tournaments, loading, reload }} onEdit={setEditing} />
-        )}
+        <div key={tab} className="t-page">
+          {tab === 'payments' && <PaymentsTab tournaments={tournaments} />}
+          {tab === 'teams' && (
+            <TeamsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
+          )}
+          {tab === 'bracket' && (
+            <BracketTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
+          )}
+          {tab === 'money' && <MoneyTab tournaments={tournaments} loading={loading} />}
+          {tab === 'history' && <HistoryTab tournaments={tournaments} loading={loading} />}
+          {tab === 'scorekeepers' && <ScorekeepersTab />}
+          {tab === 'shuffle' && <ShuffleTab tournaments={tournaments} loadingEvents={loading} />}
+          {tab === 'awards' && (
+            <AwardsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
+          )}
+          {tab === 'news' && <AnnouncementsTab />}
+          {tab === 'tournaments' && (
+            <TournamentsTab {...{ tournaments, loading, reload }} onEdit={setEditing} />
+          )}
+        </div>
 
         {editing && (
           <CreateTournamentModal
@@ -181,10 +183,8 @@ function BottomBar({ tab, onChange }) {
     `relative flex flex-col items-center justify-center gap-1 min-h-[60px] text-xs leading-4 max-[339px]:text-[10px] ${
       active ? 'text-royal font-bold' : 'text-muted font-semibold'
     }`
-  const mark = (
-    <span aria-hidden="true" className="absolute top-0 inset-x-3 h-[3px] rounded-b bg-gold" />
-  )
   const inMore = rest.some(t => t.value === tab)
+  const at = inMore ? items.length : items.findIndex(i => i.value === tab)
 
   return (
     <>
@@ -192,7 +192,14 @@ function BottomBar({ tab, onChange }) {
         aria-label="Dashboard"
         className="xl:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-line shadow-[0_-4px_16px_rgba(0,19,46,.08)] dh-safe-bottom"
       >
-        <div className="grid grid-cols-5 max-w-[640px] mx-auto">
+        <div className="relative grid grid-cols-5 max-w-[640px] mx-auto">
+          <span
+            aria-hidden="true"
+            className="absolute top-0 left-0 w-1/5 px-3 transition-transform duration-300"
+            style={{ transform: `translateX(${at * 100}%)` }}
+          >
+            <span className="block h-[3px] rounded-b bg-gold" />
+          </span>
           {items.map(({ value, short, icon }) => (
             <button
               key={value}
@@ -201,7 +208,6 @@ function BottomBar({ tab, onChange }) {
               onClick={() => go(value)}
               className={item(value === tab)}
             >
-              {value === tab && mark}
               <NavIcon icon={icon} active={value === tab} size={22} /> {short}
             </button>
           ))}
@@ -212,7 +218,6 @@ function BottomBar({ tab, onChange }) {
             onClick={() => sheet.current.showModal()}
             className={item(inMore)}
           >
-            {inMore && mark}
             <More size={22} /> More
           </button>
         </div>
@@ -223,7 +228,7 @@ function BottomBar({ tab, onChange }) {
         onClick={e => {
           if (e.target === sheet.current) sheet.current.close()
         }}
-        className="xl:hidden mt-auto mb-0 mx-auto w-full max-w-[640px] rounded-t-2xl bg-white text-ink dh-safe-bottom backdrop:bg-midnight/70"
+        className="t-sheet xl:hidden mt-auto mb-0 mx-auto w-full max-w-[640px] rounded-t-2xl bg-white text-ink dh-safe-bottom backdrop:bg-midnight/70"
       >
         <div className="p-3">
           <div className="flex items-center justify-between pl-3 mb-1">

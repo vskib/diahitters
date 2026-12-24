@@ -266,7 +266,11 @@ function PoolMatches({ name, matches, children }) {
         {open ? 'Hide' : 'Show'} the {countLabel(matches.length)} of {name}
         <ChevronDown size={17} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="grid sm:grid-cols-2 gap-3 mt-1">{children}</div>}
+      <div className="t-fold" data-open={open ? '' : undefined}>
+        <div>
+          <div className="grid sm:grid-cols-2 gap-3 pt-1">{children}</div>
+        </div>
+      </div>
     </div>
   )
 }

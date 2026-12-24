@@ -261,7 +261,7 @@ export default function RegisterPage() {
                 step={step}
                 labels={['Team details', 'Roster', waitlist ? 'Waitlist' : 'Payment']}
               />
-              <div className="px-4 py-5 sm:p-8 space-y-[19px] sm:space-y-[23px]">
+              <div key={step} className="t-page px-4 py-5 sm:p-8 space-y-[19px] sm:space-y-[23px]">
                 {step === 1 && (
                   <TeamStep
                     {...{ form, set, tournament, division, spots }}
@@ -572,17 +572,21 @@ function Summary({ tournament: t, division }) {
           Tournament details{' '}
           <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
-        <dl className={`${open ? '' : 'hidden'} lg:block px-[17px] pt-2 pb-5 lg:p-6 space-y-5`}>
-          {rows.map(([Icon, label, value]) => (
-            <div key={label} className="flex gap-3.5">
-              <Icon size={20} className="mt-0.5 shrink-0 text-royal" />
-              <div>
-                <dt className="text-[13px] leading-[18px] font-medium text-muted">{label}</dt>
-                <dd className="mt-[3px] text-[15px] leading-[22px] font-semibold">{value}</dd>
-              </div>
-            </div>
-          ))}
-        </dl>
+        <div className="t-fold t-fold-phone" data-open={open ? '' : undefined}>
+          <div>
+            <dl className="px-[17px] pt-2 pb-5 lg:p-6 space-y-5">
+              {rows.map(([Icon, label, value]) => (
+                <div key={label} className="flex gap-3.5">
+                  <Icon size={20} className="mt-0.5 shrink-0 text-royal" />
+                  <div>
+                    <dt className="text-[13px] leading-[18px] font-medium text-muted">{label}</dt>
+                    <dd className="mt-[3px] text-[15px] leading-[22px] font-semibold">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
         <div className="flex items-center justify-between px-[17px] py-[13px] lg:px-6 lg:py-[22px] border-t border-line">
           <span className="text-[15px] font-semibold">
             {hasTeams(t) ? 'Registration fee' : 'Fee per player'}
