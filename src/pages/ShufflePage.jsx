@@ -25,13 +25,14 @@ const TABS = [
 const LOCATION = import.meta.env.VITE_SHUFFLE_LOCATION
 
 export default function ShufflePage({ isAdmin }) {
-  const [tab, setTab] = useState('players')
+  const [picked, setTab] = useState(null)
   const { tournaments, loading: loadingEvents, error: eventError } = useTournaments()
   const [params] = useSearchParams()
   const event =
     tournaments.find(t => !hasTeams(t) && t.id === params.get('tournament')) ||
     currentShuffle(tournaments)
   const { players, draw, loading, loadingPlayers, error, run } = useShuffle(event)
+  const tab = picked || (draw ? 'teams' : 'players')
 
   return (
     <div className="dh-page pt-5 pb-8 sm:pt-10 sm:pb-14">

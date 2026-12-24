@@ -18,6 +18,7 @@ export default function PaymentFixForm({ code, isAdmin, offered, onSent }) {
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const uploaded = useRef(null)
+  const cash = form.method === 'Cash'
   const set = patch => setForm(f => ({ ...f, ...patch }))
 
   useEffect(() => {
@@ -28,22 +29,22 @@ export default function PaymentFixForm({ code, isAdmin, offered, onSent }) {
 
   const submit = async e => {
     e.preventDefault()
-    if (form.reference.replace(/\s/g, '').length < 4)
+    if (!cash && form.reference.replace(/\s/g, '').length < 4)
       return setError('Enter the reference number from your receipt.')
-    if (!file) return setError('Add a screenshot of your payment.')
+    if (!cash && !file) return setError('Add a screenshot of your payment.')
     if (!form.contact.trim()) return setError("Enter the captain's contact number.")
     setError('')
     setSending(true)
     try {
       // Keep the upload if the next step fails, so a retry doesn't send the file twice.
-      if (uploaded.current?.file !== file)
+      if (!cash && uploaded.current?.file !== file)
         uploaded.current = { file, path: await uploadScreenshot(file) }
       const { data, error } = await supabase.rpc('resubmit_payment', {
         p_code: code,
         p_contact: form.contact,
         p_method: form.method,
-        p_ref_no: form.reference,
-        p_screenshot_path: uploaded.current.path
+        p_ref_no: cash ? null : form.reference,
+        p_screenshot_path: cash ? null : uploaded.current.path
       })
       if (error?.code === '23505')
         throw new Error(
@@ -81,8 +82,8 @@ export default function PaymentFixForm({ code, isAdmin, offered, onSent }) {
         </h3>
         <p className="mt-1 text-sm leading-[21px] text-muted">
           {offered
-            ? 'Pay the registration fee, then send the reference number and a screenshot. You keep your tracking code and roster.'
-            : "Send the correct reference number and a clear screenshot. Only pay again if the organizers told you the money didn't arrive. You keep your tracking code and roster."}
+            ? 'Pay the registration fee, then send the reference number and a screenshot, or choose to pay in cash. You keep your tracking code and roster.'
+            : "Send the correct reference number and a clear screenshot, or choose to pay in cash. Only pay again if the organizers told you the money didn't arrive. You keep your tracking code and roster."}
         </p>
       </div>
       <PaymentFields {...{ form, set, file, setFile, setError }} fee={info.fee} />

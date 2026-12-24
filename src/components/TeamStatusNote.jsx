@@ -1,4 +1,6 @@
-import { formatDateTime } from '../utils/format.js'
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabaseClient.js'
+import { formatDateTime, peso } from '../utils/format.js'
 import PaymentFixForm from './PaymentFixForm.jsx'
 import { ErrorNote } from './ui.jsx'
 
@@ -10,7 +12,17 @@ const MESSAGES = {
 }
 
 export default function TeamStatusNote({ team, isAdmin, onSent }) {
-  const { payment_status: status } = team
+  const { payment_status: status, code } = team
+  const [cash, setCash] = useState(null) // stays null until 21_team_cash.sql has been run
+  useEffect(() => {
+    let current = true
+    setCash(null)
+    if (status === 'PENDING')
+      supabase.rpc('cash_due', { p_code: code }).then(({ data }) => current && setCash(data))
+    return () => {
+      current = false
+    }
+  }, [code, status])
   const form = offered => (
     <PaymentFixForm key={team.code + status} {...{ code: team.code, isAdmin, onSent, offered }} />
   )
@@ -51,7 +63,9 @@ export default function TeamStatusNote({ team, isAdmin, onSent }) {
   }
   return (
     <Note className={status === 'APPROVED' ? 'bg-[#DCF8E9] text-[#006444]' : YELLOW}>
-      {MESSAGES[status]}
+      {status === 'PENDING' && cash != null
+        ? `Bring ${peso(cash)} in cash and show this code to the organizers. Your spot is confirmed once they receive it.`
+        : MESSAGES[status]}
     </Note>
   )
 }

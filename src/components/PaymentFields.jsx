@@ -6,7 +6,7 @@ import { ChoiceButton, IconInput } from './ui.jsx'
 
 const MAX_FILE = 5 * 1024 * 1024
 
-export default function PaymentFields({ form, set, file, setFile, setError, fee, cash }) {
+export default function PaymentFields({ form, set, file, setFile, setError, fee }) {
   const [preview, setPreview] = useState('')
   const [dragging, setDragging] = useState(false)
   const account = paymentAccounts[form.method]
@@ -29,7 +29,7 @@ export default function PaymentFields({ form, set, file, setFile, setError, fee,
 
   const methods = (
     <div role="group" aria-label="Payment method" className="order-1 w-full flex flex-wrap gap-2.5">
-      {[...paymentMethods, ...(cash ? ['Cash'] : [])].map(m => (
+      {[...paymentMethods, 'Cash'].map(m => (
         <ChoiceButton
           key={m}
           selected={m === form.method}

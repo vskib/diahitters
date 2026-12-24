@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Clock, CreditCard, Ticket } from './icons.js'
 import { formatDateTime, peso } from '../utils/format.js'
+import MyShuffleTeam from './MyShuffleTeam.jsx'
 import TicketModal from './TicketModal.jsx'
 import { StatusBadge } from './ui.jsx'
 
@@ -11,11 +12,9 @@ export default function ShuffleStatus({ player: p, isAdmin }) {
   const rejected = p.payment_status === 'REJECTED'
   const note = rejected
     ? `Your payment was rejected${p.rejection_reason ? `: ${p.rejection_reason}` : '.'} To play, register again with the correct payment.`
-    : !pending
-      ? "You're in the game. Tell the organizers when you arrive, so they can add you to the draw."
-      : p.pays_cash
-        ? `Bring ${peso(p.fee)} in cash and show this code to the organizers. You're in the game once they receive it.`
-        : 'The organizers are checking your payment.'
+    : p.pays_cash
+      ? `Bring ${peso(p.fee)} in cash and show this code to the organizers. You're in the game once they receive it.`
+      : 'The organizers are checking your payment.'
 
   return (
     <>
@@ -48,11 +47,15 @@ export default function ShuffleStatus({ player: p, isAdmin }) {
           </div>
         ))}
       </dl>
-      <p
-        className={`rounded-[9px] px-3.5 py-[13px] sm:px-4 text-sm leading-[21px] font-medium break-words ${rejected ? 'bg-[#FFE5E2] text-[#AE2424]' : 'bg-[#EEF2F7]'}`}
-      >
-        {note}
-      </p>
+      {p.payment_status === 'APPROVED' ? (
+        <MyShuffleTeam code={p.code} tournamentId={p.tournament_id} />
+      ) : (
+        <p
+          className={`rounded-[9px] px-3.5 py-[13px] sm:px-4 text-sm leading-[21px] font-medium break-words ${rejected ? 'bg-[#FFE5E2] text-[#AE2424]' : 'bg-[#EEF2F7]'}`}
+        >
+          {note}
+        </p>
+      )}
       <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
         {isAdmin && (
           <Link to="/admin?tab=payments" className="dh-btn-green">

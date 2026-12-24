@@ -16,6 +16,7 @@ import {
 } from './icons.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { teamSkill } from '../utils/shuffleAlgorithm.js'
+import { teamName } from '../utils/shuffleTeam.js'
 import { peso, POSITIONS } from '../utils/format.js'
 import { TIER_OPTIONS } from './ShuffleForm.jsx'
 import { SkeletonRows } from './Skeleton.jsx'
@@ -30,7 +31,6 @@ const MODES = [
 const CARD_TITLE = 'text-xl leading-[27px] sm:text-[22px] sm:leading-[29px] font-bold'
 const POOL_TH =
   'px-[3px] py-2.5 text-left text-xs leading-[18px] font-semibold text-muted whitespace-nowrap'
-const teamName = i => ['Blue team', 'Gold team'][i] || `Team ${i + 1}`
 
 /** For organizers: adds someone at the venue, and records their cash if they paid. */
 export function AddPlayer({ run, event }) {

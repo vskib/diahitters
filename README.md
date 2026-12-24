@@ -98,6 +98,14 @@ Run `15_waitlist.sql`. When a division is full, teams can join its waitlist with
 in **Pending Payments** and call or text the captain, who then pays from the My Team page. An offer that isn't paid in
 time frees the spot. New teams can't take a free spot while others are waiting.
 
+## Cash payments and registration links
+
+Run `21_team_cash.sql` so teams can choose **Cash in person** when they register or fix a payment. The team holds its spot while
+you wait for the money. Press **Cash received** in **Pending Payments** once you have it, or reject the team to free the spot.
+
+While a tournament takes registrations, its card in **Tournaments** has a **Copy link** button. Paste the link in a Facebook post
+to open that tournament's form. Copy it from the live site, because the link uses the address you are on.
+
 ## Forfeits
 
 Run `16_forfeits.sql`. **Forfeit** on a match sends the opponent through without a made-up score. **Withdraw team** in
@@ -152,8 +160,11 @@ received** confirms cash. Approving puts the player in that game's pool. A free 
 In the dashboard's **Shuffle Game** tab, mark who is present, draw teams and save scores. **Add a player** is for people who
 turn up without registering; tick **Paid in cash** to count their fee.
 
-Run `2_shuffle_draw.sql`, `5_tournament_type.sql`, `6_optional_skill.sql`, `7_shuffle_checkin.sql` and
-`20_shuffle_registration.sql`, in that order.
+After a draw, players see their team by entering their code on Check Status or scanning their ticket. Everyone, including
+walk-ins, can find the full lineups under Teams on `/shuffle`.
+
+Run `2_shuffle_draw.sql`, `5_tournament_type.sql`, `6_optional_skill.sql`, `7_shuffle_checkin.sql`,
+`20_shuffle_registration.sql` and `22_shuffle_my_team.sql`, in that order.
 
 ## Who can do what
 

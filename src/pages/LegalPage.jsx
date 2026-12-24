@@ -20,8 +20,8 @@ const PAGES = {
           <p>
             <b>Team registration:</b> team name, division, captain name and contact number, each
             player's name, jersey number and position, when the team arrived on game day, the
-            payment method and reference number, and your payment screenshot. Organizers also record
-            refunds.
+            payment method, reference number and screenshot (or that you pay in cash). Organizers
+            also record refunds.
           </p>
           <p>
             <b>Matches:</b> results, and each player's aces, kills and blocks when someone records
@@ -93,7 +93,7 @@ const PAGES = {
       ],
       [
         'Payments',
-        'Payments are made outside this site through GCash, Maya or a bank. The site only records the reference number and screenshot you submit. Check the account name before you send money. For refunds or a payment mistake, speak to the organizers. Nothing here limits the rights you have under consumer law.'
+        'Payments are made outside this site through GCash, Maya or a bank, or in cash to the organizers. The site only records the reference number and screenshot you submit. Check the account name before you send money. For refunds or a payment mistake, speak to the organizers. Nothing here limits the rights you have under consumer law.'
       ],
       [
         'Playing',

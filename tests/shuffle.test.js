@@ -2,6 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { currentShuffle, isAcceptingPlayers, isAcceptingTeams } from '../src/utils/format.js'
 import { moneyCsv, moneyTotals, playerAsTeam, refundable } from '../src/utils/money.js'
+import { placeInDraw } from '../src/utils/shuffleTeam.js'
+
+const draw = { teams: [['a'], ['b'], ['c'], ['d']], sitOut: ['e'] }
+
+test('a player finds their team, opponent or bye in the draw', () => {
+  assert.deepEqual(placeInDraw(draw, 'a'), { team: 0, opponent: 1 })
+  assert.deepEqual(placeInDraw(draw, 'd'), { team: 3, opponent: 2 })
+  assert.deepEqual(placeInDraw(draw, 'e'), { sitOut: true })
+  assert.equal(placeInDraw(draw, 'late'), null)
+  assert.equal(placeInDraw(null, 'a'), null)
+})
 
 const game = { id: 'g', type: 'SHUFFLE', status: 'OPEN', registration_fee: 150 }
 

@@ -140,7 +140,8 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
           {cash && team.payment_status === 'PENDING' && (
             <p className="rounded-[9px] bg-[#FFF8D8] px-3.5 py-3 text-sm leading-[21px] text-[#635113]">
               <b>Collect {peso(team.tournament?.registration_fee)} in cash first.</b> Then press
-              Cash received to add this player to the game.
+              Cash received to{' '}
+              {team.shuffle ? 'add this player to the game' : "confirm this team's spot"}.
             </p>
           )}
           {wallet && (

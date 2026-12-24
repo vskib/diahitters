@@ -139,6 +139,17 @@ test('removing a player from the pool keeps their payment on record', async () =
   assert.deepEqual([r.payment_status, r.player_id], ['APPROVED', null])
 })
 
+test('a code leads to its player only while the payment is approved', async () => {
+  const code = await register()
+  const find = async () =>
+    (await ctx.as('anon', 'select public.shuffle_player($1) as r', [code.toLowerCase()])).r
+  assert.equal(await find(), null)
+  await decide(code, 'APPROVED')
+  assert.equal(await find(), (await pool())[0].id)
+  await decide(code, 'REJECTED')
+  assert.equal(await find(), null)
+})
+
 test('visitors cannot skip payment or read private details', async () => {
   const code = await register()
   const join =

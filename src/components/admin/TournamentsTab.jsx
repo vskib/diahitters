@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Copy, Pencil, Trash2 } from '../icons.js'
+import { Check, Copy, Pencil, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { supabase } from '../../lib/supabaseClient.js'
+import { useCopy } from '../../lib/useCopy.js'
 import {
   divisionLabel,
   formatWhen,
   hasTeams,
+  isAccepting,
   peso,
   playerLimit,
   typeLabel
@@ -96,6 +98,7 @@ export default function TournamentsTab({ tournaments, loading, reload, onEdit })
                     </div>
                   ))}
                 </dl>
+                {isAccepting(t) && <RegistrationLink tournament={t} />}
               </div>
               <div className="flex flex-wrap gap-2.5 px-4 sm:px-6 py-3.5 border-t border-line">
                 <button
@@ -128,6 +131,38 @@ export default function TournamentsTab({ tournaments, loading, reload, onEdit })
         </ul>
       )}
     </section>
+  )
+}
+
+function RegistrationLink({ tournament: t }) {
+  const [copied, copy] = useCopy()
+  const url = `${window.location.origin}/register?tournament=${t.id}`
+  return (
+    <div className="border-t border-rule pt-4">
+      <label className="block">
+        <span className="dh-label">Registration link to share</span>
+        <span className="flex gap-2.5">
+          <input
+            readOnly
+            value={url}
+            aria-label={`Registration link of ${t.name}`}
+            onFocus={e => e.target.select()}
+            className="dh-input min-w-0 !text-sm"
+          />
+          <button
+            type="button"
+            onClick={() => copy(url)}
+            aria-label={`Copy the registration link of ${t.name}`}
+            className="dh-btn-primary shrink-0"
+          >
+            {copied ? <Check size={18} /> : <Copy size={18} />} {copied ? 'Copied' : 'Copy link'}
+          </button>
+        </span>
+      </label>
+      <p className="mt-1.5 text-[13px] leading-[18px] text-muted">
+        Paste it in a Facebook post. It opens this tournament's registration form.
+      </p>
+    </div>
   )
 }
 

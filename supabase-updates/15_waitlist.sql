@@ -11,7 +11,7 @@ alter table public.teams add constraint teams_payment_status_check
   check (payment_status in ('PENDING', 'APPROVED', 'REJECTED', 'WAITLISTED', 'OFFERED'));
 alter table public.teams drop constraint if exists teams_payment_given;
 alter table public.teams add constraint teams_payment_given check (payment_status in ('WAITLISTED', 'OFFERED')
-  or (payment_method is not null and payment_ref_no is not null));
+  or payment_method = 'Cash' or (payment_method is not null and payment_ref_no is not null));
 
 -- Teams that hold a spot. Rejected and waiting teams don't, and neither does an offer that ran out.
 create or replace function public.spots_taken(p_tournament uuid, p_division text, p_except uuid default null)

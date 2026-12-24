@@ -88,8 +88,13 @@ export default function RegisterPage() {
   const uploaded = useRef(null)
   const [spots, setSpots] = useState([]) // empty until 15_waitlist.sql has been run
 
-  const tournament = available.find(t => t.id === form.tournamentId) || available[0]
+  // A shared link to an event that has closed must not open a different event's form.
+  const closed = tournaments.find(t => t.id === form.tournamentId && !isAccepting(t))
+  const tournament = closed
+    ? undefined
+    : available.find(t => t.id === form.tournamentId) || available[0]
   const shuffle = tournament && !hasTeams(tournament)
+  const cash = form.method === 'Cash'
   const division = tournament?.divisions.includes(form.division)
     ? form.division
     : tournament?.divisions[0]
@@ -122,9 +127,9 @@ export default function RegisterPage() {
     if (step === 3 && !agreed && waitlist)
       return 'Tick the box to agree to the terms and privacy notice.'
     if (step === 3 && !waitlist) {
-      if (form.reference.replace(/\s/g, '').length < 4)
+      if (!cash && form.reference.replace(/\s/g, '').length < 4)
         return 'Enter the reference number from your receipt.'
-      if (!file) return 'Add a screenshot of your payment.'
+      if (!cash && !file) return 'Add a screenshot of your payment.'
       if (!agreed) return 'Tick the box to agree to the terms and privacy notice.'
     }
     return ''
@@ -146,7 +151,7 @@ export default function RegisterPage() {
     setSubmitting(true)
     try {
       // Keep the upload if the next step fails, so a retry doesn't send the file twice.
-      if (!waitlist && uploaded.current?.file !== file) {
+      if (!waitlist && !cash && uploaded.current?.file !== file) {
         uploaded.current = { file, path: await uploadScreenshot(file) }
       }
       const { data: code, error } = await supabase.rpc(
@@ -159,8 +164,8 @@ export default function RegisterPage() {
           p_contact_number: form.contact,
           ...(!waitlist && {
             p_payment_method: form.method,
-            p_payment_ref_no: form.reference,
-            p_screenshot_path: uploaded.current.path
+            p_payment_ref_no: cash ? null : form.reference,
+            p_screenshot_path: cash ? null : uploaded.current.path
           }),
           p_players: players.map(p => ({
             player_name: p.player_name,
@@ -184,7 +189,9 @@ export default function RegisterPage() {
         status: waitlist ? 'WAITLISTED' : 'PENDING',
         note: waitlist
           ? "Don't pay yet. If a spot opens, the organizers will call or text your captain, and you can pay from the My Team page."
-          : 'Your roster and receipt have been submitted. Your spot is confirmed once the organizer approves your payment.',
+          : cash
+            ? `Bring ${peso(tournament.registration_fee)} in cash and show this code to the organizers. Your spot is confirmed once they receive your payment.`
+            : 'Your roster and receipt have been submitted. Your spot is confirmed once the organizer approves your payment.',
         next: { to: '/team', label: 'Open team page' }
       })
       window.scrollTo(0, 0)
@@ -211,6 +218,29 @@ export default function RegisterPage() {
           <ErrorNote>{loadError}</ErrorNote>
         ) : loading ? (
           <SkeletonForm />
+        ) : closed ? (
+          <EmptyState>
+            <p>
+              Registration for <b>{closed.name}</b> is closed.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+              <Link
+                to={`/${hasTeams(closed) ? 'brackets' : 'shuffle'}?tournament=${closed.id}`}
+                className="dh-btn-primary"
+              >
+                {hasTeams(closed) ? 'View brackets' : 'View the game'}
+              </Link>
+              {available.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => set({ tournamentId: '' })}
+                  className="dh-btn-outline"
+                >
+                  See open tournaments
+                </button>
+              )}
+            </div>
+          </EmptyState>
         ) : (
           <EmptyState>Registration is closed right now. Check back soon.</EmptyState>
         )
@@ -493,7 +523,7 @@ function PaymentStep({ agreed, setAgreed, ...fields }) {
   return (
     <>
       <StepTitle title="Payment">
-        Choose a wallet, then add your reference number and payment screenshot.
+        Pay with a wallet and upload the receipt, or pay in cash in person.
       </StepTitle>
       <PaymentFields {...fields} />
       <Agreement agreed={agreed} setAgreed={setAgreed} />
