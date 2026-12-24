@@ -69,6 +69,12 @@ beforeEach(async () => {
   await ctx.db.query("update public.tournaments set status = 'OPEN', date = current_date + 30")
 })
 
+test('teams cannot register or wait after the event when no deadline is set', async () => {
+  await ctx.db.query('update public.tournaments set date = current_date - 2')
+  await assert.rejects(register('Late'), /closed/)
+  await assert.rejects(wait('Late'), /free spot|closed/)
+})
+
 test('a full division takes no more teams, only a waitlist without payment', async () => {
   await assert.rejects(wait('Early'), /free spot/)
   await register('One')

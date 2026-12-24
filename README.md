@@ -106,6 +106,11 @@ you wait for the money. Press **Cash received** in **Pending Payments** once you
 While a tournament takes registrations, its card in **Tournaments** has a **Copy link** button. Paste the link in a Facebook post
 to open that tournament's form. Copy it from the live site, because the link uses the address you are on.
 
+## Registration deadline
+
+Registration closes at the end of the **Registration closes** date, Philippine time, or after the tournament's date when none
+is set. Visitors then see the tournament as CLOSED. Run `23_registration_deadline.sql` so the database enforces it too.
+
 ## Forfeits
 
 Run `16_forfeits.sql`. **Forfeit** on a match sends the opponent through without a made-up score. **Withdraw team** in

@@ -5,11 +5,14 @@ import { supabase } from '../../lib/supabaseClient.js'
 import { useCopy } from '../../lib/useCopy.js'
 import {
   divisionLabel,
+  formatDate,
   formatWhen,
   hasTeams,
   isAccepting,
+  lastDayToRegister,
   peso,
   playerLimit,
+  shownStatus,
   typeLabel
 } from '../../utils/format.js'
 import { scoringText } from '../../utils/scoring.js'
@@ -74,6 +77,13 @@ export default function TournamentsTab({ tournaments, loading, reload, onEdit })
                     ))}
                   </select>
                 </div>
+                {t.status === 'OPEN' && shownStatus(t) === 'CLOSED' && (
+                  <p className="rounded-[9px] bg-[#FFF8D8] px-3.5 py-3 text-sm leading-[21px] text-[#635113]">
+                    <b>Registration is closed.</b> The last day was{' '}
+                    {formatDate(lastDayToRegister(t))}, so visitors see CLOSED. To reopen it, edit
+                    the closing date.
+                  </p>
+                )}
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm leading-5 font-medium">
                   {[
                     ['Type', typeLabel(t)],

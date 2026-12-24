@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { currentShuffle, isAcceptingPlayers, isAcceptingTeams } from '../src/utils/format.js'
+import {
+  currentShuffle,
+  isAcceptingPlayers,
+  isAcceptingTeams,
+  manilaToday,
+  shownStatus
+} from '../src/utils/format.js'
 import { moneyCsv, moneyTotals, playerAsTeam, refundable } from '../src/utils/money.js'
 import { placeInDraw } from '../src/utils/shuffleTeam.js'
 
@@ -21,6 +27,15 @@ test('shuffle games take players, never teams', () => {
   assert.equal(isAcceptingTeams(game), false)
   assert.equal(isAcceptingPlayers({ ...game, registration_closes: '2020-01-01' }), false)
   assert.equal(isAcceptingPlayers({ ...game, type: 'ODL' }), false)
+})
+
+test('registration closes after its last day, or after the event without one', () => {
+  const shown = t => shownStatus({ ...game, ...t })
+  assert.equal(shown({ date: manilaToday() }), 'OPEN')
+  assert.equal(shown({ date: '2020-01-01' }), 'CLOSED')
+  assert.equal(shown({ date: '2999-01-01', registration_closes: '2020-01-01' }), 'CLOSED')
+  assert.equal(shown({ date: '2020-01-01', status: 'ONGOING' }), 'ONGOING')
+  assert.equal(shown({}), 'OPEN')
 })
 
 test('the game being played comes before one that is open', () => {

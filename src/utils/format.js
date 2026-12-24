@@ -84,8 +84,14 @@ export const manilaInput = d =>
 
 export const manilaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' })
 
+/** The last day to register. Same rule as 23_registration_deadline.sql: the tournament's date when none is set. */
+export const lastDayToRegister = t => t.registration_closes || t.date
+
 export const isAccepting = t =>
-  t.status === 'OPEN' && (!t.registration_closes || t.registration_closes >= manilaToday())
+  t.status === 'OPEN' && (!lastDayToRegister(t) || lastDayToRegister(t) >= manilaToday())
+
+/** An OPEN tournament reads CLOSED once its last day to register is over. */
+export const shownStatus = t => (t.status === 'OPEN' && !isAccepting(t) ? 'CLOSED' : t.status)
 export const isAcceptingTeams = t => hasTeams(t) && isAccepting(t)
 export const isAcceptingPlayers = t => !hasTeams(t) && isAccepting(t)
 

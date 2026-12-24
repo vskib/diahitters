@@ -10,6 +10,7 @@ const event = {
   start_time: '08:00:00',
   venue: 'City Gym',
   divisions: ['Mens', 'Mixed'],
+  registration_closes: '2999-01-01',
   status: 'OPEN'
 }
 let requests

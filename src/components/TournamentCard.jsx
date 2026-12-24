@@ -6,6 +6,7 @@ import {
   hasTeams,
   isAccepting,
   peso,
+  shownStatus,
   typeLabel
 } from '../utils/format.js'
 import DivisionPhoto from './DivisionPhoto.jsx'
@@ -26,7 +27,7 @@ export default function TournamentCard({ tournament: t }) {
       )}
       <div className="flex items-start justify-between gap-3">
         <h3 className="dh-heading min-w-0 break-words text-[23px]">{t.name}</h3>
-        <StatusBadge status={t.status} />
+        <StatusBadge status={shownStatus(t)} />
       </div>
       <div className="mt-4 space-y-2 text-sm leading-[22px] text-muted">
         <p className="flex items-center gap-2">

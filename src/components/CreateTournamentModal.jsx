@@ -153,6 +153,9 @@ export default function CreateTournamentModal({ tournament, onClose, onSaved }) 
         <label className="block sm:col-span-3">
           <span className="dh-label">Registration closes (optional)</span>
           <input {...field('registration_closes', { type: 'date' })} />
+          <span className="mt-1.5 block text-[13px] leading-[18px] text-muted">
+            The last day to register. If empty, it closes after the date of the game.
+          </span>
         </label>
         <label className="block sm:col-span-6">
           <span className="dh-label">Venue</span>
