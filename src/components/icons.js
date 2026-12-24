@@ -77,6 +77,7 @@ export {
   IoReceiptOutline as Hash,
   IoRefreshOutline as RefreshCw,
   IoRefreshOutline as RotateCcw,
+  IoQrCodeOutline as QrCode,
   IoRemoveOutline as Minus,
   IoRibbonOutline as Award,
   IoSaveOutline as Save,

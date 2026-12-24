@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Undo2 } from './icons.js'
 import { plainError } from '../lib/errors.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
+import { useWakeLock } from '../lib/useWakeLock.js'
 import { matchCode } from '../utils/bracket.js'
 import { divisionLabel } from '../utils/format.js'
 import { STATS } from '../utils/stats.js'
@@ -16,6 +17,7 @@ export default function StatSheet({ match: m, onClose }) {
   const [pending, setPending] = useState([])
   const queue = useRef(Promise.resolve())
   const waiting = useRef(0)
+  useWakeLock(m.status === 'LIVE')
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('stat_sheet', { p_match: m.id })

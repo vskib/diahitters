@@ -75,7 +75,7 @@ Run `11_payment_fix.sql` so a rejected team can send a new reference number and 
 It asks for the captain's contact number, because tracking codes are short enough to guess.
 
 The QR code on a ticket opens the team's status page. When a signed-in organizer scans it, that page also shows
-**Check in this team**. The code holds the address the team registered on, so it only works from phones once the
+**Check in this team**. **Scan tickets** in the Teams and Shuffle Game tabs checks in one ticket after another. The code holds the address the team registered on, so it only works from phones once the
 site is online.
 
 ## My Team
@@ -91,6 +91,10 @@ Run `13_sets.sql`, then `14_scorekeepers.sql`.
 - `/score` is a full-screen scoreboard: tap a team's half to add a point.
 - In the dashboard, **Scorekeepers** adds people by email. Create their account first in Supabase, under
   Authentication > Users. They can score matches and nothing else.
+
+Run `24_offline_scoring.sql` for scoring on weak Wi-Fi. Points are kept on the phone and sent once the signal is back, and
+one that is sent twice counts once. Starting a match and ending a set or match still need a connection, and so does opening
+the page. The screen stays on while a match is being scored.
 
 ## Waitlist
 

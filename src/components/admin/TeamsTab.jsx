@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle, ChevronDown, Flag, Phone, Printer, Search, Undo2 } from '../icons.js'
+import { CheckCircle, ChevronDown, Flag, Phone, Printer, QrCode, Search, Undo2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { pop } from '../../lib/pop.js'
 import { isMissingFunction, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
@@ -8,6 +8,7 @@ import { useMatches } from '../../lib/useMatches.js'
 import { divisionLabel, formatDate, formatDateTime, manilaToday } from '../../utils/format.js'
 import { DrawnCheck, Leaving, SwapBlocks } from '../Motion.jsx'
 import { SkeletonCards } from '../Skeleton.jsx'
+import TicketScanner from '../TicketScanner.jsx'
 import { EmptyState, ErrorNote, IconInput, StatusBadge } from '../ui.jsx'
 import { PrintPage, ScoreSheets, TeamSheets } from './PrintSheets.jsx'
 
@@ -29,6 +30,7 @@ export default function TeamsTab({ tournaments, loading: loadingTournaments }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState('')
   const [printing, setPrinting] = useState('')
+  const [scanning, setScanning] = useState(false)
   const tournament = tournaments.find(t => t.id === picked) || defaultTournament(tournaments)
   const {
     matches,
@@ -62,6 +64,7 @@ export default function TeamsTab({ tournaments, loading: loadingTournaments }) {
     await load()
     setSaving('')
     if (error) setError(plainError(error))
+    return plainError(error)
   }
 
   const setWithdrawn = async (team, withdrawn) => {
@@ -107,6 +110,21 @@ export default function TeamsTab({ tournaments, loading: loadingTournaments }) {
         )
   const needsSetup = teams.length > 0 && !('arrived_at' in teams[0])
   const toPlay = matches.filter(m => m.status !== 'FINISHED')
+  const scanned = async code => {
+    if (code.startsWith('SG-'))
+      return { title: 'This is a shuffle game ticket.', detail: 'Scan it in the Shuffle Game tab.' }
+    const team = teams.find(t => t.tracking_code === code)
+    if (!team) return { title: `No team has the code ${code}.` }
+    const title = `${team.team_name}:`
+    if (team.tournament_id !== tournament.id)
+      return { title, detail: 'this ticket is for a different tournament.' }
+    if (team.payment_status !== 'APPROVED') return { title, detail: NOT_IN[team.payment_status] }
+    if (team.withdrawn_at) return { title, detail: 'this team has withdrawn.' }
+    if (team.arrived_at)
+      return { title, detail: `already arrived ${formatDateTime(team.arrived_at)}.` }
+    const problem = await setArrived(team, true)
+    return problem ? { title, detail: problem } : { ok: true, title, detail: 'checked in.' }
+  }
   const stopPrinting = () => setPrinting('')
 
   return (
@@ -157,6 +175,14 @@ export default function TeamsTab({ tournaments, loading: loadingTournaments }) {
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
+            disabled={needsSetup || !here.length}
+            onClick={() => setScanning(true)}
+            className="dh-btn-primary dh-btn-sm"
+          >
+            <QrCode size={17} /> Scan tickets
+          </button>
+          <button
+            type="button"
             disabled={!here.length}
             onClick={() => setPrinting('teams')}
             className="dh-btn-outline dh-btn-sm"
@@ -202,6 +228,13 @@ export default function TeamsTab({ tournaments, loading: loadingTournaments }) {
         </EmptyState>
       )}
 
+      {scanning && (
+        <TicketScanner
+          hint={`Point the camera at a team's ticket. They are marked as arrived for ${tournament.name}.`}
+          onCode={scanned}
+          onClose={() => setScanning(false)}
+        />
+      )}
       {printing && (
         <PrintPage key={printing} onDone={stopPrinting}>
           {printing === 'teams' ? (

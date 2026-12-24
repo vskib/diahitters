@@ -58,6 +58,6 @@ const Developer = () => (
     rel="noreferrer"
     className="inline-flex items-center min-h-[32px] sm:min-h-[44px] font-semibold hover:text-royal hover:underline"
   >
-    Kib
+    Yurei
   </a>
 )

@@ -17,10 +17,12 @@ import { useMatches } from '../lib/useMatches.js'
 import { useMyTeams } from '../lib/myTeams.js'
 import { useTournaments } from '../lib/useTournaments.js'
 import { matchCode, waitingFor } from '../utils/bracket.js'
-import { divisionLabel, formatDateTime, formatWhen } from '../utils/format.js'
+import { divisionLabel, formatDateTime, formatWhen, manilaToday } from '../utils/format.js'
 import { opponentSlot, startsIn, teamRoad } from '../utils/road.js'
 import { mainScore, scoreText, setsText } from '../utils/scoring.js'
 import { SkeletonCards } from '../components/Skeleton.jsx'
+import { dayEvent, matchEvent } from '../utils/calendar.js'
+import AddToCalendar from '../components/AddToCalendar.jsx'
 import TeamStatusNote from '../components/TeamStatusNote.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import {
@@ -191,6 +193,20 @@ function Team({ team, isAdmin, reload }) {
   const matches = all.filter(m => m.division === team.division)
   const approved = team.payment_status === 'APPROVED'
   const road = teamRoad(matches, team.team_id)
+  const upcoming = [road.next, ...road.later].filter(
+    m => m?.status === 'SCHEDULED' && m.scheduled_at
+  )
+  const events = upcoming.length
+    ? upcoming.map(m =>
+        matchEvent(m, {
+          team: team.team_name,
+          opponent: sideName(m, opponentSlot(m, team.team_id), matches),
+          tournament
+        })
+      )
+    : tournament && !matches.length && (tournament.end_date || tournament.date) >= manilaToday()
+      ? [dayEvent(tournament)]
+      : []
   const hasTicket = approved || team.payment_status === 'PENDING'
 
   return (
@@ -249,6 +265,9 @@ function Team({ team, isAdmin, reload }) {
             <EmptyState>
               <NoMatch road={road} matches={matches} />
             </EmptyState>
+          )}
+          {!loading && events.length > 0 && (
+            <AddToCalendar events={events} className="dh-card p-[18px] sm:p-6" />
           )}
           {(road.later.length > 0 || road.path.length > 0) && (
             <section className="dh-card">

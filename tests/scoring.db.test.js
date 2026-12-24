@@ -186,3 +186,51 @@ test('adding an unknown email or an admin explains why not', async () => {
   )
   await assert.rejects(call('admin', "add_scorekeeper('admin@example.com')"), /already keep score/)
 })
+
+const point = (id, { who = 'admin', slot = 'A', delta = 1, set = 0, of = match } = {}) =>
+  call(who, 'save_point($1, $2, $3, $4, $5)', id, of, slot, delta, set)
+const id = n => `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`
+const score = async () => {
+  const m = await load()
+  return [m.score_a, m.score_b]
+}
+
+test('a point sent twice counts once', async () => {
+  await point(id(1))
+  await point(id(1))
+  await point(id(2), { slot: 'B' })
+  await point(id(3))
+  await point(id(4), { delta: -1 })
+  assert.deepEqual(await score(), [1, 1])
+})
+
+test('a late point never lands in the next set, but a repeat of a saved one is fine', async () => {
+  await ctx.db.query("update public.matches set status = 'SCHEDULED'")
+  await format(3)
+  await call('admin', 'start_match($1, true)', match)
+  await point(id(1))
+  await call('admin', 'finish_match($1)', match)
+  await point(id(1))
+  assert.deepEqual(await score(), [0, 0])
+  await assert.rejects(point(id(2)), /set has already ended/)
+  // A refused point isn't remembered, so it can still be saved for the right set.
+  await point(id(2), { set: 1 })
+  assert.deepEqual(await score(), [1, 0])
+})
+
+test('points are refused once a match is over, won or removed', async () => {
+  await ctx.db.query('update public.matches set score_a = 25, score_b = 3 where id = $1', [match])
+  await assert.rejects(point(id(1)), /already won/)
+  await call('admin', 'finish_match($1)', match)
+  await assert.rejects(point(id(1)), /no longer being played/)
+  await assert.rejects(point(id(1), { of: id(99) }), /was removed/)
+})
+
+test('only people who keep score can save points, and nobody can read the list', async () => {
+  await ctx.db.query('insert into public.scorekeepers (user_id) values ($1)', [KEEPER])
+  await point(id(1), { who: 'keeper' })
+  await assert.rejects(point(id(2), { who: 'member' }), /Only organizers and scorekeepers/)
+  await assert.rejects(point(id(2), { who: 'anon' }), /permission denied/)
+  await assert.rejects(ctx.as('admin', 'select * from public.saved_points'), /permission denied/)
+  assert.deepEqual(await score(), [1, 0])
+})

@@ -23,6 +23,7 @@ export function useMatches(tournamentId, client = publicClient) {
       loadedFor: tournamentId,
       error: plainError(error)
     }))
+    return !error
   }, [tournamentId, client])
 
   useEffect(() => {

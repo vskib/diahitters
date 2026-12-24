@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { scoreQueue } from './lib/useScoreQueue.js'
 import { isConfigured, isMissingFunction, supabase } from './lib/supabaseClient.js'
 import AnnouncementBanner from './components/AnnouncementBanner.jsx'
 import AdminNavbar from './components/AdminNavbar.jsx'
@@ -66,6 +67,11 @@ export default function App() {
       current = false
     }
   }, [userId])
+
+  // Points left on this phone from a match with no signal.
+  useEffect(() => {
+    if (admin.role) scoreQueue.flush()
+  }, [admin.role])
 
   const isAdmin = admin.role === 'admin'
   let adminPage

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -15,7 +15,10 @@ import { plainError } from '../lib/errors.js'
 import { pop } from '../lib/pop.js'
 import { isMissingFunction, setupStep, supabase } from '../lib/supabaseClient.js'
 import { useMatches } from '../lib/useMatches.js'
+import { scoreQueue, useScoreQueue } from '../lib/useScoreQueue.js'
 import { useTournaments } from '../lib/useTournaments.js'
+import { useWakeLock } from '../lib/useWakeLock.js'
+import { uuid } from '../lib/uuid.js'
 import { matchCode } from '../utils/bracket.js'
 import { divisionLabel, formatDateTime, hasTeams } from '../utils/format.js'
 import {
@@ -47,6 +50,9 @@ export default function ScorePage() {
   const { matches, loading, error: matchError, reload } = useMatches(tournament?.id)
   const match = matches.find(m => m.id === params.get('match'))
   const open = id => setParams({ tournament: tournament.id, ...(id && { match: id }) })
+
+  const { points } = useScoreQueue()
+  const unsent = m => points.filter(p => p.match === m.id).length
 
   const start = async m => {
     const { error } = await supabase.rpc('start_match', { p_match: m.id, p_live: true })
@@ -122,6 +128,11 @@ export default function ScorePage() {
                               : scoreText(m)}
                             {m.by_forfeit && scoreText(m) !== 'Forfeit' && ' · Won by forfeit'}
                           </p>
+                          {unsent(m) > 0 && (
+                            <p className="text-[13px] leading-[19px] font-semibold text-royal">
+                              {countPoints(unsent(m))} on this phone not sent yet
+                            </p>
+                          )}
                         </div>
                         {m.status === 'SCHEDULED' ? (
                           <div className="flex gap-2.5 w-full sm:w-auto">
@@ -201,49 +212,83 @@ export default function ScorePage() {
   )
 }
 
+const countPoints = n => `${n} ${n === 1 ? 'point' : 'points'}`
+
 function TapScore({ match: m, tournament, reload, onClose }) {
   const [error, setError] = useState('')
   const [swapped, setSwapped] = useState(false)
   const [taps, setTaps] = useState([])
   // Taps show at once. The database's score takes over again when every tap has been saved.
-  const [local, setLocal] = useState(null)
-  const latest = useRef(null)
-  const sending = useRef(0)
+  const { points, problems, waiting } = useScoreQueue()
+  const unsent = points.filter(p => p.match === m.id)
+  const problem = problems[m.id]?.message
+  const [local, setLocal] = useState(() => unsent.at(-1)?.score || null)
+  const latest = useRef(local)
+  useWakeLock(m.status === 'LIVE')
   const [a, b] = local || [m.score_a, m.score_b]
   const show = score => {
     latest.current = score
     setLocal(score)
   }
 
-  const send = async (name, args, done) => {
-    sending.current++
-    const { error } = await supabase.rpc(name, { p_match: m.id, ...args })
-    setError(error ? message(error) : '')
-    if (error) setTaps([])
-    else if (done) pop(...done)
-    sending.current--
-    if (!sending.current) {
-      await reload()
-      if (!sending.current) show(null)
+  const saved = Boolean(local) && !unsent.length
+  useEffect(() => {
+    if (!saved) return
+    let current = true
+    let timer
+    const check = async () => {
+      const ok = await reload()
+      if (!current) return
+      // Without an answer, the score on screen is still the right one.
+      if (ok) show(null)
+      else timer = setTimeout(check, 3000)
     }
+    check()
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [saved, local, reload])
+
+  const [busy, setBusy] = useState(false)
+  const send = async (name, done) => {
+    setBusy(true)
+    const { error } = await supabase.rpc(name, { p_match: m.id })
+    setError(error ? message(error) : '')
+    if (!error && done) pop(...done)
+    await reload()
+    setBusy(false)
   }
   const change = (slot, delta) => {
     const [x, y] = latest.current || [m.score_a, m.score_b]
     if (delta > 0 && isWon(x, y, tournament, m)) return
     if (delta < 0 && !(slot === 'A' ? x : y)) return
-    show(slot === 'A' ? [x + delta, y] : [x, y + delta])
-    send('bump_score', { p_slot: slot, p_delta: delta })
+    const score = slot === 'A' ? [x + delta, y] : [x, y + delta]
+    show(score)
+    scoreQueue.add({ id: uuid(), match: m.id, slot, delta, set: m.set_scores?.length || 0, score })
     return true
   }
   const tap = slot => {
     if (change(slot, 1)) setTaps(t => [...t, slot])
   }
-  const canUndoSet = !a && !b && m.set_scores?.length > 0
+  const canUndoSet = !local && !busy && !a && !b && m.set_scores?.length > 0
   const undo = () => {
     if (taps.length) {
       change(taps.at(-1), -1)
       setTaps(taps.slice(0, -1))
-    } else send('undo_set', {}, ['undo', 'Set undone'])
+    } else send('undo_set', ['undo', 'Set undone'])
+  }
+
+  const offline = waiting && unsent.length > 0
+  const discard = () => {
+    if (
+      !window.confirm(
+        `Discard ${countPoints(unsent.length)}? The score goes back to the last saved one.`
+      )
+    )
+      return
+    setTaps([])
+    scoreQueue.discard(m.id)
   }
 
   const best3 = tournament.best_of === 3
@@ -259,7 +304,7 @@ function TapScore({ match: m, tournament, reload, onClose }) {
     )
       return
     setTaps([])
-    send('finish_match', {}, endPop(m, tournament, a, b))
+    send('finish_match', endPop(m, tournament, a, b))
   }
 
   const finished = m.status === 'FINISHED'
@@ -300,11 +345,20 @@ function TapScore({ match: m, tournament, reload, onClose }) {
           <h1 className="truncate text-[17px] leading-6 font-bold">
             Court {m.court_number || 'TBA'} · {divisionLabel(m.division)} {matchCode(m)}
           </h1>
-          <p className="truncate text-[13px] leading-[18px] text-slate-300">
-            {best3 && !finished ? `Set ${setNumber}. ` : ''}
-            {(finished ? resultText(m) : setsText(m)) ||
-              scoringText(tournament) ||
-              'No point limit'}
+          <p
+            role="status"
+            className={`truncate text-[13px] leading-[18px] ${offline ? 'font-semibold text-gold' : 'text-slate-300'}`}
+          >
+            {offline ? (
+              `No signal. ${countPoints(unsent.length)} kept on this phone.`
+            ) : (
+              <>
+                {best3 && !finished ? `Set ${setNumber}. ` : ''}
+                {(finished ? resultText(m) : setsText(m)) ||
+                  scoringText(tournament) ||
+                  'No point limit'}
+              </>
+            )}
           </p>
         </div>
         <StatusBadge status={m.status} />
@@ -312,6 +366,23 @@ function TapScore({ match: m, tournament, reload, onClose }) {
       {error && (
         <div className="px-3 pb-2.5">
           <ErrorNote>{error}</ErrorNote>
+        </div>
+      )}
+      {problem && (
+        <div className="flex flex-wrap items-center gap-2.5 px-3 pb-2.5">
+          <div className="w-full sm:flex-1">
+            <ErrorNote>{`${problem} ${countPoints(unsent.length)} not saved.`}</ErrorNote>
+          </div>
+          <button
+            type="button"
+            onClick={() => scoreQueue.retry(m.id)}
+            className={`${FOOT} flex-1 sm:flex-none`}
+          >
+            Try again
+          </button>
+          <button type="button" onClick={discard} className={`${FOOT} flex-1 sm:flex-none`}>
+            Discard
+          </button>
         </div>
       )}
 
@@ -384,7 +455,7 @@ function TapScore({ match: m, tournament, reload, onClose }) {
             </button>
             <button
               type="button"
-              disabled={a === b || Boolean(local)}
+              disabled={a === b || Boolean(local) || busy}
               onClick={end}
               className={won ? 'dh-btn-gold' : FOOT}
             >

@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Clock, CreditCard, Ticket } from './icons.js'
-import { formatDateTime, peso } from '../utils/format.js'
+import { formatDateTime, manilaToday, peso } from '../utils/format.js'
+import { useTournaments } from '../lib/useTournaments.js'
+import { dayEvent } from '../utils/calendar.js'
+import AddToCalendar from './AddToCalendar.jsx'
 import MyShuffleTeam from './MyShuffleTeam.jsx'
 import TicketModal from './TicketModal.jsx'
 import { StatusBadge } from './ui.jsx'
 
 export default function ShuffleStatus({ player: p, isAdmin }) {
   const [showTicket, setShowTicket] = useState(false)
+  const { tournaments } = useTournaments()
+  const game = tournaments.find(t => t.id === p.tournament_id)
   const pending = p.payment_status === 'PENDING'
   const rejected = p.payment_status === 'REJECTED'
   const note = rejected
@@ -74,6 +79,9 @@ export default function ShuffleStatus({ player: p, isAdmin }) {
           </button>
         )}
       </div>
+      {p.payment_status === 'APPROVED' && game?.date >= manilaToday() && (
+        <AddToCalendar events={[dayEvent(game)]} className="border-t border-line pt-4 sm:pt-5" />
+      )}
       {showTicket && (
         <TicketModal team={p.player_name} code={p.code} onClose={() => setShowTicket(false)} />
       )}
