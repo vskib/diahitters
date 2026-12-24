@@ -118,7 +118,7 @@ PVL clubs with invented results, credited on `/credits` (`TEAM_CREDITS` in `src/
 
 Run `17_money.sql`. **Money Report** adds up fees, refunds and expenses, and downloads as a CSV file for Excel. A team's fee is
 saved when you approve it. Teams approved before you run the file count at their tournament's current fee.
-Shuffle Game fees aren't included.
+Shuffle Game fees and refunds are counted per player once you run `20_shuffle_registration.sql`.
 
 ## Team history
 
@@ -145,11 +145,15 @@ similar apps an event's name, date and venue. They use `public/images/share.png`
 
 ## Shuffle Game
 
-Players check in on the public page. Admins mark attendance, draw teams and save scores in the dashboard's
-Shuffle Game tab. Run `2_shuffle_draw.sql` so players can see the teams and only
-admins can change attendance. `5_tournament_type.sql`,
-`6_optional_skill.sql` and `7_shuffle_checkin.sql` make the skill tier optional and open check-in only while a
-Shuffle Game tournament is OPEN.
+Create a tournament with the type Shuffle Game and a fee per player. While it is OPEN, players register and pay one by
+one on the Register page, with a wallet receipt or cash in person. Approve them in **Pending Payments**, where **Cash
+received** confirms cash. Approving puts the player in that game's pool. A free game needs no approval.
+
+In the dashboard's **Shuffle Game** tab, mark who is present, draw teams and save scores. **Add a player** is for people who
+turn up without registering; tick **Paid in cash** to count their fee.
+
+Run `2_shuffle_draw.sql`, `5_tournament_type.sql`, `6_optional_skill.sql`, `7_shuffle_checkin.sql` and
+`20_shuffle_registration.sql`, in that order.
 
 ## Who can do what
 
@@ -165,7 +169,7 @@ Shuffle Game tournament is OPEN.
 | Register a team                                     | Through the form                                |                                                                      |
 | Look up a status                                    | With the tracking code                          |                                                                      |
 | Fix a rejected payment                              | With the tracking code and the captain's number |                                                                      |
-| Shuffle check-in                                    | Yes                                             | Yes                                                                  |
+| Register for a shuffle game                         | Through the form                                | Add players directly                                                 |
 | Shuffle attendance, teams, scores, removing players | View                                            | Everything                                                           |
 
 ## Tournament formats

@@ -7,8 +7,7 @@ const LINKS = [
   { to: '/', label: 'Tournaments' },
   { to: '/register', label: 'Register' },
   { to: '/brackets', label: 'Live Brackets' },
-  { to: '/team', label: 'My Team' },
-  { to: '/shuffle', label: 'Shuffle Game' }
+  { to: '/team', label: 'My Team' }
 ]
 const MORE = [
   { to: '/awards', label: 'Awards' },

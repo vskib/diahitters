@@ -6,7 +6,7 @@ import { ChoiceButton, IconInput } from './ui.jsx'
 
 const MAX_FILE = 5 * 1024 * 1024
 
-export default function PaymentFields({ form, set, file, setFile, setError, fee }) {
+export default function PaymentFields({ form, set, file, setFile, setError, fee, cash }) {
   const [preview, setPreview] = useState('')
   const [dragging, setDragging] = useState(false)
   const account = paymentAccounts[form.method]
@@ -27,6 +27,36 @@ export default function PaymentFields({ form, set, file, setFile, setError, fee 
     setFile(picked)
   }
 
+  const methods = (
+    <div role="group" aria-label="Payment method" className="order-1 w-full flex flex-wrap gap-2.5">
+      {[...paymentMethods, ...(cash ? ['Cash'] : [])].map(m => (
+        <ChoiceButton
+          key={m}
+          selected={m === form.method}
+          onClick={() => set({ method: m })}
+          className={`flex-1 sm:flex-none sm:min-w-[106px] !min-h-[44px] !rounded-lg !text-sm !font-bold ${m === form.method ? 'text-royal' : m === 'Maya' ? 'text-[#006344]' : 'text-royal'}`}
+        >
+          {m === 'Cash' ? 'Cash in person' : m}
+        </ChoiceButton>
+      ))}
+    </div>
+  )
+
+  if (form.method === 'Cash') {
+    return (
+      <div className="space-y-3 rounded-xl border border-line bg-paper px-3 py-4 sm:px-5 sm:py-[18px]">
+        {methods}
+        <p className="text-[17px] leading-6 sm:text-[19px] sm:leading-[26px] font-bold">
+          {peso(fee)} in cash
+        </p>
+        <p className="text-sm leading-[21px] text-muted">
+          Hand it to the organizers at the venue. Your spot is confirmed once they receive it. You
+          don't need a reference number or screenshot.
+        </p>
+      </div>
+    )
+  }
+
   return (
     <>
       <div className="flex flex-col sm:flex-row items-center gap-[13px] sm:gap-6 rounded-xl border border-line bg-paper px-3 py-4 sm:px-5 sm:py-[18px]">
@@ -38,18 +68,7 @@ export default function PaymentFields({ form, set, file, setFile, setError, fee 
           />
         )}
         <div className="contents sm:block sm:flex-1 sm:min-w-0 sm:space-y-3">
-          <div role="group" aria-label="Payment method" className="order-1 w-full flex gap-2.5">
-            {paymentMethods.map(m => (
-              <ChoiceButton
-                key={m}
-                selected={m === form.method}
-                onClick={() => set({ method: m })}
-                className={`flex-1 sm:flex-none sm:min-w-[106px] !min-h-[44px] !rounded-lg !text-sm !font-bold ${m === form.method ? 'text-royal' : m === 'Maya' ? 'text-[#006344]' : 'text-royal'}`}
-              >
-                {m}
-              </ChoiceButton>
-            ))}
-          </div>
+          {methods}
           <p className="order-3 text-[17px] leading-6 sm:text-[19px] sm:leading-[26px] font-bold text-center sm:text-left">
             {peso(fee)} to {account.name}
           </p>

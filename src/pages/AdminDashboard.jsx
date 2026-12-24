@@ -104,16 +104,14 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {tab === 'payments' && <PaymentsTab tournaments={tournaments.filter(hasTeams)} />}
+        {tab === 'payments' && <PaymentsTab tournaments={tournaments} />}
         {tab === 'teams' && (
           <TeamsTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
         )}
         {tab === 'bracket' && (
           <BracketTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
         )}
-        {tab === 'money' && (
-          <MoneyTab tournaments={tournaments.filter(hasTeams)} loading={loading} />
-        )}
+        {tab === 'money' && <MoneyTab tournaments={tournaments} loading={loading} />}
         {tab === 'history' && <HistoryTab tournaments={tournaments} loading={loading} />}
         {tab === 'scorekeepers' && <ScorekeepersTab />}
         {tab === 'shuffle' && <ShuffleTab tournaments={tournaments} loadingEvents={loading} />}

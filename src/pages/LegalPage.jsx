@@ -28,8 +28,9 @@ const PAGES = {
             them.
           </p>
           <p>
-            <b>Shuffle game:</b> the name, position and skill tier you enter, whether you are
-            present, and your game results.
+            <b>Shuffle game:</b> the name, contact number, position and skill tier you enter, the
+            payment method, reference number and screenshot (or that you pay in cash), whether you
+            are present, and your game results.
           </p>
           <p>
             <b>Organizers only:</b> the email address used to sign in.
@@ -53,13 +54,14 @@ const PAGES = {
           <p>
             Anyone with your tracking code can see your team name, tournament, division, player
             count and registration status, including the reason if it was rejected, your place on a
-            waitlist, and whether the team has checked in.
+            waitlist, and whether the team has checked in. For a shuffle game, it shows your name,
+            position, game, fee and registration status.
           </p>
           <p>
             Scorekeepers can see the names and jersey numbers of the players in a match, to record
             stats. Apart from that, award winners and stat leaders, only signed-in organizers can
             see rosters. Only organizers can see captain names, contact numbers, reference numbers,
-            refunds and payment screenshots.
+            refunds and payment screenshots, for teams and shuffle players alike.
           </p>
         </>
       ],
@@ -69,7 +71,7 @@ const PAGES = {
       ],
       [
         'Players under 18',
-        'Register a minor, or check one in to a shuffle game, only with the consent of their parent or guardian.'
+        'Register a minor, for a team or a shuffle game, only with the consent of their parent or guardian.'
       ],
       [
         'Your rights',

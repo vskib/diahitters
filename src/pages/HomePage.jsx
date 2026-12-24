@@ -9,7 +9,7 @@ import {
   formatWhen,
   hasTeams,
   isAcceptingTeams,
-  openShuffle
+  isAcceptingPlayers
 } from '../utils/format.js'
 import DivisionPhoto from '../components/DivisionPhoto.jsx'
 import Hero from '../components/Hero.jsx'
@@ -62,7 +62,7 @@ export default function HomePage() {
       {loading ? (
         <HeroSkeleton />
       ) : (
-        <Hero tournament={featured} shuffleOpen={Boolean(openShuffle(tournaments))} />
+        <Hero tournament={featured} shuffle={tournaments.find(isAcceptingPlayers)} />
       )}
       <div className="dh-page !px-[18px] sm:!px-6 pt-[26px] pb-[30px] sm:pt-[38px] sm:pb-12 space-y-10 sm:space-y-12">
         <ErrorNote>{error}</ErrorNote>

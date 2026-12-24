@@ -15,6 +15,8 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
   const [reason, setReason] = useState(team.rejection_reason || '')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const cash = team.payment_method === 'Cash'
+  const wallet = Boolean(team.payment_ref_no)
 
   useEffect(() => {
     if (team.screenshot_url) {
@@ -22,21 +24,24 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
         .then(url => setImage({ url, error: '' }))
         .catch(e => setImage({ url: '', error: e.message }))
     }
+    if (team.shuffle) return
     supabase
       .from('team_players')
       .select('*')
       .eq('team_id', team.id)
       .then(({ data, error }) => (error ? setError(plainError(error)) : setPlayers(data)))
-  }, [team.id, team.screenshot_url])
+  }, [team.id, team.shuffle, team.screenshot_url])
 
   const decide = async (payment_status, rejection_reason) => {
     setError('')
     setSaving(true)
     const { error } = await supabase
-      .from('teams')
+      .from(team.shuffle ? 'shuffle_registrations' : 'teams')
       .update({ payment_status, rejection_reason })
       .eq('id', team.id)
     setSaving(false)
+    if (error?.code === '23505')
+      return setError('Another registration already uses this reference number.')
     if (error) return setError(plainError(error))
     onDecided()
   }
@@ -44,9 +49,14 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
   const rows = [
     ['Tracking code', team.tracking_code],
     ['Division', divisionLabel(team.division)],
-    ['Captain', team.captain_name],
-    ['Contact', team.contact_number],
-    ['Payment method', team.payment_method],
+    ...(team.shuffle
+      ? [
+          ['Position', team.position],
+          ['Skill tier', team.skill_tier || 'None']
+        ]
+      : [['Captain', team.captain_name]]),
+    ['Contact', team.contact_number || 'None'],
+    ['Payment method', cash ? 'Cash in person' : team.payment_method || 'Free'],
     [
       'Amount due',
       <span key="fee" className="font-bold text-royal">
@@ -96,7 +106,7 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
               onClick={() => decide('APPROVED', null)}
               className="dh-btn-green"
             >
-              <Check size={19} /> Approve
+              <Check size={19} /> {cash ? 'Cash received' : 'Approve'}
             </button>
           </>
         )
@@ -127,65 +137,79 @@ export default function ReviewPaymentModal({ team, onClose, onDecided }) {
               </div>
             ))}
           </dl>
-          <div className="pt-2.5 md:pt-[22px] border-t border-slate-200">
-            <p className="dh-label">Reference Number</p>
-            <div className="flex items-center justify-between rounded-[9px] bg-[#EFF6FF] pl-3 sm:pl-3.5 pr-1 min-h-[44px]">
-              <span className="text-base sm:text-[17px] leading-6 font-bold text-navy break-all">
-                {team.payment_ref_no}
-              </span>
-              <button
-                type="button"
-                onClick={() => copy(team.payment_ref_no)}
-                aria-label={copied ? 'Copied' : 'Copy reference number'}
-                title="Copy"
-                className="dh-icon-btn text-royal"
-              >
-                {copied ? <Check size={18} /> : <Copy size={18} />}
-              </button>
+          {cash && team.payment_status === 'PENDING' && (
+            <p className="rounded-[9px] bg-[#FFF8D8] px-3.5 py-3 text-sm leading-[21px] text-[#635113]">
+              <b>Collect {peso(team.tournament?.registration_fee)} in cash first.</b> Then press
+              Cash received to add this player to the game.
+            </p>
+          )}
+          {wallet && (
+            <div className="pt-2.5 md:pt-[22px] border-t border-slate-200">
+              <p className="dh-label">Reference Number</p>
+              <div className="flex items-center justify-between rounded-[9px] bg-[#EFF6FF] pl-3 sm:pl-3.5 pr-1 min-h-[44px]">
+                <span className="text-base sm:text-[17px] leading-6 font-bold text-navy break-all">
+                  {team.payment_ref_no}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copy(team.payment_ref_no)}
+                  aria-label={copied ? 'Copied' : 'Copy reference number'}
+                  title="Copy"
+                  className="dh-icon-btn text-royal"
+                >
+                  {copied ? <Check size={18} /> : <Copy size={18} />}
+                </button>
+              </div>
+            </div>
+          )}
+          {!team.shuffle && (
+            <details className="text-sm">
+              <summary className="cursor-pointer py-2 font-semibold text-royal">
+                Roster ({players.length})
+              </summary>
+              <ul className="mt-1 divide-y divide-rule">
+                {players.map(p => (
+                  <li key={p.id} className="flex justify-between py-2">
+                    <span>
+                      {p.jersey_number != null && <b>#{p.jersey_number} </b>}
+                      {p.player_name}
+                    </span>
+                    <span className="text-slate-600">{p.position}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+        {wallet && (
+          <div className="min-w-0">
+            <p className="dh-label">Payment screenshot</p>
+            <div className="grid place-items-center min-h-[200px] md:min-h-[320px] rounded-xl border border-slate-200 bg-paper p-2 sm:p-3.5 text-sm text-muted">
+              {image.url ? (
+                <a href={image.url} target="_blank" rel="noreferrer" title="Open full size">
+                  <img
+                    src={image.url}
+                    alt={`Payment receipt from ${team.team_name}`}
+                    className="max-h-[60vh] rounded-lg"
+                  />
+                </a>
+              ) : (
+                image.error ||
+                (team.screenshot_url ? (
+                  <Skeleton className="w-full h-[200px] md:h-[300px]" />
+                ) : (
+                  'No screenshot was uploaded.'
+                ))
+              )}
             </div>
           </div>
-          <details className="text-sm">
-            <summary className="cursor-pointer py-2 font-semibold text-royal">
-              Roster ({players.length})
-            </summary>
-            <ul className="mt-1 divide-y divide-rule">
-              {players.map(p => (
-                <li key={p.id} className="flex justify-between py-2">
-                  <span>
-                    {p.jersey_number != null && <b>#{p.jersey_number} </b>}
-                    {p.player_name}
-                  </span>
-                  <span className="text-slate-600">{p.position}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-        <div className="min-w-0">
-          <p className="dh-label">Payment screenshot</p>
-          <div className="grid place-items-center min-h-[200px] md:min-h-[320px] rounded-xl border border-slate-200 bg-paper p-2 sm:p-3.5 text-sm text-muted">
-            {image.url ? (
-              <a href={image.url} target="_blank" rel="noreferrer" title="Open full size">
-                <img
-                  src={image.url}
-                  alt={`Payment receipt from ${team.team_name}`}
-                  className="max-h-[60vh] rounded-lg"
-                />
-              </a>
-            ) : (
-              image.error ||
-              (team.screenshot_url ? (
-                <Skeleton className="w-full h-[200px] md:h-[300px]" />
-              ) : (
-                'No screenshot was uploaded.'
-              ))
-            )}
-          </div>
-        </div>
+        )}
       </div>
       {rejecting && (
         <label className="block mt-6">
-          <span className="dh-label">Reason for rejecting (the captain will see this)</span>
+          <span className="dh-label">
+            Reason for rejecting (the {team.shuffle ? 'player' : 'captain'} will see this)
+          </span>
           <textarea
             autoFocus
             rows={3}

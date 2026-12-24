@@ -57,3 +57,13 @@ test('other links, bad ids and a database that is down get the general preview',
   }
   assert.match(await preview({ tournament: id }), /Diamond Hitters \| Volleyball/)
 })
+
+test('a shuffle game link shows its type instead of divisions', async () => {
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => [{ ...event, type: 'SHUFFLE' }]
+  })
+  const html = await preview({ path: 'register', tournament: id })
+  assert.match(html, /City Gym · Shuffle Game · Registration is open/)
+  assert.doesNotMatch(html, /Mixed/)
+})

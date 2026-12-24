@@ -1,4 +1,12 @@
-import { divisionLabel } from './format.js'
+import { divisionLabel, hasTeams } from './format.js'
+
+/** A shuffle player's registration in the shape of a team's, so payments and reports treat both alike. */
+export const playerAsTeam = r => ({
+  ...r,
+  shuffle: true,
+  team_name: r.player_name,
+  division: 'Shuffle Game'
+})
 
 /** What a team paid. Before 17_money.sql has been run, the tournament's current fee is all there is. */
 export const feePaid = (team, tournament) =>
@@ -36,7 +44,7 @@ function cell(value) {
 export function moneyCsv(tournament, teams, entries) {
   const totals = moneyTotals(teams, entries, tournament)
   const rows = [
-    ['Date', 'Type', 'Details', 'Team', 'Amount (PHP)'],
+    ['Date', 'Type', 'Details', hasTeams(tournament) ? 'Team' : 'Player', 'Amount (PHP)'],
     ...teams.map(t => [
       '',
       'Registration fee',

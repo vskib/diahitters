@@ -14,6 +14,7 @@ import { supabase } from '../lib/supabaseClient.js'
 import { rememberTeam } from '../lib/myTeams.js'
 import { divisionLabel, formatDateTime } from '../utils/format.js'
 import { SkeletonCards } from '../components/Skeleton.jsx'
+import ShuffleStatus from '../components/ShuffleStatus.jsx'
 import TeamStatusNote from '../components/TeamStatusNote.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import { ErrorNote, PhotoBanner, StatusBadge } from '../components/ui.jsx'
@@ -24,6 +25,7 @@ export default function StatusPage({ isAdmin }) {
   const linkedCode = params.get('code') || ''
   const [code, setCode] = useState(linkedCode)
   const [team, setTeam] = useState(null)
+  const [player, setPlayer] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showTicket, setShowTicket] = useState(false)
@@ -31,9 +33,13 @@ export default function StatusPage({ isAdmin }) {
   const lookUp = async value => {
     setError('')
     setTeam(null)
+    setPlayer(null)
     setShowTicket(false)
     setLoading(true)
-    const { data, error } = await supabase.rpc('registration_status', { p_code: value })
+    const shuffle = /^\s*SG-/i.test(value)
+    const { data, error } = await supabase.rpc(shuffle ? 'shuffle_status' : 'registration_status', {
+      p_code: value
+    })
     const more =
       ['WAITLISTED', 'OFFERED'].includes(data?.[0]?.payment_status) &&
       (await supabase.rpc('my_team', { p_code: value })).data
@@ -41,6 +47,7 @@ export default function StatusPage({ isAdmin }) {
     if (error) setError(plainError(error))
     else if (!data.length)
       setError(`No registration found for ${value.toUpperCase()}. Check the code and try again.`)
+    else if (shuffle) setPlayer({ ...data[0], code: value.trim().toUpperCase() })
     else setTeam({ ...more, ...data[0], code: value.trim().toUpperCase() })
   }
 
@@ -58,6 +65,7 @@ export default function StatusPage({ isAdmin }) {
 
   const clear = () => {
     setTeam(null)
+    setPlayer(null)
     setError('')
     setCode('')
     setParams({})
@@ -68,7 +76,7 @@ export default function StatusPage({ isAdmin }) {
       <div className={CARD}>
         <PhotoBanner className="flex flex-col gap-3 sm:gap-2.5 px-[19px] py-[22px] sm:px-9 sm:py-8">
           <p className="dh-eyebrow">
-            <Ticket size={21} className="text-gold" /> Team registration
+            <Ticket size={21} className="text-gold" /> Registration
           </p>
           <h1 className="dh-heading text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px]">
             Check status
@@ -115,6 +123,16 @@ export default function StatusPage({ isAdmin }) {
           <div className="mt-[18px] sm:mt-6">
             <ErrorNote>{error}</ErrorNote>
           </div>
+        )}
+        {player && (
+          <section
+            className={`${CARD} mt-[18px] sm:mt-6 px-[19px] py-5 sm:px-9 sm:py-[30px] space-y-4 sm:space-y-[22px]`}
+          >
+            <ShuffleStatus key={player.code} player={player} isAdmin={isAdmin} />
+            <button type="button" onClick={clear} className="dh-link min-h-[44px] text-sm">
+              Clear result
+            </button>
+          </section>
         )}
         {team && (
           <section
@@ -201,7 +219,7 @@ export default function StatusPage({ isAdmin }) {
       <p className="mt-[18px] sm:mt-6 flex items-center justify-center gap-1.5 text-[13px] sm:text-sm text-muted">
         Not registered yet?{' '}
         <Link to="/register" className="dh-link min-h-[44px]">
-          Register your team <ArrowRight size={16} />
+          Register <ArrowRight size={16} />
         </Link>
       </p>
     </div>

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   ArrowDown,
   ArrowLeftRight,
@@ -17,7 +16,8 @@ import {
 } from './icons.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { teamSkill } from '../utils/shuffleAlgorithm.js'
-import { POSITIONS } from '../utils/format.js'
+import { peso, POSITIONS } from '../utils/format.js'
+import { TIER_OPTIONS } from './ShuffleForm.jsx'
 import { SkeletonRows } from './Skeleton.jsx'
 import { EmptyState, IconInput, Segmented, StatusBadge, TierBadge } from './ui.jsx'
 
@@ -32,31 +32,43 @@ const POOL_TH =
   'px-[3px] py-2.5 text-left text-xs leading-[18px] font-semibold text-muted whitespace-nowrap'
 const teamName = i => ['Blue team', 'Gold team'][i] || `Team ${i + 1}`
 
-export function CheckIn({ run }) {
+/** For organizers: adds someone at the venue, and records their cash if they paid. */
+export function AddPlayer({ run, event }) {
   const [name, setName] = useState('')
   const [position, setPosition] = useState('Setter')
   const [tier, setTier] = useState('')
+  const [paid, setPaid] = useState(false)
+  const fee = Number(event?.registration_fee || 0)
   const [saving, setSaving] = useState(false)
 
   const submit = async e => {
     e.preventDefault()
     if (!name.trim()) return
     setSaving(true)
+    const player = {
+      player_name: name.trim(),
+      position,
+      skill_tier: tier || null,
+      ...(event && { tournament_id: event.id })
+    }
     const ok = await run(
-      supabase
-        .from('shuffle_players')
-        .insert({ player_name: name.trim(), position, skill_tier: tier || null })
+      fee && paid
+        ? supabase
+            .from('shuffle_registrations')
+            .insert({ ...player, payment_method: 'Cash', payment_status: 'APPROVED' })
+        : supabase.from('shuffle_players').insert(player)
     )
     setSaving(false)
     if (ok) {
       setName('')
       setTier('')
+      setPaid(false)
     }
   }
 
   return (
     <form onSubmit={submit} className="dh-card min-w-0 px-4 py-[18px] sm:p-6">
-      <h2 className={`${CARD_TITLE} mb-[17px] sm:mb-5`}>Solo check-in</h2>
+      <h2 className={`${CARD_TITLE} mb-[17px] sm:mb-5`}>Add a player</h2>
       <div className="grid grid-cols-2 xl:grid-cols-[minmax(0,1fr)_165px_210px_auto] gap-x-3 gap-y-3.5 sm:gap-3.5 items-end">
         <label className="block col-span-2 xl:col-span-1">
           <span className="dh-label">Name</span>
@@ -83,10 +95,7 @@ export function CheckIn({ run }) {
             label="Skill tier"
             value={tier}
             onChange={setTier}
-            options={[
-              { value: '', label: 'None' },
-              ...['A', 'B', 'C'].map(t => ({ value: t, label: t }))
-            ]}
+            options={TIER_OPTIONS}
           />
         </div>
         <button
@@ -94,16 +103,20 @@ export function CheckIn({ run }) {
           disabled={saving}
           className="dh-btn-primary col-span-2 xl:col-span-1 gap-[9px] xl:px-[19px] whitespace-nowrap"
         >
-          <UserPlus size={19} /> Check in
+          <UserPlus size={19} /> Add player
         </button>
       </div>
-      <p className="mt-3.5 text-[13px] leading-[18px] text-muted">
-        Your name, position, tier and results are shown publicly here. Under 18? Ask a parent or
-        guardian first.{' '}
-        <Link to="/privacy" className="font-semibold text-royal hover:underline">
-          Privacy notice
-        </Link>
-      </p>
+      {fee > 0 && (
+        <label className="mt-3.5 flex items-center gap-3 min-h-[44px] text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={paid}
+            onChange={e => setPaid(e.target.checked)}
+            className="w-[18px] h-[18px] shrink-0 accent-royal"
+          />
+          Paid {peso(fee)} in cash (counts in the Money Report)
+        </label>
+      )}
     </form>
   )
 }
@@ -121,11 +134,9 @@ export function PlayerPool({ players, present, run, isAdmin, loading }) {
     <section className="dh-card min-w-0 overflow-hidden">
       <div className="flex items-center justify-between px-3.5 py-[17px] sm:px-6 sm:py-5">
         <h2 className={CARD_TITLE}>Player pool</h2>
-        <span className="dh-pill">{present} checked in</span>
+        <span className="dh-pill">{present} present</span>
       </div>
-      {!players.length && (
-        <p className="px-3.5 sm:px-6 pb-6 text-sm text-muted">Nobody has checked in yet.</p>
-      )}
+      {!players.length && <p className="px-3.5 sm:px-6 pb-6 text-sm text-muted">No players yet.</p>}
       {players.length > 0 && (
         <div className="grid xl:grid-cols-2 xl:divide-x divide-rule">
           {columns.map((list, i) => (
@@ -523,12 +534,15 @@ export function Leaderboard({ players, run, isAdmin, loading }) {
   const rows = [...byRank].sort((a, b) => value(b) - value(a))
   const rounds = Math.max(0, ...players.map(p => p.games_played))
   const reset = () => {
-    if (window.confirm("Clear every player's wins and points?")) {
+    if (window.confirm('Clear the wins and points of every player in this game?')) {
       run(
         supabase
           .from('shuffle_players')
           .update({ games_played: 0, wins: 0, points_for: 0, points_against: 0 })
-          .not('id', 'is', null)
+          .in(
+            'id',
+            players.map(p => p.id)
+          )
       )
     }
   }
@@ -551,7 +565,7 @@ export function Leaderboard({ players, run, isAdmin, loading }) {
       {loading ? (
         <SkeletonRows count={6} />
       ) : !players.length ? (
-        <EmptyState>Players appear here once they check in.</EmptyState>
+        <EmptyState>Players appear here once they are in the game.</EmptyState>
       ) : (
         <>
           <div className="dh-card overflow-hidden md:overflow-x-auto">

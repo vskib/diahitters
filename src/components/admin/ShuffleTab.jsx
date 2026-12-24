@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Shuffle } from '../icons.js'
 import { useShuffle } from '../../lib/useShuffle.js'
-import { openShuffle } from '../../utils/format.js'
+import { currentShuffle, hasTeams, isAccepting } from '../../utils/format.js'
 import { generateTeams } from '../../utils/shuffleAlgorithm.js'
-import { CheckIn, DrawSettings, Leaderboard, PlayerPool, Teams } from '../ShuffleParts.jsx'
+import { AddPlayer, DrawSettings, Leaderboard, PlayerPool, Teams } from '../ShuffleParts.jsx'
 import { SkeletonCards } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, Segmented } from '../ui.jsx'
 
@@ -15,12 +15,15 @@ const VIEWS = [
 ]
 
 export default function ShuffleTab({ tournaments, loadingEvents }) {
+  const [picked, setPicked] = useState('')
+  const games = tournaments.filter(t => !hasTeams(t))
+  const event = games.find(t => t.id === picked) || currentShuffle(tournaments)
+  const open = Boolean(event && isAccepting(event))
   const [view, setView] = useState('players')
   const [size, setSize] = useState(6)
   const [mode, setMode] = useState('position')
   const { players, draw, loading, loadingPlayers, missing, error, setError, run, updateDraw } =
-    useShuffle()
-  const event = openShuffle(tournaments)
+    useShuffle(event)
   const present = players.filter(p => p.checked_in).length
 
   const generate = () => {
@@ -57,10 +60,27 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Shuffle game view" options={VIEWS} value={view} onChange={setView} />
-        <Link to="/shuffle" className="dh-link min-h-[44px] text-sm">
+        <Link
+          to={event ? `/shuffle?tournament=${event.id}` : '/shuffle'}
+          className="dh-link min-h-[44px] text-sm"
+        >
           View public page <ArrowRight size={16} />
         </Link>
       </div>
+      {games.length > 1 && (
+        <select
+          aria-label="Shuffle game"
+          className="dh-input !w-full sm:!w-auto max-w-full !font-semibold"
+          value={event.id}
+          onChange={e => setPicked(e.target.value)}
+        >
+          {games.map(t => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      )}
       {missing && (
         <ErrorNote>
           One setup step is left: run supabase-updates/2_shuffle_draw.sql in the Supabase SQL
@@ -69,17 +89,20 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
       )}
       {!loadingEvents && (
         <p
-          className={`rounded-[9px] px-4 py-3 text-sm leading-[21px] font-medium ${event ? 'bg-[#DCF8E9] text-[#006444]' : 'bg-[#FFF8D8] text-[#635113]'}`}
+          className={`rounded-[9px] px-4 py-3 text-sm leading-[21px] font-medium ${open ? 'bg-[#DCF8E9] text-[#006444]' : 'bg-[#FFF8D8] text-[#635113]'}`}
         >
-          {event ? (
+          {open ? (
             <>
-              <b>Player check-in is open</b> for {event.name}. To close it, change its status in the
-              Tournaments tab.
+              <b>Registration is open</b> for {event.name}. Players join the pool when you approve
+              their payment. Mark them present when they arrive.
             </>
           ) : (
             <>
-              <b>Player check-in is closed.</b> To open it, create a tournament with the type
-              Shuffle Game, or set an existing one to OPEN. You can still add players here yourself.
+              <b>Registration is closed{event && <> for {event.name}</>}.</b> To open it,{' '}
+              {event
+                ? 'set its status to OPEN in the Tournaments tab and check its closing date.'
+                : 'create a tournament with the type Shuffle Game.'}{' '}
+              You can still add players here yourself.
             </>
           )}
         </p>
@@ -88,7 +111,7 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
 
       {view === 'players' && (
         <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_398px] lg:grid-rows-[auto_1fr] gap-4 sm:gap-x-6 sm:gap-y-5 items-start">
-          <CheckIn run={run} />
+          <AddPlayer key={event?.id} run={run} event={event} />
           <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 xl:col-auto xl:row-auto 2xl:col-start-2 2xl:row-start-1 2xl:row-span-2">
             <DrawSettings {...{ size, setSize, mode, setMode, present, generate }} />
           </div>
@@ -97,12 +120,12 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
             present={present}
             run={run}
             isAdmin
-            loading={loadingPlayers}
+            loading={loadingPlayers || loadingEvents}
           />
         </div>
       )}
       {view === 'teams' &&
-        (loading || loadingPlayers ? (
+        (loading || loadingPlayers || loadingEvents ? (
           <SkeletonCards />
         ) : draw ? (
           <Teams
@@ -119,7 +142,12 @@ export default function ShuffleTab({ tournaments, loadingEvents }) {
           </EmptyState>
         ))}
       {view === 'leaderboard' && (
-        <Leaderboard players={players} run={run} isAdmin loading={loadingPlayers} />
+        <Leaderboard
+          players={players}
+          run={run}
+          isAdmin
+          loading={loadingPlayers || loadingEvents}
+        />
       )}
     </div>
   )

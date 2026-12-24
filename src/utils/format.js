@@ -18,14 +18,18 @@ export const TOURNAMENT_TYPES = [
   {
     value: 'SHUFFLE',
     label: 'Shuffle Game',
-    help: 'No teams or bracket. Players can check in on the Shuffle Game page while the status is OPEN.'
+    help: 'No teams or bracket. Players register and pay one by one while the status is OPEN.'
   }
 ]
 export const typeLabel = t => TOURNAMENT_TYPES.find(x => x.value === (t.type || 'REGULAR')).label
 /** Shuffle events have no teams, so they are left out wherever teams or brackets are chosen. */
 export const hasTeams = t => t.type !== 'SHUFFLE'
 
-export const openShuffle = tournaments => tournaments.find(t => !hasTeams(t) && t.status === 'OPEN')
+/** The shuffle game being played, else the one taking players, else the newest. */
+export function currentShuffle(tournaments) {
+  const games = tournaments.filter(t => !hasTeams(t))
+  return games.find(t => t.status === 'ONGOING') || games.find(t => t.status === 'OPEN') || games[0]
+}
 
 export const DIVISIONS = ['Mens', 'Womens', 'Mixed']
 
@@ -80,10 +84,10 @@ export const manilaInput = d =>
 
 export const manilaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' })
 
-export const isAcceptingTeams = t =>
-  hasTeams(t) &&
-  t.status === 'OPEN' &&
-  (!t.registration_closes || t.registration_closes >= manilaToday())
+export const isAccepting = t =>
+  t.status === 'OPEN' && (!t.registration_closes || t.registration_closes >= manilaToday())
+export const isAcceptingTeams = t => hasTeams(t) && isAccepting(t)
+export const isAcceptingPlayers = t => !hasTeams(t) && isAccepting(t)
 
 export const splitTitle = name => {
   const words = name.trim().split(/\s+/)

@@ -8,7 +8,7 @@ import ShareButton from './ShareButton.jsx'
 const BUTTON =
   'dh-btn rounded-[10px] !font-bold px-4 min-h-[50px] md:px-6 md:min-h-[56px] md:text-base'
 
-export default function Hero({ tournament: t, shuffleOpen }) {
+export default function Hero({ tournament: t, shuffle }) {
   const [first, second] = splitTitle(t?.name || 'Diamond Hitters Volleyball Tournaments')
 
   return (
@@ -59,14 +59,14 @@ export default function Hero({ tournament: t, shuffleOpen }) {
             >
               View Live Brackets <ArrowRight size={21} />
             </Link>
-          ) : (
+          ) : t || !shuffle ? (
             <Link
               to={t ? `/register?tournament=${t.id}` : '/register'}
               className={`${BUTTON} bg-gold text-ink hover:bg-yellow-300 md:gap-[22px]`}
             >
               Register Your Team <ArrowRight size={21} />
             </Link>
-          )}
+          ) : null}
           {t && (
             <ShareButton
               title={t.name}
@@ -75,9 +75,9 @@ export default function Hero({ tournament: t, shuffleOpen }) {
               className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
             />
           )}
-          {shuffleOpen && (
+          {shuffle && (
             <Link
-              to="/shuffle"
+              to={`/register?tournament=${shuffle.id}`}
               className={`${BUTTON} gap-3 border-[1.5px] border-white/90 bg-white/10 hover:bg-white/20`}
             >
               <Shuffle size={21} /> Join Shuffle Game

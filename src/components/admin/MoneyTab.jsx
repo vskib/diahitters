@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { FileDown, Loader2, Plus, Trash2 } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
 import { isMissingTable, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
-import { formatDate, manilaToday, peso } from '../../utils/format.js'
-import { moneyCsv, moneyTotals, refundable } from '../../utils/money.js'
+import { formatDate, hasTeams, manilaToday, peso } from '../../utils/format.js'
+import { moneyCsv, moneyTotals, playerAsTeam, refundable } from '../../utils/money.js'
 import { download } from '../../utils/ticket.js'
 import { SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, Segmented } from '../ui.jsx'
@@ -15,7 +15,7 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
     entries: [],
     loadedFor: null,
     error: '',
-    missing: false
+    missing: ''
   })
   const [error, setError] = useState('')
   const tournament =
@@ -23,16 +23,17 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
     tournaments.find(t => t.status === 'ONGOING') ||
     tournaments[0]
   const id = tournament?.id
+  const shuffle = Boolean(tournament && !hasTeams(tournament))
 
   const load = useCallback(async () => {
     if (!id) return
     const [teams, entries] = await Promise.all([
       supabase
-        .from('teams')
+        .from(shuffle ? 'shuffle_registrations' : 'teams')
         .select('*')
         .eq('tournament_id', id)
         .eq('payment_status', 'APPROVED')
-        .order('team_name'),
+        .order(shuffle ? 'player_name' : 'team_name'),
       supabase
         .from('money_entries')
         .select('*')
@@ -41,25 +42,30 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
         .order('created_at')
     ])
     const missing = isMissingTable(entries.error)
+      ? '17_money.sql'
+      : isMissingTable(teams.error)
+        ? '20_shuffle_registration.sql'
+        : ''
     const problem = teams.error || (!missing && entries.error)
     setState({
-      teams: teams.data || [],
-      entries: entries.data || [],
+      teams: (teams.data || []).map(shuffle ? playerAsTeam : t => t),
+      entries: (entries.data || []).map(e => ({ ...e, team_id: e.team_id ?? e.shuffle_id })),
       loadedFor: id,
       missing,
       error: plainError(problem)
     })
-  }, [id])
+  }, [id, shuffle])
 
   useEffect(() => {
     load()
-    return watchTable('teams', load)
-  }, [load])
+    return watchTable(shuffle ? 'shuffle_registrations' : 'teams', load)
+  }, [load, shuffle])
 
   if (loadingTournaments) return <SkeletonRows />
   if (!tournament) return <EmptyState>Create a tournament first.</EmptyState>
   const { teams, entries } = state
   const loading = state.loadedFor !== id
+  const who = shuffle ? 'player' : 'team'
   const totals = moneyTotals(teams, entries, tournament)
 
   const remove = async e => {
@@ -94,14 +100,14 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
         </select>
         <button
           type="button"
-          disabled={loading || Boolean(state.error) || state.missing}
+          disabled={loading || Boolean(state.error || state.missing)}
           onClick={save}
           className="dh-btn-outline dh-btn-sm w-full sm:w-auto"
         >
           <FileDown size={18} /> Download for Excel (CSV)
         </button>
       </div>
-      <ErrorNote>{state.missing ? setupStep('17_money.sql') : error || state.error}</ErrorNote>
+      <ErrorNote>{state.missing ? setupStep(state.missing) : error || state.error}</ErrorNote>
       {loading ? (
         <SkeletonRows />
       ) : (
@@ -110,7 +116,7 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
           <>
             <dl aria-label="Totals" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {[
-                [`Fees from ${teams.length} ${teams.length === 1 ? 'team' : 'teams'}`, totals.fees],
+                [`Fees from ${teams.length} ${who}${teams.length === 1 ? '' : 's'}`, totals.fees],
                 ['Refunds', totals.refunds],
                 ['Expenses', totals.expenses],
                 ["What's left", totals.left]
@@ -161,7 +167,7 @@ export default function MoneyTab({ tournaments, loading: loadingTournaments }) {
                 </ul>
               ) : (
                 <EmptyState>
-                  Nothing recorded yet. Fees are counted on their own when you approve a team.
+                  Nothing recorded yet. Fees are counted on their own when you approve a {who}.
                 </EmptyState>
               )}
             </section>
@@ -180,6 +186,8 @@ function EntryForm({ tournament, teams, entries, onSaved }) {
   const [saving, setSaving] = useState(false)
   const set = name => e => setForm(f => ({ ...f, [name]: e.target.value }))
   const refund = kind === 'REFUND'
+  const shuffle = !hasTeams(tournament)
+  const who = shuffle ? 'player' : 'team'
   const team = refund && teams.find(t => t.id === form.team_id)
   const most = team ? refundable(team, entries, tournament) : undefined
 
@@ -194,7 +202,7 @@ function EntryForm({ tournament, teams, entries, onSaved }) {
       amount: Number(form.amount),
       note: form.note.trim(),
       spent_on: form.spent_on,
-      team_id: team ? team.id : null
+      ...(team && { [shuffle ? 'shuffle_id' : 'team_id']: team.id })
     })
     setSaving(false)
     setError(plainError(error))
@@ -218,9 +226,11 @@ function EntryForm({ tournament, teams, entries, onSaved }) {
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {refund && (
           <label className="block">
-            <span className="dh-label">Team</span>
+            <span className="dh-label">{shuffle ? 'Player' : 'Team'}</span>
             <select required className="dh-input" value={form.team_id} onChange={set('team_id')}>
-              <option value="">{teams.length ? 'Choose a team' : 'No approved teams yet'}</option>
+              <option value="">
+                {teams.length ? `Choose a ${who}` : `No approved ${who}s yet`}
+              </option>
               {teams.map(t => (
                 <option key={t.id} value={t.id}>
                   {t.team_name}

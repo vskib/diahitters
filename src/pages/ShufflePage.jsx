@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
   Calendar,
   Columns3,
-  Lock,
   MapPin,
   Shuffle,
   Trophy,
@@ -12,24 +11,27 @@ import {
 } from '../components/icons.js'
 import { useShuffle } from '../lib/useShuffle.js'
 import { useTournaments } from '../lib/useTournaments.js'
-import { formatWhen, openShuffle, peso } from '../utils/format.js'
+import { currentShuffle, formatWhen, hasTeams, isAccepting, peso } from '../utils/format.js'
 import TournamentRules from '../components/TournamentRules.jsx'
-import { CheckIn, Leaderboard, PlayerPool, Teams } from '../components/ShuffleParts.jsx'
+import { Leaderboard, PlayerPool, Teams } from '../components/ShuffleParts.jsx'
 import { SkeletonCards } from '../components/Skeleton.jsx'
 import { EmptyState, ErrorNote, PageTitle, Tabs } from '../components/ui.jsx'
 
 const TABS = [
-  { value: 'checkin', label: 'Player check-in', icon: UserCheck },
+  { value: 'players', label: 'Players', icon: UserCheck },
   { value: 'teams', label: 'Teams', icon: Shuffle },
   { value: 'leaderboard', label: 'Individual leaderboard', icon: Trophy }
 ]
 const LOCATION = import.meta.env.VITE_SHUFFLE_LOCATION
 
 export default function ShufflePage({ isAdmin }) {
-  const [tab, setTab] = useState('checkin')
-  const { players, draw, loading, loadingPlayers, error, run } = useShuffle()
+  const [tab, setTab] = useState('players')
   const { tournaments, loading: loadingEvents, error: eventError } = useTournaments()
-  const event = openShuffle(tournaments)
+  const [params] = useSearchParams()
+  const event =
+    tournaments.find(t => !hasTeams(t) && t.id === params.get('tournament')) ||
+    currentShuffle(tournaments)
+  const { players, draw, loading, loadingPlayers, error, run } = useShuffle(event)
 
   return (
     <div className="dh-page pt-5 pb-8 sm:pt-10 sm:pb-14">
@@ -60,35 +62,27 @@ export default function ShufflePage({ isAdmin }) {
         </div>
       )}
 
-      {tab === 'checkin' && (
+      {tab === 'players' && (
         <div className="space-y-4 sm:space-y-5">
           {loadingEvents ? (
             <SkeletonCards count={1} className="" />
           ) : event ? (
-            <>
-              <EventDetails event={event} />
-              <CheckIn run={run} />
-            </>
+            <EventDetails event={event} />
           ) : (
-            <div className="dh-card flex flex-col items-center gap-2 px-5 py-10 text-center">
-              <Lock size={26} className="text-royal" />
-              <h2 className="text-lg font-bold">Check-in is closed</h2>
-              <p className="max-w-md text-sm leading-[22px] text-muted">
-                There's no open shuffle game right now. You can check in here as soon as the
-                organizers open one.
-              </p>
-            </div>
+            <EmptyState>
+              No shuffle game yet. You can register here as soon as the organizers open one.
+            </EmptyState>
           )}
           <PlayerPool
             players={players}
             present={players.filter(p => p.checked_in).length}
             run={run}
-            loading={loadingPlayers}
+            loading={loadingPlayers || loadingEvents}
           />
         </div>
       )}
       {tab === 'teams' &&
-        (loading || loadingPlayers ? (
+        (loading || loadingPlayers || loadingEvents ? (
           <SkeletonCards />
         ) : draw ? (
           <Teams {...{ draw, players, run }} onLeaderboard={() => setTab('leaderboard')} />
@@ -98,13 +92,14 @@ export default function ShufflePage({ isAdmin }) {
           </EmptyState>
         ))}
       {tab === 'leaderboard' && (
-        <Leaderboard players={players} run={run} loading={loadingPlayers} />
+        <Leaderboard players={players} run={run} loading={loadingPlayers || loadingEvents} />
       )}
     </div>
   )
 }
 
 function EventDetails({ event }) {
+  const open = isAccepting(event)
   return (
     <>
       <section className="dh-card px-4 py-[18px] sm:p-6">
@@ -123,6 +118,16 @@ function EventDetails({ event }) {
               : 'Free to join'}
           </span>
         </div>
+        {open ? (
+          <Link
+            to={`/register?tournament=${event.id}`}
+            className="dh-btn-primary mt-4 w-full sm:w-auto"
+          >
+            Register to play <ArrowRight size={18} />
+          </Link>
+        ) : (
+          <p className="mt-3 text-sm font-semibold">Registration is closed.</p>
+        )}
       </section>
       <TournamentRules tournament={event} />
     </>

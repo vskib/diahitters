@@ -1,4 +1,4 @@
-import { divisionLabel, formatWhen, isAcceptingTeams } from '../src/utils/format.js'
+import { divisionLabel, formatWhen, hasTeams, isAccepting, typeLabel } from '../src/utils/format.js'
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const escape = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -33,8 +33,8 @@ export default async function handler(req, res) {
     ? [
         formatWhen(t),
         t.venue,
-        t.divisions.map(divisionLabel).join(', '),
-        isAcceptingTeams(t) ? 'Registration is open' : ''
+        hasTeams(t) ? t.divisions.map(divisionLabel).join(', ') : typeLabel(t),
+        isAccepting(t) ? 'Registration is open' : ''
       ]
         .filter(Boolean)
         .join(' · ')

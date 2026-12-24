@@ -150,12 +150,10 @@ export default function CreateTournamentModal({ tournament, onClose, onSaved }) 
             <input {...field('end_date', { type: 'date', min: form.date })} />
           </label>
         )}
-        {!isShuffle && (
-          <label className="block sm:col-span-3">
-            <span className="dh-label">Registration closes (optional)</span>
-            <input {...field('registration_closes', { type: 'date' })} />
-          </label>
-        )}
+        <label className="block sm:col-span-3">
+          <span className="dh-label">Registration closes (optional)</span>
+          <input {...field('registration_closes', { type: 'date' })} />
+        </label>
         <label className="block sm:col-span-6">
           <span className="dh-label">Venue</span>
           <input {...field('venue', { maxLength: 120 })} />

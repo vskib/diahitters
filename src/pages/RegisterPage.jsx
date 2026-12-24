@@ -28,7 +28,8 @@ import {
   divisionLabel,
   formatDate,
   formatWhen,
-  isAcceptingTeams,
+  hasTeams,
+  isAccepting,
   MIN_PLAYERS,
   peso,
   playerLimit,
@@ -38,6 +39,8 @@ import {
 } from '../utils/format.js'
 import { SkeletonForm } from '../components/Skeleton.jsx'
 import PaymentFields from '../components/PaymentFields.jsx'
+import { Agreement, Stepper, StepTitle, TournamentSelect } from '../components/RegisterParts.jsx'
+import ShuffleForm from '../components/ShuffleForm.jsx'
 import ShareButton from '../components/ShareButton.jsx'
 import TicketModal from '../components/TicketModal.jsx'
 import TournamentRules from '../components/TournamentRules.jsx'
@@ -60,7 +63,9 @@ const newPlayer = (position = 'Outside') => ({
 export default function RegisterPage() {
   const [params] = useSearchParams()
   const { tournaments, loading, error: loadError } = useTournaments()
-  const available = tournaments.filter(isAcceptingTeams)
+  const accepting = tournaments.filter(isAccepting)
+  // Team events first, so "Register Your Team" never opens on a shuffle game by default.
+  const available = [...accepting.filter(hasTeams), ...accepting.filter(t => !hasTeams(t))]
 
   const [step, setStep] = useState(1)
   const [form, setForm] = useState({
@@ -84,13 +89,14 @@ export default function RegisterPage() {
   const [spots, setSpots] = useState([]) // empty until 15_waitlist.sql has been run
 
   const tournament = available.find(t => t.id === form.tournamentId) || available[0]
+  const shuffle = tournament && !hasTeams(tournament)
   const division = tournament?.divisions.includes(form.division)
     ? form.division
     : tournament?.divisions[0]
   const maxPlayers = tournament ? playerLimit(tournament) : MIN_PLAYERS
   const waitlist = spots.find(s => s.division === division)?.can_register === false
   useEffect(() => {
-    if (!tournament) return
+    if (!tournament || shuffle) return
     supabase
       .rpc('division_spots', { p_tournament: tournament.id })
       .then(({ data }) => setSpots(data || []))
@@ -172,11 +178,14 @@ export default function RegisterPage() {
       rememberTeam(code)
       setDone({
         code,
-        waitlist,
-        team: form.teamName.trim(),
+        name: form.teamName.trim(),
         tournament: tournament.name,
-        division,
-        players: players.length
+        detail: `${divisionLabel(division)} division · ${players.length} players`,
+        status: waitlist ? 'WAITLISTED' : 'PENDING',
+        note: waitlist
+          ? "Don't pay yet. If a spot opens, the organizers will call or text your captain, and you can pay from the My Team page."
+          : 'Your roster and receipt have been submitted. Your spot is confirmed once the organizer approves your payment.',
+        next: { to: '/team', label: 'Open team page' }
       })
       window.scrollTo(0, 0)
     } catch (err) {
@@ -194,7 +203,7 @@ export default function RegisterPage() {
         <ArrowLeft size={16} /> Back to tournaments
       </Link>
       <h1 className="dh-heading text-[30px] leading-[40px] sm:text-[46px] sm:leading-[56px] mb-[17px] sm:mt-1 sm:mb-7">
-        Team registration
+        {shuffle ? 'Player registration' : 'Team registration'}
       </h1>
 
       {!tournament ? (
@@ -203,134 +212,94 @@ export default function RegisterPage() {
         ) : loading ? (
           <SkeletonForm />
         ) : (
-          <EmptyState>No tournament is accepting teams right now. Check back soon.</EmptyState>
+          <EmptyState>Registration is closed right now. Check back soon.</EmptyState>
         )
       ) : (
         <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_386px] gap-4 lg:gap-[30px] items-start">
-          <form onSubmit={submit} noValidate className="dh-card min-w-0">
-            <Stepper step={step} last={waitlist ? 'Waitlist' : 'Payment'} />
-            <div className="px-4 py-5 sm:p-8 space-y-[19px] sm:space-y-[23px]">
-              {step === 1 && (
-                <TeamStep {...{ form, set, tournament, division, spots }} tournaments={available} />
-              )}
-              {step === 2 && (
-                <RosterStep players={players} setPlayers={setPlayers} max={maxPlayers} />
-              )}
-              {step === 3 && waitlist && (
-                <WaitlistStep
-                  {...{ division, agreed, setAgreed }}
-                  waiting={spots.find(s => s.division === division).waiting}
-                />
-              )}
-              {step === 3 && !waitlist && (
-                <PaymentStep
-                  {...{ form, set, file, setFile, setError, agreed, setAgreed }}
-                  fee={tournament.registration_fee}
-                />
-              )}
-              <ErrorNote>{error}</ErrorNote>
-            </div>
-            <div className="flex items-center justify-between gap-[11px] px-4 sm:px-8 py-[15px] sm:py-[22px] border-t border-line">
-              {step === 1 ? (
-                <Link to="/" className="dh-btn-outline !text-ink px-3.5 sm:px-[18px]">
-                  Cancel
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => goTo(step - 1)}
-                  className="dh-btn-outline !text-ink gap-2 px-3.5 sm:px-[18px]"
-                >
-                  <ArrowLeft size={18} /> Back
-                </button>
-              )}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="dh-btn-primary flex-1 sm:flex-none min-w-0 px-3.5 sm:px-[21px] min-[360px]:whitespace-nowrap max-[359px]:[&>svg]:hidden"
-              >
+          {shuffle ? (
+            <ShuffleForm
+              key={tournament.id}
+              tournament={tournament}
+              tournaments={available}
+              onTournament={tournamentId => set({ tournamentId })}
+              onDone={setDone}
+            />
+          ) : (
+            <form onSubmit={submit} noValidate className="dh-card min-w-0">
+              <Stepper
+                step={step}
+                labels={['Team details', 'Roster', waitlist ? 'Waitlist' : 'Payment']}
+              />
+              <div className="px-4 py-5 sm:p-8 space-y-[19px] sm:space-y-[23px]">
                 {step === 1 && (
-                  <>
-                    Continue to roster <ArrowRight size={19} />
-                  </>
+                  <TeamStep
+                    {...{ form, set, tournament, division, spots }}
+                    tournaments={available}
+                  />
                 )}
                 {step === 2 && (
-                  <>
-                    Continue{waitlist ? '' : ' to payment'} <ArrowRight size={19} />
-                  </>
+                  <RosterStep players={players} setPlayers={setPlayers} max={maxPlayers} />
                 )}
-                {step === 3 &&
-                  (submitting ? (
+                {step === 3 && waitlist && (
+                  <WaitlistStep
+                    {...{ division, agreed, setAgreed }}
+                    waiting={spots.find(s => s.division === division).waiting}
+                  />
+                )}
+                {step === 3 && !waitlist && (
+                  <PaymentStep
+                    {...{ form, set, file, setFile, setError, agreed, setAgreed }}
+                    fee={tournament.registration_fee}
+                  />
+                )}
+                <ErrorNote>{error}</ErrorNote>
+              </div>
+              <div className="flex items-center justify-between gap-[11px] px-4 sm:px-8 py-[15px] sm:py-[22px] border-t border-line">
+                {step === 1 ? (
+                  <Link to="/" className="dh-btn-outline !text-ink px-3.5 sm:px-[18px]">
+                    Cancel
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => goTo(step - 1)}
+                    className="dh-btn-outline !text-ink gap-2 px-3.5 sm:px-[18px]"
+                  >
+                    <ArrowLeft size={18} /> Back
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="dh-btn-primary flex-1 sm:flex-none min-w-0 px-3.5 sm:px-[21px] min-[360px]:whitespace-nowrap max-[359px]:[&>svg]:hidden"
+                >
+                  {step === 1 && (
                     <>
-                      Submitting… <Loader2 size={19} className="animate-spin" />
+                      Continue to roster <ArrowRight size={19} />
                     </>
-                  ) : (
+                  )}
+                  {step === 2 && (
                     <>
-                      {waitlist ? 'Join the waitlist' : 'Submit registration'} <Check size={19} />
+                      Continue{waitlist ? '' : ' to payment'} <ArrowRight size={19} />
                     </>
-                  ))}
-              </button>
-            </div>
-          </form>
+                  )}
+                  {step === 3 &&
+                    (submitting ? (
+                      <>
+                        Submitting… <Loader2 size={19} className="animate-spin" />
+                      </>
+                    ) : (
+                      <>
+                        {waitlist ? 'Join the waitlist' : 'Submit registration'} <Check size={19} />
+                      </>
+                    ))}
+                </button>
+              </div>
+            </form>
+          )}
           <Summary tournament={tournament} division={division} />
         </div>
       )}
-    </div>
-  )
-}
-
-function Stepper({ step, last }) {
-  return (
-    <ol className="flex items-center gap-[7px] sm:gap-4 px-4 sm:px-8 py-[9px] sm:py-6 border-b border-line text-xs sm:text-[15px] sm:leading-[22px]">
-      {['Team details', 'Roster', last].map((label, i) => {
-        const n = i + 1
-        const done = n < step
-        const current = n === step
-        return (
-          <li
-            key={label}
-            aria-current={current ? 'step' : undefined}
-            className={`flex items-center gap-[5px] sm:gap-2.5 min-h-[44px] sm:min-h-0 ${i < 2 ? 'flex-1' : ''}`}
-          >
-            <span
-              className={`grid place-items-center w-6 h-6 sm:w-8 sm:h-8 shrink-0 rounded-full text-xs sm:text-sm font-bold ${
-                done ? 'bg-royal text-white' : current ? 'bg-gold' : 'bg-[#E9EFF6] text-muted'
-              }`}
-            >
-              {done ? (
-                <Check aria-label="Done" className="w-[15px] h-[15px] sm:w-[18px] sm:h-[18px]" />
-              ) : (
-                n
-              )}
-            </span>
-            <span
-              className={`whitespace-nowrap ${current ? '' : 'max-[359px]:sr-only'} ${done ? 'text-royal font-semibold' : current ? 'font-bold' : 'text-[#52637A] font-semibold'}`}
-            >
-              {label}
-            </span>
-            {i < 2 && (
-              <span
-                aria-hidden="true"
-                className={`flex-1 h-0.5 ml-0.5 sm:ml-1.5 rounded ${done ? 'bg-royal' : 'bg-[#E0E8F1]'}`}
-              />
-            )}
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
-function StepTitle({ title, children, aside }) {
-  return (
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <h2 className="text-[21px] leading-[27px] sm:text-2xl font-bold">{title}</h2>
-        <p className="mt-[5px] sm:mt-1.5 text-sm leading-5 sm:leading-[22px] text-muted">
-          {children}
-        </p>
-      </div>
-      {aside}
     </div>
   )
 }
@@ -341,22 +310,10 @@ function TeamStep({ form, set, tournament, division, spots, tournaments }) {
       <StepTitle title="Team details">
         Choose a division and enter the contact details for your captain.
       </StepTitle>
-      {tournaments.length > 1 && (
-        <label className="block">
-          <span className="dh-label">Tournament</span>
-          <select
-            className="dh-input"
-            value={tournament.id}
-            onChange={e => set({ tournamentId: e.target.value })}
-          >
-            {tournaments.map(t => (
-              <option key={t.id} value={t.id}>
-                {t.name} · {t.divisions.map(divisionLabel).join(', ')} · {formatDate(t.date)}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      <TournamentSelect
+        {...{ tournament, tournaments }}
+        onChange={tournamentId => set({ tournamentId })}
+      />
       <label className="block">
         <span className="dh-label">Team name</span>
         <IconInput
@@ -532,31 +489,6 @@ function RosterStep({ players, setPlayers, max }) {
   )
 }
 
-function Agreement({ agreed, setAgreed }) {
-  return (
-    <label className="flex items-start gap-3 text-sm leading-[21px] text-muted">
-      <input
-        type="checkbox"
-        checked={agreed}
-        onChange={e => setAgreed(e.target.checked)}
-        className="mt-0.5 w-[18px] h-[18px] shrink-0 accent-royal"
-      />
-      <span>
-        I have every player's permission to submit their details, and a parent or guardian's consent
-        for anyone under 18. I agree to the{' '}
-        <Link to="/terms" target="_blank" className="font-semibold text-royal underline">
-          terms
-        </Link>{' '}
-        and{' '}
-        <Link to="/privacy" target="_blank" className="font-semibold text-royal underline">
-          privacy notice
-        </Link>
-        .
-      </span>
-    </label>
-  )
-}
-
 function PaymentStep({ agreed, setAgreed, ...fields }) {
   return (
     <>
@@ -579,12 +511,16 @@ function Summary({ tournament: t, division }) {
     ...(t.registration_closes
       ? [[Clock, 'Registration closes', formatDate(t.registration_closes)]]
       : []),
-    [Users, 'Division', divisionLabel(division)],
-    [
-      Users,
-      'Players per team',
-      playerLimit(t) > MIN_PLAYERS ? `${MIN_PLAYERS} to ${playerLimit(t)}` : `${MIN_PLAYERS}`
-    ]
+    ...(hasTeams(t)
+      ? [
+          [Users, 'Division', divisionLabel(division)],
+          [
+            Users,
+            'Players per team',
+            playerLimit(t) > MIN_PLAYERS ? `${MIN_PLAYERS} to ${playerLimit(t)}` : `${MIN_PLAYERS}`
+          ]
+        ]
+      : [])
   ]
   return (
     <aside>
@@ -617,17 +553,24 @@ function Summary({ tournament: t, division }) {
           ))}
         </dl>
         <div className="flex items-center justify-between px-[17px] py-[13px] lg:px-6 lg:py-[22px] border-t border-line">
-          <span className="text-[15px] font-semibold">Registration fee</span>
+          <span className="text-[15px] font-semibold">
+            {hasTeams(t) ? 'Registration fee' : 'Fee per player'}
+          </span>
           <span className="text-[19px] leading-[26px] lg:text-[23px] lg:leading-[30px] font-bold text-royal">
             {peso(t.registration_fee)}
           </span>
         </div>
       </div>
+      {!hasTeams(t) && (
+        <Link to={`/shuffle?tournament=${t.id}`} className="dh-btn-outline w-full mt-4">
+          <Users size={18} /> See who's playing
+        </Link>
+      )}
       <TournamentRules tournament={t} className="mt-4" />
       <ShareButton
         title={t.name}
         text={`${t.name}, ${formatWhen(t)}`}
-        path={`/register?tournament=${t.id}&division=${division}`}
+        path={`/register?tournament=${t.id}${hasTeams(t) ? `&division=${division}` : ''}`}
         className="dh-btn-outline w-full mt-4"
       >
         Share this tournament
@@ -642,16 +585,20 @@ function Summary({ tournament: t, division }) {
   )
 }
 
-function Submitted({ code, waitlist, team, tournament, division, players }) {
+function Submitted({ code, name, tournament, detail, status, note, next }) {
   const [copied, copy] = useCopy()
-  const [showTicket, setShowTicket] = useState(!waitlist)
+  const [showTicket, setShowTicket] = useState(status === 'PENDING')
   return (
     <div className="max-w-[744px] mx-auto px-4 sm:px-6 pt-7 pb-8 sm:pt-[70px] sm:pb-16">
       <div className="dh-card !rounded-[15px] sm:!rounded-[18px] overflow-hidden">
         <PhotoBanner className="flex flex-col gap-3 px-[19px] py-[22px] sm:px-9 sm:py-8">
           <p className="dh-eyebrow">
             <CheckCircle size={21} className="text-gold" />{' '}
-            {waitlist ? "You're on the waitlist" : 'Registration submitted'}
+            {status === 'WAITLISTED'
+              ? "You're on the waitlist"
+              : status === 'APPROVED'
+                ? "You're in"
+                : 'Registration submitted'}
           </p>
           <h1 className="dh-heading max-w-[80%] text-[30px] leading-[36px] sm:text-[38px] sm:leading-[46px]">
             {tournament}
@@ -661,19 +608,17 @@ function Submitted({ code, waitlist, team, tournament, division, players }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-[23px] leading-[29px] sm:text-2xl font-bold break-words">
-                {team}
+                {name}
               </h2>
-              <p className="mt-[5px] text-sm leading-[22px] text-muted">
-                {divisionLabel(division)} division · {players} players
-              </p>
+              <p className="mt-[5px] text-sm leading-[22px] text-muted">{detail}</p>
             </div>
-            {waitlist ? (
-              <StatusBadge status="WAITLISTED" />
-            ) : (
-              <StatusBadge status="PENDING">
-                <Clock size={14} /> Pending verification
-              </StatusBadge>
-            )}
+            <StatusBadge status={status}>
+              {status === 'PENDING' && (
+                <>
+                  <Clock size={14} /> Pending verification
+                </>
+              )}
+            </StatusBadge>
           </div>
           <div className="rounded-xl border border-dashed border-[#9EB9DD] bg-haze px-3.5 py-[19px] sm:px-5 sm:py-[25px] text-center">
             <p className="text-[11px] leading-4 sm:text-xs sm:leading-[18px] font-bold uppercase tracking-[0.11em] text-royal">
@@ -693,7 +638,7 @@ function Submitted({ code, waitlist, team, tournament, division, players }) {
             <p className="text-sm leading-[22px] text-muted" aria-live="polite">
               {copied ? 'Copied.' : 'Save this code to check your registration status.'}
             </p>
-            {!waitlist && (
+            {status === 'PENDING' && (
               <button
                 type="button"
                 onClick={() => setShowTicket(true)}
@@ -703,22 +648,18 @@ function Submitted({ code, waitlist, team, tournament, division, players }) {
               </button>
             )}
           </div>
-          <p className="text-sm leading-[22px] sm:text-[15px] sm:leading-6 text-muted">
-            {waitlist
-              ? "Don't pay yet. If a spot opens, the organizers will call or text your captain, and you can pay from the My Team page."
-              : 'Your roster and receipt have been submitted. Your spot is confirmed once the organizer approves your payment.'}
-          </p>
+          <p className="text-sm leading-[22px] sm:text-[15px] sm:leading-6 text-muted">{note}</p>
         </div>
         <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5 px-[19px] py-[18px] sm:px-9 sm:py-6 border-t border-line">
           <Link to="/" className="dh-btn-outline !border-line">
             <ArrowLeft size={18} /> Back to tournaments
           </Link>
-          <Link to="/team" className="dh-btn-primary">
-            Open team page <ArrowRight size={18} />
+          <Link to={next.to} className="dh-btn-primary">
+            {next.label} <ArrowRight size={18} />
           </Link>
         </div>
       </div>
-      {showTicket && <TicketModal team={team} code={code} onClose={() => setShowTicket(false)} />}
+      {showTicket && <TicketModal team={name} code={code} onClose={() => setShowTicket(false)} />}
     </div>
   )
 }

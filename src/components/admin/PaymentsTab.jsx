@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Clock, Eye } from '../icons.js'
 import { plainError } from '../../lib/errors.js'
-import { supabase, watchTable } from '../../lib/supabaseClient.js'
-import { divisionLabel, formatDateTime, peso } from '../../utils/format.js'
-import { feePaid } from '../../utils/money.js'
+import { isMissingTable, setupStep, supabase, watchTable } from '../../lib/supabaseClient.js'
+import { divisionLabel, formatDateTime, hasTeams, peso } from '../../utils/format.js'
+import { feePaid, playerAsTeam } from '../../utils/money.js'
 import ReviewPaymentModal from '../ReviewPaymentModal.jsx'
 import { Skeleton, SkeletonRows } from '../Skeleton.jsx'
 import { EmptyState, ErrorNote, StatusBadge } from '../ui.jsx'
@@ -14,21 +14,36 @@ export default function PaymentsTab({ tournaments }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [tournamentId, setTournamentId] = useState('')
+  const [missing, setMissing] = useState(false)
   const [reviewing, setReviewing] = useState(null)
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('teams')
-      .select('*, tournament:tournaments(name, registration_fee)')
-      .order('created_at', { ascending: false })
-    setError(plainError(error))
-    if (data) setTeams(data)
+    const [teams, players] = await Promise.all(
+      ['teams', 'shuffle_registrations'].map(table =>
+        supabase
+          .from(table)
+          .select('*, tournament:tournaments(name, registration_fee)')
+          .order('created_at', { ascending: false })
+      )
+    )
+    const noTable = isMissingTable(players.error)
+    const problem = teams.error || (!noTable && players.error)
+    setMissing(noTable)
+    setError(plainError(problem))
+    if (!problem) {
+      setTeams(
+        [...teams.data, ...(players.data || []).map(playerAsTeam)].sort((a, b) =>
+          b.created_at.localeCompare(a.created_at)
+        )
+      )
+    }
     setLoading(false)
   }, [])
 
   useEffect(() => {
     load()
-    return watchTable('teams', load)
+    const stops = [watchTable('teams', load), watchTable('shuffle_registrations', load)]
+    return () => stops.forEach(stop => stop())
   }, [load])
 
   const shown = teams.filter(t => !tournamentId || t.tournament_id === tournamentId)
@@ -38,14 +53,19 @@ export default function PaymentsTab({ tournaments }) {
   const approved = decided.filter(t => t.payment_status === 'APPROVED')
   const stats = [
     ['To review', pending.length],
-    ['Approved teams', approved.length],
+    ['Approved', approved.length],
     ['Rejected', decided.length - approved.length],
     ['Approved fees', peso(approved.reduce((sum, t) => sum + feePaid(t, t.tournament), 0))]
   ]
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <ErrorNote>{error}</ErrorNote>
+      <ErrorNote>
+        {error ||
+          (missing &&
+            tournaments.some(t => !hasTeams(t)) &&
+            setupStep('20_shuffle_registration.sql'))}
+      </ErrorNote>
       <dl
         aria-label="Registration totals"
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
@@ -106,6 +126,10 @@ export default function PaymentsTab({ tournaments }) {
   )
 }
 
+const reference = t => t.payment_ref_no || t.payment_method || 'Free'
+const cashNote = t =>
+  t.payment_method === 'Cash' && t.payment_status === 'PENDING' && 'Will pay in cash'
+
 function PaymentBadge({ status }) {
   return (
     <StatusBadge status={status}>
@@ -147,13 +171,14 @@ function TeamCards({ teams, onReview, decided }) {
               <p className="truncate text-[13px] leading-[18px] font-medium text-muted">
                 {t.tracking_code} · {t.tournament?.name}
               </p>
+              <p className="text-[13px] leading-[18px] font-semibold text-royal">{cashNote(t)}</p>
             </div>
             <PaymentBadge status={t.payment_status} />
           </div>
           <dl className="grid grid-cols-2 gap-x-[18px] gap-y-[11px] text-sm leading-5 font-medium">
             {[
               ['Division', divisionLabel(t.division)],
-              ['Captain', t.captain_name],
+              t.shuffle ? ['Position', t.position] : ['Captain', t.captain_name],
               [
                 'Amount',
                 <b key="fee" className="font-semibold">
@@ -176,7 +201,7 @@ function TeamCards({ teams, onReview, decided }) {
           {decided && (
             <p className="flex items-center justify-between gap-3 border-t border-[#E6EBF3] pt-2.5 text-[13px] font-medium text-muted">
               <span className="text-xs">Reference</span>{' '}
-              <span className="break-all tabular-nums">{t.payment_ref_no}</span>
+              <span className="break-all tabular-nums">{reference(t)}</span>
             </p>
           )}
           <ReviewButton team={t} decided={decided} onReview={onReview} className="w-full mt-auto" />
@@ -192,7 +217,7 @@ function TeamTable({ teams, onReview, decided }) {
       <table className="w-full">
         <thead className="bg-thead">
           <tr>
-            {['Team', 'Division', 'Captain', 'Amount', 'Submitted', 'Status'].map(h => (
+            {['Team or player', 'Division', 'Captain', 'Amount', 'Submitted', 'Status'].map(h => (
               <th key={h} className="dh-th first:pl-6">
                 {h}
               </th>
@@ -209,9 +234,12 @@ function TeamTable({ teams, onReview, decided }) {
                 <span className="block text-[13px] leading-[18px] font-medium text-muted">
                   {t.tracking_code} · {t.tournament?.name}
                 </span>
+                <span className="block text-[13px] leading-[18px] font-semibold text-royal">
+                  {cashNote(t)}
+                </span>
               </td>
               <td className="dh-td font-medium">{divisionLabel(t.division)}</td>
-              <td className="dh-td font-medium">{t.captain_name}</td>
+              <td className="dh-td font-medium">{t.captain_name || '—'}</td>
               <td className="dh-td font-semibold">{peso(t.tournament?.registration_fee)}</td>
               <td className="dh-td font-medium text-muted whitespace-nowrap">
                 {formatDateTime(t.created_at)}
@@ -221,7 +249,7 @@ function TeamTable({ teams, onReview, decided }) {
               </td>
               {decided && (
                 <td className="dh-td text-[13px] font-medium text-muted tabular-nums">
-                  {t.payment_ref_no}
+                  {reference(t)}
                 </td>
               )}
               <td className="dh-td pr-6 text-right">

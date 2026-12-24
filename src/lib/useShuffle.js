@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { plainError } from './errors.js'
-import { isMissingTable, supabase, watchTable } from './supabaseClient.js'
+import { isMissingTable, setupStep, supabase, watchTable } from './supabaseClient.js'
 
 const PLAIN_ERRORS = {
-  42501: 'Check-in is closed right now.',
+  PGRST204: setupStep('20_shuffle_registration.sql'),
+  PGRST205: setupStep('20_shuffle_registration.sql'),
   23502: 'Choose a skill tier to check in.' // until 6_optional_skill.sql makes it optional
 }
 
 /**
- * The shuffle game's players and current draw, kept up to date in real time.
+ * One shuffle game's players and current draw, kept up to date in real time.
+ * Players without a game, or from before 20_shuffle_registration.sql, are always included.
  * `missing` is true until 2_shuffle_draw.sql has been run; a draw then stays on this screen only.
  */
-export function useShuffle() {
-  const [players, setPlayers] = useState([])
-  const [draw, setDraw] = useState(null)
+export function useShuffle(event) {
+  const [everyone, setPlayers] = useState([])
+  const [lastDraw, setDraw] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadingPlayers, setLoadingPlayers] = useState(true)
   const [missing, setMissing] = useState(false)
@@ -54,6 +56,16 @@ export function useShuffle() {
     return () => stops.forEach(stop => stop())
   }, [loadPlayers, loadDraw])
 
+  const players = everyone.filter(p => !event || !p.tournament_id || p.tournament_id === event.id)
+  // There is one saved draw, so one left from another game must not show up in this one.
+  const forEvent = d => {
+    if (!d || !event) return d
+    const ours = d.event
+      ? d.event === event.id
+      : d.teams.flat().some(id => players.some(p => p.id === id))
+    return ours ? d : null
+  }
+
   const run = async request => {
     setError('')
     const { error } = await request
@@ -63,7 +75,7 @@ export function useShuffle() {
   }
 
   const updateDraw = change => {
-    const next = change(latest.current)
+    const next = { ...change(forEvent(latest.current)), event: event?.id }
     latest.current = next
     setDraw(next)
     if (missing) return
@@ -80,5 +92,15 @@ export function useShuffle() {
     })
   }
 
-  return { players, draw, loading, loadingPlayers, missing, error, setError, run, updateDraw }
+  return {
+    players,
+    draw: forEvent(lastDraw),
+    loading,
+    loadingPlayers,
+    missing,
+    error,
+    setError,
+    run,
+    updateDraw
+  }
 }

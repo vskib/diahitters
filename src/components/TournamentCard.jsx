@@ -4,7 +4,7 @@ import {
   divisionLabel,
   formatWhen,
   hasTeams,
-  isAcceptingTeams,
+  isAccepting,
   peso,
   typeLabel
 } from '../utils/format.js'
@@ -12,7 +12,7 @@ import DivisionPhoto from './DivisionPhoto.jsx'
 import { StatusBadge } from './ui.jsx'
 
 export default function TournamentCard({ tournament: t }) {
-  const accepting = isAcceptingTeams(t)
+  const accepting = isAccepting(t)
   return (
     <article className="dh-card overflow-hidden p-[18px] sm:p-6 flex flex-col">
       {hasTeams(t) && (
@@ -43,12 +43,10 @@ export default function TournamentCard({ tournament: t }) {
       <div className="mt-auto pt-3 flex items-center justify-between">
         <span className="text-[19px] font-bold text-royal">{peso(t.registration_fee)}</span>
         <Link
-          to={
-            hasTeams(t) ? `${accepting ? '/register' : '/brackets'}?tournament=${t.id}` : '/shuffle'
-          }
+          to={`${accepting ? '/register' : hasTeams(t) ? '/brackets' : '/shuffle'}?tournament=${t.id}`}
           className="dh-link min-h-[44px] text-[15px]"
         >
-          {!hasTeams(t) ? 'Shuffle Game' : accepting ? 'Register' : 'View brackets'}{' '}
+          {accepting ? 'Register' : hasTeams(t) ? 'View brackets' : 'View game'}{' '}
           <ArrowRight size={18} />
         </Link>
       </div>
